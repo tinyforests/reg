@@ -7,7 +7,9 @@ const SCREEN = (() => {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => Number(n).toLocaleString('en-AU');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const isPublicGarden = g => !g.demo && !/test/i.test(g.garden_name || '');
+  // Public figures exclude demo records only (docs/registry-figures.md). Names are never used to
+  // filter: the studio's own "Auburn Road Test Garden" is a real, verified record.
+  const isPublicGarden = g => !g.demo;
   const isProvisional = g => /provisional|self[\s_-]*reported/i.test(g.status || '') || /self/i.test(g.verification_level || '');
 
   async function json(url) {
