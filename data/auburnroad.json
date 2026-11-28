@@ -33,7 +33,7 @@
     "indigenous_dominant": true,
     "structural_layers_current": 5,
     "structural_layers_baseline": 0,
-    "canopy_cover_pct_current": 5,
+    "canopy_cover_pct_current": 0,
     "canopy_cover_pct_baseline": 0,
     "canopy_cover_pct_target": 15,
     "weed_pressure": "Low",
@@ -74,7 +74,7 @@
     "soil_health_score": 5,
     "soil_health_baseline": 0,
     "soil_health_max": 5,
-    "water_function_score": 5,
+    "water_function_score": 3,
     "water_function_baseline": 0,
     "water_function_max": 5,
     "has_rainwater_system": false,
@@ -82,7 +82,7 @@
     "has_swale": false,
     "mulch_depth_mm": 80,
     "mulch_type": "Eucalyptus mulch",
-    "water_note": "Bed captures all of its own water; a dip holds runoff. 1.5 m³ three-way soil and 0.5 m³ eucalyptus mulch imported (~240 mm soil, ~80 mm mulch over 6.25 m²)."
+    "water_note": "Water checks 29 Nov 2026: no runoff leaves the bed; no roof or paving directed in; dip empties within 24 h; ≥90% mulched; still needs summer watering. 1.5 m³ three-way soil and 0.5 m³ eucalyptus mulch imported."
   },
   "habitat": {
     "habitat_nodes": 3,
@@ -97,13 +97,13 @@
         "species": "Butterflies (not yet identified)",
         "date": "Nov 2026",
         "location": "In the garden",
-        "verified": true
+        "verified": false
       },
       {
         "species": "Insects (not yet identified)",
         "date": "Nov 2026",
         "location": "In the garden",
-        "verified": true
+        "verified": false
       }
     ]
   },
@@ -150,6 +150,14 @@
   ],
   "activity_log": [
     {
+      "title": "Baseline field checks",
+      "date": "29 Nov 2026",
+      "type": "Record Update",
+      "category": "record_update",
+      "public": true,
+      "notes": "Rescored under the measured-not-installed rules: soil health 5/5 and water function 3/5 from field checks, canopy 0% while the trees are young, unidentified sightings held as unverified."
+    },
+    {
       "title": "Garden registered",
       "date": "29 Nov 2026",
       "type": "Enrolment",
@@ -158,14 +166,14 @@
       "notes": "Registered from the G&S planting list and on-site measurements (2.5 × 2.5 m)."
     }
   ],
-  "notes": "Studio test garden, 140 Auburn Rd. Inputs from Tyson on site 29 Nov 2026. TO CONFIRM: species for Prostanthera, Dampiera, Brachyscome (genus only); Corymbia citriodora quantity (recorded as 1); butterfly/insect identifications; nearest park distance (not yet measured, connectivity scored 0). Soil 5/5 and water 5/5 follow the Sir Garnet precedent for imported soil + mulch installs. Canopy 5% follows the new-install precedent (two young trees). Replaces the Aug 2026 pipeline dummy ER-AU-VIC-HW-AUB-0001, now demo:true.",
+  "notes": "Studio test garden, 140 Auburn Rd. Inputs from Tyson on site 29 Nov 2026, recorded under the measured-not-installed rules (docs/establishment-and-measurement.md): soil 5/5 and water 3/5 from field checks, canopy 0% (young trees). TO CONFIRM: species for Prostanthera, Dampiera, Brachyscome (genus only); Corymbia citriodora quantity (recorded as 1); butterfly and insect identifications (recorded unverified until identified); nearest park distance (not measured, connectivity scored 0). Replaces the Aug 2026 pipeline dummy ER-AU-VIC-HW-AUB-0001, now demo:true.",
   "rating": {
     "current": "Ecological Garden",
     "next": "Rich Habitat Garden",
-    "points_to_next": 1
+    "points_to_next": 8
   },
-  "upgrade_potential": 40,
-  "points_available": 40,
+  "upgrade_potential": 47,
+  "points_available": 47,
   "yield": {
     "eligible": false,
     "status": "Yield not active for this garden",
@@ -176,5 +184,212 @@
     "upgrades": []
   },
   "garden_address": "",
-  "steward_email": ""
+  "steward_email": "",
+  "establishment": {
+    "planted_date": "Nov 2026",
+    "area_sqm": 6.25,
+    "plants_planted": 65,
+    "density_per_sqm": 10.4,
+    "planting": [
+      {
+        "name": "Pandorea pandorana",
+        "common": "Wonga Wonga Vine",
+        "qty": 1,
+        "local_indigenous": true
+      },
+      {
+        "name": "Kennedia prostrata",
+        "common": "Running Postman",
+        "qty": 1,
+        "local_indigenous": true
+      },
+      {
+        "name": "Prostanthera sp.",
+        "common": "Mint Bush",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Correa glabra",
+        "common": "Rock Correa",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Themeda triandra 'True Blue'",
+        "common": "Kangaroo Grass",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Correa reflexa",
+        "common": "Common Correa",
+        "qty": 1,
+        "local_indigenous": true
+      },
+      {
+        "name": "Lobelia pedunculata",
+        "common": "Matted Pratia",
+        "qty": 5,
+        "local_indigenous": true
+      },
+      {
+        "name": "Corymbia citriodora",
+        "common": "Lemon-scented Gum",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Poa labillardierei",
+        "common": "Common Tussock-grass",
+        "qty": 3,
+        "local_indigenous": true
+      },
+      {
+        "name": "Dichondra repens",
+        "common": "Kidney Weed",
+        "qty": 5,
+        "local_indigenous": true
+      },
+      {
+        "name": "Viola hederacea",
+        "common": "Native Violet",
+        "qty": 10,
+        "local_indigenous": true
+      },
+      {
+        "name": "Indigofera australis",
+        "common": "Austral Indigo",
+        "qty": 1,
+        "local_indigenous": true
+      },
+      {
+        "name": "Lomandra longifolia 'Lime Tuff'",
+        "common": "Spiny-headed Mat-rush",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Lomandra 'Frosty Tops'",
+        "common": "Mat-rush",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Westringia fruticosa",
+        "common": "Coastal Rosemary",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Wahlenbergia stricta",
+        "common": "Tall Bluebell",
+        "qty": 5,
+        "local_indigenous": true
+      },
+      {
+        "name": "Casuarina glauca 'Cousin It'",
+        "common": "Swamp She-oak",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Dampiera sp.",
+        "common": "Dampiera",
+        "qty": 2,
+        "local_indigenous": false
+      },
+      {
+        "name": "Chrysocephalum apiculatum",
+        "common": "Common Everlasting",
+        "qty": 3,
+        "local_indigenous": true
+      },
+      {
+        "name": "Brachyscome sp.",
+        "common": "Native Daisy",
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Hardenbergia violacea",
+        "common": "Purple Coral-pea",
+        "qty": 1,
+        "local_indigenous": true
+      },
+      {
+        "name": "Leptorhynchos tenuifolius",
+        "common": "Wiry Buttons",
+        "qty": 3,
+        "local_indigenous": true
+      },
+      {
+        "name": "Xerochrysum bracteatum",
+        "common": "Golden Everlasting",
+        "qty": 1,
+        "local_indigenous": true
+      },
+      {
+        "name": "Coprosma quadrifida",
+        "common": "Prickly Currant-bush",
+        "qty": 1,
+        "local_indigenous": true
+      },
+      {
+        "name": "Eucalyptus latens 'Moon Lagoon'",
+        "common": null,
+        "qty": 1,
+        "local_indigenous": false
+      },
+      {
+        "name": "Mazus pumilio",
+        "common": "Swamp Mazus",
+        "qty": 3,
+        "local_indigenous": true
+      },
+      {
+        "name": "Austrostipa elegantissima",
+        "common": "Feather Spear-grass",
+        "qty": 3,
+        "local_indigenous": false
+      },
+      {
+        "name": "Lagenophora stipitata",
+        "common": "Blue Bottle-daisy",
+        "qty": 6,
+        "local_indigenous": true
+      }
+    ],
+    "observations": [
+      {
+        "date": "2026-11-29",
+        "type": "baseline",
+        "label": "Baseline at planting",
+        "plants_alive": 65,
+        "cover_pct": {
+          "canopy": 0,
+          "shrub": null,
+          "ground": null,
+          "bare": null
+        },
+        "soil_checks": {
+          "drainage": true,
+          "crumb": true,
+          "life": true,
+          "mulch_breaking_down": true,
+          "roots": true
+        },
+        "water_checks": {
+          "no_runoff": true,
+          "hard_surface_directed": false,
+          "basin_empties_24h": true,
+          "covered_90pct": true,
+          "no_summer_watering_4wk": false
+        },
+        "self_sown": [],
+        "photo": "Fixed-point photo 1 (taken 29 Nov 2026)",
+        "notes": "1.5 m³ three-way soil and 0.5 m³ eucalyptus mulch imported. Butterflies and insects seen, not yet identified. Shrub and groundcover cover not estimated: plants still young."
+      }
+    ]
+  }
 }

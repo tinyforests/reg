@@ -492,6 +492,7 @@
 <script src="/js/reg-routing.js"></script>
 <script src="/js/reg-invite.js"></script>
 <script src="/js/reg-spatial.js"></script>
+<script src="/js/reg-establishment.js"></script>
 <script src="/js/badge-engine.js"></script>
 <script>
 /* Ecological Registry - Sensory Garden - Profile Page */
@@ -1146,6 +1147,7 @@ function render() {
   if (typeof attachUpgradeRouting === 'function') attachUpgradeRouting(R);
   if (typeof attachNeighbourInvite === 'function') attachNeighbourInvite(R);
   if (typeof renderSpatialSections === 'function') renderSpatialSections(R);
+  if (typeof renderEstablishment === 'function') renderEstablishment(R);
 
   txt('networkMapLabel', 'Corridor Map - ' + c.cluster_name);
   txt('svgGardenName',   R.garden_name);

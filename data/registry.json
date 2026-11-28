@@ -809,14 +809,13 @@
       "verification_level": "site_visit",
       "verification_label": "Site Visit",
       "last_verified": "Aug 2026",
-      "badge_count": 6,
+      "badge_count": 5,
       "badges": [
         "indigenous_dominant",
         "habitat_builder",
         "amphibian_active",
         "water_wise",
-        "site_visit_badge",
-        "fauna_record"
+        "site_visit_badge"
       ],
       "profile_url": "/gardens/g-f7b3ead711ba/index.html",
       "data_file": "data/auburn_test.json",
@@ -1142,11 +1141,11 @@
       "type": "Ecological Home Garden",
       "suburb": "Hawthorn",
       "state": "VIC",
-      "score": 60,
+      "score": 53,
       "rating": {
         "current": "Ecological Garden",
         "next": "Rich Habitat Garden",
-        "points_to_next": 1
+        "points_to_next": 8
       },
       "primary_evc": "Plains Grassy Woodland (EVC 55)",
       "bioregion": "Gippsland Plain",
@@ -1154,14 +1153,12 @@
       "verification_level": "gardener_and_son_verified",
       "verification_label": "G&S Verified",
       "last_verified": "Nov 2026",
-      "badge_count": 6,
+      "badge_count": 4,
       "badges": [
         "indigenous_dominant",
         "five_layers",
         "habitat_builder",
-        "amphibian_active",
-        "gs_verified",
-        "fauna_record"
+        "gs_verified"
       ],
       "profile_url": "/gardens/g-b9ed0a3433cc/index.html",
       "data_file": "data/auburnroad.json",

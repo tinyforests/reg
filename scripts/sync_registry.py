@@ -286,7 +286,9 @@ def award_badges(record):
     verified_fauna = [s for s in (h.get('fauna_sightings') or []) if s.get('verified')]
     if len(verified_fauna) >= 1:
         score_badges.append('amphibian_active')
-        evidence_badges.append('fauna_record')
+        # Fauna Record needs an actual fauna record, not just a sighting (2026-11-29).
+        if e.get('has_fauna_record'):
+            evidence_badges.append('fauna_record')
     if len(verified_fauna) >= 3:
         score_badges.append('pollinator_rich')
 

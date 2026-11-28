@@ -150,7 +150,8 @@ function awardBadges(record) {
   var verifiedFauna = (h.fauna_sightings || []).filter(function(s) { return s.verified; });
   if (verifiedFauna.length >= 1) {
     score_badges.push("amphibian_active");
-    evidence_badges.push("fauna_record");
+    // Fauna Record needs an actual fauna record, not just a sighting (2026-11-29).
+    if (e.has_fauna_record) evidence_badges.push("fauna_record");
   }
   if (verifiedFauna.length >= 3) {
     score_badges.push("pollinator_rich");

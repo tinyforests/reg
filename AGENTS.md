@@ -44,6 +44,7 @@ These are repo-level invariants. SUPER_MIND.md and AI_CONTEXT.md cover the cultu
 - Never hardcode a Registry figure. Garden counts, averages, badge totals and per-council counts are computed from `data/registry.json` (excluding `demo: true`), never typed in, never recalled from chat or an earlier page. Do not read `registry_metadata.total_gardens` or `last_updated` — both lag the `gardens` array. Pages render figures by fetching the ledger, with current values as static fallback so the page is right if the fetch fails. See `/docs/registry-figures.md`.
 - Tag any derived or projected figure as such on the surface that shows it, with its assumptions printed. Measured means recorded on a garden; derived means arithmetic on measured records; modelled means a projection. Never present a modelled figure as measured.
 - The code and JSON are source of truth. Chat history is not.
+- Record soil health, water function, canopy cover and fauna sightings from field checks on the day, never from what was imported, built or planted. New installs carry an `establishment` block. Gardens G&S designed and verified itself are disclosed as self-verified. See `/docs/establishment-and-measurement.md`; public explanation at `/how-it-works.html`.
 
 ---
 
@@ -98,6 +99,7 @@ If there is no test or precedent to confirm intent, surface the conflict before 
 | Yield calculation, eligibility, revenue language rules | `/docs/revenue-and-yield-rules.md` |
 | Current registry state — gardens, species, councils | `/docs/current-state.md` |
 | Known unfinished work | `/docs/pending-work.md` |
+| Establishment, field checks, self-verification disclosure | `/docs/establishment-and-measurement.md` |
 | Decision log | `/docs/decisions-log.md` |
 
 For strategic frame, tone, and cross-property context: `/SUPER_MIND.md` and `/AI_CONTEXT.md` at the repo root.

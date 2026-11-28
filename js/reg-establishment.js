@@ -1,0 +1,145 @@
+/**
+ * reg-establishment.js
+ * Ecological Registry — shared profile sections: verification disclosure and
+ * Establishment (how a garden is growing in over time).
+ *
+ * SINGLE SOURCE OF TRUTH, same pattern as reg-spatial.js. Any profile that
+ * loads this script and calls renderEstablishment(R) gets:
+ *
+ *   1. A verification disclosure under the hero tags when a garden was
+ *      designed or enrolled by Gardener & Son AND verified by Gardener & Son,
+ *      with no independent verifier. Self-verification is stated, never hidden.
+ *   2. An Establishment section (before #species) when the record carries an
+ *      `establishment` block: planting, density, survival, layer cover,
+ *      self-sown indigenous seedlings and the field checks, over time.
+ *
+ * Display only. Nothing here changes the ecological score (method v1).
+ * Rules: /docs/establishment-and-measurement.md · public: /how-it-works.html
+ */
+(function (root) {
+  'use strict';
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  /* ---- 1. Verification disclosure ---------------------------------- */
+
+  function isSelfVerified(R) {
+    var e = R.evidence || {};
+    var gsMade = R.designer_id === 'gardener-and-son' || R.enroller === 'Gardener & Son';
+    return gsMade && e.verification_level === 'gardener_and_son_verified' && !R.verifier;
+  }
+
+  function renderDisclosure(R) {
+    var tags = el('heroTags');
+    if (!tags || el('verifyDisclosure')) return;
+    if (!isSelfVerified(R)) return;
+    var p = document.createElement('p');
+    p.id = 'verifyDisclosure';
+    p.className = 'text-xs opacity-70 mb-5 max-w-xl';
+    p.innerHTML = 'Self-verified: designed, installed and verified by Gardener &amp; Son. ' +
+      'Not yet independently verified. ' +
+      '<a href="/how-it-works.html#verification" class="underline">How verification works</a>';
+    tags.parentNode.insertBefore(p, tags.nextSibling);
+  }
+
+  /* ---- 2. Establishment section ------------------------------------ */
+
+  var LAYERS = [['canopy', 'Canopy'], ['shrub', 'Shrub'], ['ground', 'Groundcover'], ['bare', 'Bare or mulch only']];
+
+  function pct(n) { return (n == null) ? '—' : Math.round(n) + '%'; }
+
+  function bar(label, v) {
+    var w = (v == null) ? 0 : Math.max(0, Math.min(100, v));
+    return '<div class="mb-3"><div class="flex justify-between text-xs mb-1"><span>' + esc(label) +
+      '</span><span class="font-mono">' + pct(v) + '</span></div>' +
+      '<div style="height:6px;background:rgba(122,158,95,.18)"><div style="height:6px;width:' + w +
+      '%;background:#7a9e5f"></div></div></div>';
+  }
+
+  function checksDone(obj) {
+    if (!obj) return null;
+    var keys = Object.keys(obj), yes = 0, known = 0;
+    keys.forEach(function (k) { if (obj[k] === true) { yes++; known++; } else if (obj[k] === false) known++; });
+    return { yes: yes, known: known, total: keys.length };
+  }
+
+  function renderEstablishment(R) {
+    renderDisclosure(R);
+    var E = R.establishment;
+    if (!E || el('establishment')) return;
+    var species = el('species');
+    if (!species || !species.parentNode) return;
+
+    var obs = (E.observations || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var last = obs.length ? obs[obs.length - 1] : null;
+    var planted = E.plants_planted;
+    var alive = last && last.plants_alive != null ? last.plants_alive : null;
+    var survival = (alive != null && planted) ? Math.round(100 * alive / planted) + '%' : '—';
+    var recruits = last && last.self_sown ? last.self_sown.length : 0;
+    var soil = last && checksDone(last.soil_checks);
+    var water = last && checksDone(last.water_checks);
+    var cover = (last && last.cover_pct) || {};
+
+    var rows = obs.map(function (o) {
+      var s = checksDone(o.soil_checks), w = checksDone(o.water_checks);
+      return '<tr class="border-t border-rl dark:border-rdl">' +
+        '<td class="py-2 pr-4 font-mono text-xs">' + esc(o.date) + '</td>' +
+        '<td class="py-2 pr-4 text-xs">' + esc(o.label || o.type || '') + '</td>' +
+        '<td class="py-2 pr-4 text-xs">' + (o.plants_alive != null && planted ? o.plants_alive + ' of ' + planted : '—') + '</td>' +
+        '<td class="py-2 pr-4 text-xs">' + (s ? s.yes + ' of ' + s.total : '—') + '</td>' +
+        '<td class="py-2 pr-4 text-xs">' + (w ? w.yes + ' of ' + w.total : '—') + '</td>' +
+        '<td class="py-2 text-xs">' + ((o.self_sown || []).length || '—') + '</td></tr>';
+    }).join('');
+
+    var html =
+      '<section id="establishment" class="stagger">' +
+        '<div class="section-label mb-1">Measured over time · not part of the score yet</div>' +
+        '<h2 class="font-serif text-4xl mb-3">Establishment</h2>' +
+        '<p class="text-sm opacity-70 mb-6 max-w-2xl">A garden’s score on planting day describes what was put in. ' +
+        'This record follows what happens next: how many plants survive, how the layers fill in, whether the soil ' +
+        'comes alive and whether indigenous plants start seeding themselves. ' +
+        '<a href="/how-it-works.html#establishment" class="underline">How we measure it</a></p>' +
+        '<div class="grid md:grid-cols-4 gap-4 mb-6">' +
+          cell('Planted', E.planted_date || '—') +
+          cell('Plants planted', planted != null ? planted + (E.density_per_sqm ? ' · ' + E.density_per_sqm + ' per m²' : '') : '—') +
+          cell('Survival', survival + (last ? ' · ' + last.date : '')) +
+          cell('Self-sown indigenous', recruits ? String(recruits) : 'None yet') +
+        '</div>' +
+        '<div class="grid lg:grid-cols-12 gap-6 mb-6">' +
+          '<div class="lg:col-span-6 border border-rl dark:border-rdl bg-white dark:bg-rdp p-6">' +
+            '<div class="section-label mb-3">Layer cover · ' + esc(last ? last.date : 'not measured') + '</div>' +
+            LAYERS.map(function (l) { return bar(l[1], cover[l[0]]); }).join('') +
+          '</div>' +
+          '<div class="lg:col-span-6 border border-rl dark:border-rdl bg-white dark:bg-rdp p-6">' +
+            '<div class="section-label mb-3">Field checks · latest</div>' +
+            '<div class="text-sm mb-2">Soil: ' + (soil ? soil.yes + ' of ' + soil.total + ' checks' + (soil.known < soil.total ? ' (' + (soil.total - soil.known) + ' not yet checked)' : '') : '—') + '</div>' +
+            '<div class="text-sm mb-4">Water: ' + (water ? water.yes + ' of ' + water.total + ' checks' + (water.known < water.total ? ' (' + (water.total - water.known) + ' not yet checked)' : '') : '—') + '</div>' +
+            '<div class="text-xs opacity-60 leading-relaxed">Each check is a simple observation anyone can repeat: drainage, soil crumb, earthworms, mulch breaking down, roots, runoff, standing water, bare soil.</div>' +
+          '</div>' +
+        '</div>' +
+        (rows ? '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-6 overflow-x-auto">' +
+          '<div class="section-label mb-3">Measurements</div>' +
+          '<table class="w-full text-left"><thead><tr class="section-label">' +
+          '<th class="pb-2 pr-4 font-normal">Date</th><th class="pb-2 pr-4 font-normal">Visit</th><th class="pb-2 pr-4 font-normal">Alive</th>' +
+          '<th class="pb-2 pr-4 font-normal">Soil</th><th class="pb-2 pr-4 font-normal">Water</th><th class="pb-2 font-normal">Self-sown</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody></table></div>' : '') +
+      '</section>';
+
+    function cell(label, value) {
+      return '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-4"><div class="section-label mb-1">' +
+        esc(label) + '</div><div class="text-sm">' + esc(value) + '</div></div>';
+    }
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    while (wrap.firstChild) species.parentNode.insertBefore(wrap.firstChild, species);
+  }
+
+  root.renderEstablishment = renderEstablishment;
+  root.erIsSelfVerified = isSelfVerified;
+})(typeof window !== 'undefined' ? window : this);

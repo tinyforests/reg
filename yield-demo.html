@@ -667,7 +667,7 @@ function awardBadges(r) {
   if ((h.habitat_nodes              || 0) >= 3)  sb.push('habitat_builder');
   var fs = h.fauna_sightings || []; var fc = 0;
   for (var i = 0; i < fs.length; i++) { if (fs[i].verified) fc++; }
-  if (fc >= 1) { sb.push('amphibian_active'); eb.push('fauna_record'); }
+  if (fc >= 1) { sb.push('amphibian_active'); if (e && e.has_fauna_record) eb.push('fauna_record'); }
   if (fc >= 3)  sb.push('pollinator_rich');
   if (sw.has_rainwater_system && sw.has_moisture_basin) sb.push('water_wise');
   if (c.corridor_node_confirmed) sb.push('corridor_node');
