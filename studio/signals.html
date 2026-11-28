@@ -9,7 +9,7 @@
   STUDIO SCREEN — recent public notes from registered gardens (plantings, field notes,
   site visits, verifications), one at a time, newest last.
   Reads /data/updates.json; only `public: true` entries of the types in KEEP are shown.
-  Internal identifiers (submission IDs, tool notes) are stripped; test records are skipped.
+  Internal identifiers (submission IDs, tool notes) are stripped; demo gardens are skipped.
   ?d=SECONDS  slide length, used to pace the notes.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,7 +92,7 @@ function when(u){
     gardens = new Map((registry.gardens || []).filter(isPublicGarden).map(g => [g.garden_id, g]));
   }
   catch (e) { return fail('The Registry record is unavailable for a moment.'); }
-  const notes = ups.filter(u => u.public === true && KEEP[u.type] && gardens.has(u.garden_id) && isPublicGarden(u) && clean(u.notes).length > 20)
+  const notes = ups.filter(u => u.public === true && KEEP[u.type] && gardens.has(u.garden_id) && clean(u.notes).length > 20)
     .map(u => ({...u, provisional:isProvisional(gardens.get(u.garden_id))}))
     .sort((a, b) => String(b._sort).localeCompare(String(a._sort)))
     .slice(0, COUNT).reverse();     // newest last
