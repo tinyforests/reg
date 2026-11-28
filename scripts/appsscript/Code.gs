@@ -521,6 +521,12 @@ function handleEnrolment(payload, cache) {
   var srcHeader = sheet.getRange(1, 42);
   if (!srcHeader.getValue()) srcHeader.setValue('enrol_src');
   var enrolSrc   = enrolmentSource_(payload.enrol_src);
+  // Additive AQ/AR: planting stage (docs/establishment-and-measurement.md).
+  if (sheet.getMaxColumns() < 44) sheet.insertColumnsAfter(sheet.getMaxColumns(), 44 - sheet.getMaxColumns());
+  if (!sheet.getRange(1, 43).getValue()) sheet.getRange(1, 43).setValue('planting_stage');
+  if (!sheet.getRange(1, 44).getValue()) sheet.getRange(1, 44).setValue('planted_month');
+  var plantingStage = ['newly_planted', 'established', 'mixed'].indexOf(payload.planting_stage) !== -1 ? payload.planting_stage : '';
+  var plantedMonth  = /^\d{4}-\d{2}$/.test(String(payload.planted_month || '')) ? payload.planted_month : '';
   var plantOffer = enrolSrc === PLANT_OFFER_SRC;
 
   sheet.appendRow([
@@ -565,7 +571,9 @@ function handleEnrolment(payload, cache) {
     parseInt(payload.area_sqm, 10) || '',          // AM area_sqm
     parseFloat(payload.effective_ecological_area_ha) || '', // AN effective_ecological_area_ha
     enrolmentContextJson_(payload.ecological_context),   // AO ecological_context (no coordinates)
-    enrolSrc                                       // AP enrol_src
+    enrolSrc,                                      // AP enrol_src
+    plantingStage,                                 // AQ planting_stage
+    plantedMonth                                   // AR planted_month
   ]);
 
   cache.put(globalKey, String(globalCount + 1), RATE_CACHE_TTL);

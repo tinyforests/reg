@@ -727,7 +727,7 @@ const PILLARS = [
     },
     {
       t:"If you look up from the middle of your garden, what proportion of the sky is covered by tree canopy?",
-      help:"Be honest about how full or patchy the canopy is. A few small trees won't shade much.",
+      help:"Count only canopy that shades the garden today. Newly planted trees are under 5% until they grow.",
       type:"single",
       opts:[
         ["Less than 5% (open sky)",0],
@@ -741,25 +741,29 @@ const PILLARS = [
 
   {key:"soil", name:"Soil & Water", max:20, qs:[
     {
-      t:"How would you describe the soil in your garden?",
-      help:"A handful of soil tells you most of what matters. Don't over-think it.",
+      t:"How many of these five soil checks does your garden pass?",
+      help:"Check, don't guess: (1) a tin can with both ends cut off, pushed 5 cm in and filled with 2–3 cm of water, drains within 10 minutes; (2) a spadeful of topsoil breaks into crumbs, not clods or powder; (3) 3 or more earthworms in that spadeful; (4) mulch breaking down into dark humus or white fungal threads; (5) living roots through the top 15 cm. Bought-in soil counts for what it is today, not what it will become.",
       type:"single",
       opts:[
-        ["Hard, compacted, eroded, or mostly bare",2],
-        ["Average garden soil, some bare patches",3],
-        ["Mulched in places, some worms, mostly covered",5],
-        ["Healthy crumbly soil, consistently mulched, alive throughout",8]
+        ["None of them yet",0],
+        ["1 of 5",2],
+        ["2 of 5",3],
+        ["3 of 5",5],
+        ["4 of 5",6],
+        ["All 5",8]
       ]
     },
     {
-      t:"How well does your garden manage water — drainage, retention, and irrigation?",
-      help:"Includes natural drainage, planting choices that hold moisture, and how you water.",
+      t:"How many of these five water checks does your garden pass?",
+      help:"(1) In heavy rain, no water runs off out of the garden; (2) water from a roof, path or paving is directed into it; (3) any dip, basin or swale empties within 24 hours; (4) at least 90% of the soil is covered by mulch or plants; (5) it has gone 4 or more weeks of summer without extra watering.",
       type:"single",
       opts:[
-        ["Poor drainage, dry soil, or wasteful watering",1],
-        ["Average — mixed drainage and watering practices",3],
-        ["Good — soil holds moisture well, careful watering",6],
-        ["Excellent — water flows through the garden, plants thriving without much irrigation",7]
+        ["None of them yet",0],
+        ["1 of 5",1],
+        ["2 of 5",3],
+        ["3 of 5",4],
+        ["4 of 5",6],
+        ["All 5",7]
       ]
     },
     {
@@ -803,7 +807,7 @@ const PILLARS = [
     },
     {
       t:"Have you observed wildlife visiting your garden over time?",
-      help:"This builds the record. Verified sightings (confirmed during a verification visit) earn habitat points in the engine — your observations now form the basis of that record.",
+      help:"This builds the record. Sightings earn habitat points once they are identified (to species, or a named group a photo supports) and confirmed at verification. iNaturalist observations are ideal.",
       type:"single",
       opts:[
         ["Rarely or not really",0],
@@ -867,6 +871,7 @@ const answers = {};   // pillarKey -> points
 let consentState = new Array(CONSENT.length).fill(null);
 let formStep     = 0;
 let gardenAreaSqm = null;
+let plantingStage = '';   // newly_planted | established | mixed — see docs/establishment-and-measurement.md
 
 /* ---- build consent items into s2 at page load ---- */
 (function buildConsentScreen() {
@@ -923,7 +928,7 @@ const FORM_STEP_FIELDS = [
   ['garden_name', 'steward_name', 'steward_email'],
   ['garden_address']
 ];
-const FORM_STEP_TITLES = ['You & Your Garden', 'Your location', 'Your garden size'];
+const FORM_STEP_TITLES = ['You & Your Garden', 'Your location', 'Your garden size & age'];
 
 function buildFormSteps() {
   const wrap = document.getElementById('fstepWrap');
@@ -1068,6 +1073,18 @@ function buildFormSteps() {
         ' oninput="onExactAreaInput()" />' +
         '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;color:var(--ink-soft)">m²</span>' +
       '</div>' +
+    '</div>' +
+    '<div style="margin-top:24px;border-top:1px solid var(--hairline);padding-top:16px">' +
+      '<p class="geo-step-hint" style="margin-bottom:10px"><strong>When was it planted?</strong> A newly planted garden is recorded as a baseline and measured again as it grows in, so it is not judged on growth it has not had time to make.</p>' +
+      '<div class="opts" id="plant-stage" style="flex-direction:column;gap:6px">' +
+        '<button class="opt" onclick="pickPlantingStage(this,\'newly_planted\')">Newly planted <span style="opacity:.5;font-size:.9em">— planted in the last 12 months</span></button>' +
+        '<button class="opt" onclick="pickPlantingStage(this,\'established\')">Established <span style="opacity:.5;font-size:.9em">— planted more than a year ago</span></button>' +
+        '<button class="opt" onclick="pickPlantingStage(this,\'mixed\')">Both <span style="opacity:.5;font-size:.9em">— new planting within an established garden</span></button>' +
+      '</div>' +
+      '<div id="planted-month-wrap" style="margin-top:12px" hidden>' +
+        '<label for="planted_month" style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:6px">Month planted — optional</label>' +
+        '<input type="month" id="planted_month" style="font-family:\'IBM Plex Sans\',sans-serif;font-size:14px;padding:10px 12px;border:1px solid var(--hairline);background:var(--understory);color:var(--ink);border-radius:0" />' +
+      '</div>' +
     '</div>';
   wrap.appendChild(sizeDiv);
 
@@ -1103,7 +1120,7 @@ function updateStepUI() {
 }
 
 function formStepValid(step) {
-  if (step === 2) return Number.isFinite(gardenAreaSqm) && gardenAreaSqm > 0 && gardenAreaSqm <= 999999;
+  if (step === 2) return Number.isFinite(gardenAreaSqm) && gardenAreaSqm > 0 && gardenAreaSqm <= 999999 && !!plantingStage;
   return (FORM_STEP_FIELDS[step] || []).every(id => {
     const field = IDENTITY_FIELDS.find(f => f.id === id);
     const el = document.getElementById(id);
@@ -1121,7 +1138,7 @@ function updateStepNext() {
 }
 function showFormError() {
   const error = document.getElementById('formError');
-  error.textContent = formStep === 1 ? 'Select your address from the suggestions before continuing.' : formStep === 2 ? 'Choose a garden size or enter a valid area.' : 'Please complete the required fields with a valid email address and street address where requested.';
+  error.textContent = formStep === 1 ? 'Select your address from the suggestions before continuing.' : formStep === 2 ? 'Choose a garden size (or enter a valid area) and when it was planted.' : 'Please complete the required fields with a valid email address and street address where requested.';
   error.hidden = false;
 }
 function baselineMissing() {
@@ -1239,6 +1256,15 @@ function pickSizeBand(btn, sqm) {
   updateStepNext();
 }
 
+function pickPlantingStage(btn, stage) {
+  document.querySelectorAll('#plant-stage .opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  plantingStage = stage;
+  const m = document.getElementById('planted-month-wrap');
+  if (m) m.hidden = stage === 'established';
+  updateStepNext();
+}
+
 function onExactAreaInput() {
   const el = document.getElementById('garden_area_sqm');
   const v = Number(el.value);
@@ -1320,6 +1346,8 @@ async function confirmConsent(){
     park_distance_m:             parkDistM !== null ? String(parkDistM) : '',
     has_species_list:            tickedSpecies.length > 0,
     area_sqm:                    gardenAreaSqm || '',
+    planting_stage:              plantingStage,
+    planted_month:               ((document.getElementById('planted_month') || {}).value || ''),
     effective_ecological_area_ha: gardenAreaSqm ? Math.round(gardenAreaSqm / 10000 * 1000) / 1000 : '',
     enrol_src:                   ENROL_SRC
   };

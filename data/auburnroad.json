@@ -4,7 +4,7 @@
   "garden_type": "Ecological Home Garden",
   "typology": "Urban Ecological Retrofit",
   "registry_role": "Performer",
-  "trajectory": "Emerging",
+  "trajectory": "Newly Planted",
   "suburb": "Hawthorn",
   "state": "VIC",
   "council": "Boroondara City Council",
@@ -186,6 +186,8 @@
   "garden_address": "",
   "steward_email": "",
   "establishment": {
+    "stage": "newly_planted",
+    "newly_planted": true,
     "planted_date": "Nov 2026",
     "area_sqm": 6.25,
     "plants_planted": 65,

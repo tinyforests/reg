@@ -93,3 +93,55 @@ class AssessmentTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FieldChecksAndPlanting(unittest.TestCase):
+    """Soil and water come from field checks; a newly planted garden gets an
+    establishment baseline (docs/establishment-and-measurement.md)."""
+
+    def _assess(self, **extra):
+        a = assessment()
+        a['inputs'] = {k: v for k, v in a['inputs'].items() if not k.startswith('soil_water.')}
+        a.update(extra)
+        rec, entry = scaffold()
+        rec['area_sqm'] = 6.25
+        ps.apply_assessment(rec, entry, a)
+        return rec
+
+    def test_scores_are_counts_of_checks(self):
+        rec = self._assess(field_checks={
+            'soil': dict.fromkeys(ps.SOIL_CHECK_KEYS, True),
+            'water': {'no_runoff': True, 'hard_surface_directed': False, 'basin_empties_24h': True,
+                      'covered_90pct': True, 'no_summer_watering_4wk': False}})
+        self.assertEqual(rec['soil_water']['soil_health_score'], 5)
+        self.assertEqual(rec['soil_water']['water_function_score'], 3)
+
+    def test_unchecked_counts_zero(self):
+        rec = self._assess(field_checks={'soil': {'drainage': True, 'crumb': None}})
+        self.assertEqual(rec['soil_water']['soil_health_score'], 1)
+
+    def test_direct_and_checks_conflict(self):
+        a = assessment()
+        a['field_checks'] = {'soil': {'drainage': True}}
+        rec, entry = scaffold()
+        with self.assertRaises(SystemExit):
+            ps.apply_assessment(rec, entry, a)   # example sets soil_health_score directly
+
+    def test_newly_planted_baseline(self):
+        rec = self._assess(planting={'stage': 'newly_planted', 'planted_date': '2026-11',
+                                     'plants_planted': 65},
+                           field_checks={'soil': {'drainage': True}})
+        est = rec['establishment']
+        self.assertTrue(est['newly_planted'])
+        self.assertEqual(rec['trajectory'], 'Newly Planted')
+        self.assertEqual(est['density_per_sqm'], 10.4)
+        self.assertEqual(est['observations'][0]['soil_checks']['drainage'], True)
+
+    def test_unidentified_sighting_not_verified(self):
+        a = assessment()
+        a['inputs']['habitat.fauna_sightings'] = [
+            {'species': 'Butterflies', 'verified': True, 'identified': False}]
+        a['not_seen'] = [k for k in a['not_seen'] if not k.endswith('fauna_sightings')]
+        rec, entry = scaffold()
+        ps.apply_assessment(rec, entry, a)
+        self.assertFalse(rec['habitat']['fauna_sightings'][0]['verified'])

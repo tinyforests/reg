@@ -62,7 +62,17 @@ C = {  # column indices, mirror Code.gs appendRow
     'published_garden_id': 25, 'evc_code': 26, 'evc_name': 27, 'country': 28,
     'region': 29, 'garden_name': 30, 'garden_suburb': 31, 'garden_lat': 32,
     'garden_lng': 33, 'area_sqm': 38,
+    # Additive AQ/AR (29 Nov 2026): needs the Apps Script change in
+    # docs/establishment-and-measurement.md. Blank on older rows.
+    'planting_stage': 42, 'planted_month': 43,
 }
+
+# From this date the ramp asks soil and water as counts of five field checks
+# (docs/establishment-and-measurement.md). Only soil 5 points changed meaning.
+RAMP_FIELD_CHECKS_FROM = '2026-11-29'
+SOIL_CHECK_KEYS = ('drainage', 'crumb', 'life', 'mulch_breaking_down', 'roots')
+WATER_CHECK_KEYS = ('no_runoff', 'hard_surface_directed', 'basin_empties_24h',
+                    'covered_90pct', 'no_summer_watering_4wk')
 
 
 # ---- ramp answer (points) -> canonical field mapping ------------------------
@@ -70,13 +80,19 @@ C = {  # column indices, mirror Code.gs appendRow
 # docs/self-enrolment-ramp-prototype.html. Where an answer is a band, we take
 # the mid-band; where it is a multi-select the decomposition is best-effort.
 
-def map_answers(a):
-    """a: dict of the 12 integer point values. Returns canonical sub-blocks."""
+def map_answers(a, field_checks=False):
+    """a: dict of the 12 integer point values. Returns canonical sub-blocks.
+    field_checks: submission made on/after RAMP_FIELD_CHECKS_FROM, where soil and
+    water are counts of five checks (points 0/2/3/5/6/8 and 0/1/3/4/6/7)."""
     g = a.get
     indi = {0: 0, 2: 3, 4: 8, 6: 15, 8: 24, 10: 30}.get(g('bio_q1', 0), 0)
     canopy = {0: 2, 1: 10, 2: 20, 4: 40, 5: 60}.get(g('bio_q4', 0), 0)
-    soil = {2: 1, 3: 2, 5: 4, 8: 5}.get(g('soil_q1', 0), 0)
-    water = {1: 1, 3: 2, 6: 4, 7: 5}.get(g('soil_q2', 0), 0)
+    if field_checks:
+        soil = {0: 0, 2: 1, 3: 2, 5: 3, 6: 4, 8: 5}.get(g('soil_q1', 0), 0)
+        water = {0: 0, 1: 1, 3: 2, 4: 3, 6: 4, 7: 5}.get(g('soil_q2', 0), 0)
+    else:
+        soil = {2: 1, 3: 2, 5: 4, 8: 5}.get(g('soil_q1', 0), 0)
+        water = {1: 1, 3: 2, 6: 4, 7: 5}.get(g('soil_q2', 0), 0)
     nodes = {0: 0, 2: 2, 4: 3, 6: 5}.get(g('hab_q1', 0), 0)
     swf = g('soil_q3', 0)
     hf = g('hab_q2', 0)
@@ -127,7 +143,16 @@ def self_test():
     assert all([hab['has_embedded_logs'], hab['has_rock_refuges'],
                 hab['has_water_feature'], hab['has_nest_boxes']])
     assert conn['adjacent_park'] is False
-    print('self-test OK — Harry Street answers reproduce committed canonical values.')
+    # Field-check era: 3 of 5 soil checks (5 pts) is soil 3, not the old 4.
+    _, sw2, _, _ = map_answers(dict(a, soil_q1=5, soil_q2=4), field_checks=True)
+    assert sw2['soil_health_score'] == 3 and sw2['water_function_score'] == 3, sw2
+    est = build_establishment({'stage': 'newly_planted', 'planted_date': '2026-11',
+                               'plants_planted': 40, 'area_sqm': 10,
+                               'soil_checks': dict.fromkeys(SOIL_CHECK_KEYS, True)}, '2026-11-29')
+    assert est['newly_planted'] and est['density_per_sqm'] == 4.0, est
+    assert est['observations'][0]['type'] == 'baseline'
+    print('self-test OK — Harry Street answers reproduce committed canonical values; '
+          'field-check mapping and establishment baseline OK.')
 
 
 # ---- helpers ----------------------------------------------------------------
@@ -287,6 +312,49 @@ def load_assessment(path):
     return a
 
 
+def build_establishment(p, date):
+    """Establishment block from an assessment's `planting` section (or the ramp's
+    planting stage). Baseline observation only; later visits append."""
+    soil = {k: (p.get('soil_checks') or {}).get(k) for k in SOIL_CHECK_KEYS}
+    water = {k: (p.get('water_checks') or {}).get(k) for k in WATER_CHECK_KEYS}
+    planted, area = p.get('plants_planted'), p.get('area_sqm')
+    return {
+        'stage': p.get('stage', ''),
+        'newly_planted': p.get('stage') in ('newly_planted', 'mixed'),
+        'planted_date': p.get('planted_date', ''),
+        'area_sqm': area,
+        'plants_planted': planted,
+        'density_per_sqm': round(planted / float(area), 1) if planted and area else None,
+        'planting': p.get('planting') or [],
+        'observations': [{
+            'date': date, 'type': 'baseline', 'label': 'Baseline at planting'
+            if p.get('stage') == 'newly_planted' else 'Baseline at registration',
+            'plants_alive': p.get('plants_alive', planted),
+            'cover_pct': p.get('cover_pct') or {'canopy': None, 'shrub': None, 'ground': None, 'bare': None},
+            'soil_checks': soil, 'water_checks': water,
+            'self_sown': p.get('self_sown') or [], 'photo': p.get('photo'), 'notes': p.get('notes', ''),
+        }],
+    }
+
+
+def apply_field_checks(record, a):
+    """Soil and water scores are the count of passed field checks, never set by hand
+    alongside them (docs/establishment-and-measurement.md)."""
+    fc = a.get('field_checks') or {}
+    inputs = a.get('inputs') or {}
+    for block, keys, path in (('soil', SOIL_CHECK_KEYS, 'soil_water.soil_health_score'),
+                              ('water', WATER_CHECK_KEYS, 'soil_water.water_function_score')):
+        checks = fc.get(block)
+        if checks is None:
+            continue
+        if path in inputs:
+            sys.exit('%s is set both directly and by field_checks.%s; use the checks only.' % (path, block))
+        unknown = set(checks) - set(keys)
+        if unknown:
+            sys.exit('field_checks.%s has unknown checks: %s' % (block, ', '.join(sorted(unknown))))
+        set_path(record, path, sum(1 for k in keys if checks.get(k) is True))
+
+
 def apply_assessment(record, entry, a):
     """Overlay the reviewer's assessment on the ramp-derived scaffold. Returns
     the list of inputs still TO CONFIRM (as human sentences)."""
@@ -300,6 +368,20 @@ def apply_assessment(record, entry, a):
 
     for key, value in (a.get('inputs') or {}).items():
         set_path(record, key, value)
+    apply_field_checks(record, a)
+    for s_ in (record.get('habitat') or {}).get('fauna_sightings') or []:
+        if s_.get('identified') is False:
+            s_['verified'] = False   # unidentified sightings never count
+    if a.get('planting'):
+        p = dict(a['planting'], soil_checks=(a.get('field_checks') or {}).get('soil'),
+                 water_checks=(a.get('field_checks') or {}).get('water'))
+        p.setdefault('area_sqm', record.get('area_sqm'))
+        prior = record.get('establishment') or {}
+        p.setdefault('stage', prior.get('stage', ''))
+        p.setdefault('planted_date', prior.get('planted_date', ''))
+        record['establishment'] = build_establishment(p, a.get('evidence_received') or time.strftime('%Y-%m-%d'))
+        if record['establishment']['newly_planted']:
+            record['trajectory'] = 'Newly Planted'
 
     park = a.get('park')
     if park:
@@ -526,7 +608,8 @@ def main():
     a = {k: (int(cell(row, k)) if cell(row, k).lstrip('-').isdigit() else 0)
          for k in ('bio_q1', 'bio_q2', 'bio_q3', 'bio_q4', 'soil_q1', 'soil_q2',
                    'soil_q3', 'hab_q1', 'hab_q2', 'hab_q3', 'conn_q1', 'evid_q1')}
-    bio, sw, hab, conn = map_answers(a)
+    bio, sw, hab, conn = map_answers(a, field_checks=cell(row, 'timestamp')[:10] >= RAMP_FIELD_CHECKS_FROM)
+    stage = cell(row, 'planting_stage')
 
     area = cell(row, 'area_sqm')
     record = {
@@ -585,6 +668,13 @@ def main():
                   'upgrades': []},
         'council': '', 'ward': '', 'lga': '',
     }
+
+    if stage:
+        record['establishment'] = build_establishment(
+            {'stage': stage, 'planted_date': cell(row, 'planted_month'),
+             'area_sqm': int(area) if area.isdigit() else None}, time.strftime('%Y-%m-%d'))
+        if record['establishment']['newly_planted']:
+            record['trajectory'] = 'Newly Planted'
 
     reg_entry = {
         'garden_id': gid, 'garden_name': garden_name, 'type': 'Ecological Home Garden',

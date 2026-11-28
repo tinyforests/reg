@@ -1,0 +1,63 @@
+{
+  "_help": "Newly planted garden. Soil and water are scored ONLY from field_checks (true / false / null = not checked); do not also set soil_water.* in inputs. Fauna sightings need identified: true to count. See docs/establishment-and-measurement.md.",
+  "submission_id": "SUB-...",
+  "method": "site_visit",
+  "reviewed": "2026-11",
+  "evidence_received": "2026-11-29",
+  "inputs": {
+    "biodiversity.structural_layers_current": 5,
+    "biodiversity.indigenous_dominant": true,
+    "biodiversity.canopy_cover_pct_current": 0,
+    "habitat.habitat_nodes": 3,
+    "habitat.fauna_sightings": [
+      {
+        "species": "Common Brown butterfly (Heteronympha merope)",
+        "date": "Nov 2026",
+        "verified": true,
+        "identified": true,
+        "evidence": "iNaturalist research grade"
+      }
+    ]
+  },
+  "field_checks": {
+    "soil": {
+      "drainage": true,
+      "crumb": true,
+      "life": null,
+      "mulch_breaking_down": false,
+      "roots": false
+    },
+    "water": {
+      "no_runoff": true,
+      "hard_surface_directed": false,
+      "basin_empties_24h": true,
+      "covered_90pct": true,
+      "no_summer_watering_4wk": false
+    }
+  },
+  "planting": {
+    "stage": "newly_planted",
+    "planted_date": "Nov 2026",
+    "plants_planted": 65,
+    "planting": [
+      {
+        "name": "Viola hederacea",
+        "common": "Native Violet",
+        "qty": 10,
+        "local_indigenous": true
+      }
+    ],
+    "cover_pct": {
+      "canopy": 0,
+      "shrub": null,
+      "ground": null,
+      "bare": null
+    },
+    "photo": "Fixed-point photo 1",
+    "notes": ""
+  },
+  "photos": [],
+  "not_seen": [],
+  "to_confirm": {},
+  "public_photo_consent": false
+}

@@ -31,7 +31,8 @@
   function isSelfVerified(R) {
     var e = R.evidence || {};
     var gsMade = R.designer_id === 'gardener-and-son' || R.enroller === 'Gardener & Son';
-    return gsMade && e.verification_level === 'gardener_and_son_verified' && !R.verifier;
+    var independent = R.verifier && R.verifier !== 'Gardener & Son';
+    return gsMade && e.verification_level === 'gardener_and_son_verified' && !independent;
   }
 
   function renderDisclosure(R) {
@@ -47,7 +48,46 @@
     tags.parentNode.insertBefore(p, tags.nextSibling);
   }
 
-  /* ---- 2. Establishment section ------------------------------------ */
+  /* ---- 2. Newly planted --------------------------------------------- */
+
+  var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+  // "Nov 2026" or "2026-11" -> Date (first of month), else null.
+  function parseMonth(s) {
+    var m = String(s || '').trim().match(/^(\d{4})-(\d{1,2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, 1);
+    m = String(s || '').trim().match(/^([A-Za-z]{3})[a-z]*\s+(\d{4})$/);
+    if (m && MONTHS[m[1].toLowerCase()] != null) return new Date(+m[2], MONTHS[m[1].toLowerCase()], 1);
+    return null;
+  }
+
+  // Newly planted = flagged at enrolment and planted within the last 12 months.
+  // After 12 months the tag drops away on its own; the establishment record stays.
+  function isNewlyPlanted(R, now) {
+    var E = R.establishment;
+    if (!E || !E.newly_planted) return false;
+    var d = parseMonth(E.planted_date);
+    if (!d) return true;
+    var months = ((now || new Date()).getFullYear() - d.getFullYear()) * 12 + ((now || new Date()).getMonth() - d.getMonth());
+    return months < 12;
+  }
+
+  function renderNewlyPlanted(R) {
+    var tags = el('heroTags');
+    if (!tags || el('newlyPlantedTag') || !isNewlyPlanted(R)) return;
+    var E = R.establishment;
+    var a = document.createElement('a');
+    a.id = 'newlyPlantedTag';
+    a.href = '#establishment';
+    a.className = 'text-xs border px-3 py-1.5 font-medium';
+    a.style.borderColor = '#7a9e5f';
+    a.style.color = '#7a9e5f';
+    a.textContent = 'Newly planted' + (E.planted_date ? ' · ' + E.planted_date : '') + ' · baseline score';
+    tags.appendChild(document.createTextNode(' '));
+    tags.appendChild(a);
+  }
+
+  /* ---- 3. Establishment section ------------------------------------ */
 
   var LAYERS = [['canopy', 'Canopy'], ['shrub', 'Shrub'], ['ground', 'Groundcover'], ['bare', 'Bare or mulch only']];
 
@@ -70,6 +110,7 @@
 
   function renderEstablishment(R) {
     renderDisclosure(R);
+    renderNewlyPlanted(R);
     var E = R.establishment;
     if (!E || el('establishment')) return;
     var species = el('species');
@@ -100,6 +141,7 @@
       '<section id="establishment" class="stagger">' +
         '<div class="section-label mb-1">Measured over time · not part of the score yet</div>' +
         '<h2 class="font-serif text-4xl mb-3">Establishment</h2>' +
+        (isNewlyPlanted(R) ? '<p class="text-sm mb-3 max-w-2xl" style="color:#7a9e5f">Newly planted. The score is a planting-day baseline, measured again at 3, 6 and 12 months as the garden grows in.</p>' : '') +
         '<p class="text-sm opacity-70 mb-6 max-w-2xl">A garden’s score on planting day describes what was put in. ' +
         'This record follows what happens next: how many plants survive, how the layers fill in, whether the soil ' +
         'comes alive and whether indigenous plants start seeding themselves. ' +
@@ -142,4 +184,6 @@
 
   root.renderEstablishment = renderEstablishment;
   root.erIsSelfVerified = isSelfVerified;
+  root.erIsNewlyPlanted = isNewlyPlanted;
+  root.erParseMonth = parseMonth;
 })(typeof window !== 'undefined' ? window : this);

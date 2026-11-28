@@ -100,6 +100,46 @@ v2 *Performance* measure. No v2 figure is quoted anywhere until calibrated (stan
 - **Cadence:** baseline at planting, then 3, 6 and 12 months, then yearly, with a photo from the
   same fixed point each time.
 
+## Rule 4: newly planted gardens are recognised
+
+A garden planted in the last 12 months is recorded as **newly planted**. Its score is a
+planting-day baseline, and it is measured again at 3, 6 and 12 months.
+
+- **Self-enrolment** (`/enrol/`, step 3 "Your garden size & age"): the steward must choose
+  *Newly planted*, *Established* or *Both* (new planting in an established garden), plus an
+  optional month. Sent as `planting_stage` and `planted_month`.
+- **Self-enrolment soil and water questions** ask how many of the five field checks pass
+  (points 0/2/3/5/6/8 for soil, 0/1/3/4/6/7 for water). `promote_submission.py` maps them back
+  to 0–5 for submissions from `RAMP_FIELD_CHECKS_FROM` (2026-11-29); older rows keep the old
+  mapping. The canopy question asks for canopy that shades today.
+- **Assessment file** (`docs/templates/assessment.newly-planted.example.json`): `field_checks`
+  sets soil and water as counts of `true` (setting `soil_water.*` directly as well is refused);
+  a `planting` section builds the `establishment` block; `identified: false` sightings are never
+  verified. A newly planted garden gets `trajectory: "Newly Planted"`.
+- **Record:** `establishment.stage` (`newly_planted` | `established` | `mixed`),
+  `establishment.newly_planted`, `establishment.planted_date`.
+- **Profile:** `js/reg-establishment.js` shows a *Newly planted · baseline score* tag for 12
+  months from `planted_date`, then drops it automatically. The establishment record stays.
+- **Signs:** a newly planted garden's sign says so, and calls the score a baseline.
+
+### Backend change needed (Apps Script, not yet deployed)
+
+The live enrolment deployment ignores the two new fields until this is added to
+`handleEnrolment` in the deployed code, after the `enrol_src` column (AP):
+
+```js
+// Additive AQ/AR: planting stage (docs/establishment-and-measurement.md).
+if (sheet.getMaxColumns() < 44) sheet.insertColumnsAfter(sheet.getMaxColumns(), 44 - sheet.getMaxColumns());
+if (!sheet.getRange(1, 43).getValue()) sheet.getRange(1, 43).setValue('planting_stage');
+if (!sheet.getRange(1, 44).getValue()) sheet.getRange(1, 44).setValue('planted_month');
+var plantingStage = ['newly_planted', 'established', 'mixed'].indexOf(payload.planting_stage) !== -1 ? payload.planting_stage : '';
+var plantedMonth  = /^\d{4}-\d{2}$/.test(String(payload.planted_month || '')) ? payload.planted_month : '';
+```
+
+and append `plantingStage, plantedMonth` to the end of the `sheet.appendRow([...])` array, after
+`enrolSrc`. Then deploy a new version of the enrolment deployment. Until then, ask the stage at
+verification and put it in the assessment file's `planting` section.
+
 ## Rule 3: self-verification is disclosed
 
 Until the Registry has an independent assessor network, Gardener & Son verifies gardens it

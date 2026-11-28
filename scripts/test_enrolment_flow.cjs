@@ -6,7 +6,7 @@ for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) 
 const els = {};
 const ctx = vm.createContext({document:{getElementById:id=>els[id]}, Number});
 const section = (start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
-vm.runInContext(section('const PILLARS =','/* ---- state ---- */') + '\nconst answers = {}; let gardenAreaSqm = null; let selectedAddress = ""; let gardenLat = ""; let gardenLng = "";\n' + section('const FORM_STEP_FIELDS =','function buildFormSteps()') + section('function formStepValid','function updateStepNext') + section('function baselineMissing','function validateBaseline') + section('const DEEPEN_ACTIONS =','function buildDeepenPriorities'),ctx);
+vm.runInContext(section('const PILLARS =','/* ---- state ---- */') + '\nconst answers = {}; let gardenAreaSqm = null; let plantingStage = ""; let selectedAddress = ""; let gardenLat = ""; let gardenLng = "";\n' + section('const FORM_STEP_FIELDS =','function buildFormSteps()') + section('function formStepValid','function updateStepNext') + section('function baselineMissing','function validateBaseline') + section('const DEEPEN_ACTIONS =','function buildDeepenPriorities'),ctx);
 assert.equal(ctx.formStepValid(0),false);
 els.steward_name={value:'  '}; els.steward_email={value:'invalid'};
 assert.equal(ctx.formStepValid(0),false);
@@ -23,7 +23,8 @@ els.garden_address.value='Test address';
 for (const area of [null,0,-1,1000000,NaN]) {
   ctx.area=area; vm.runInContext('gardenAreaSqm = area',ctx); assert.equal(ctx.formStepValid(2),false);
 }
-vm.runInContext('gardenAreaSqm = 100',ctx); assert.equal(ctx.formStepValid(2),true);
+vm.runInContext('gardenAreaSqm = 100',ctx); assert.equal(ctx.formStepValid(2),false,'Planting stage is required');
+vm.runInContext('plantingStage = "newly_planted"',ctx); assert.equal(ctx.formStepValid(2),true);
 assert.equal(ctx.baselineMissing().length,12);
 vm.runInContext('PILLARS.forEach(p=>p.qs.forEach((q,i)=>answers[p.key+"_"+i]=0))',ctx);
 assert.equal(ctx.baselineMissing().length,0,'Explicit zero answers are complete');
