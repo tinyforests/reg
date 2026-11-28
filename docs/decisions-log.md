@@ -1204,3 +1204,9 @@ This connects public studio storytelling to the current ecological record.
 Files: studio/screen.css, studio/screen.js, studio/lookups.html,
 studio/registry.html, studio/boroondara.html, studio/flowering.html,
 studio/signals.html.
+
+## 2026-11-29 — Demo gardens excluded from adjacency; Auburn Road Test Garden registered
+
+- **Decision:** `sync_registry.py` no longer adds gardens flagged `demo: true` to the adjacency index, so a demo record can never be another garden's verified neighbour or earn it connectivity points. The Aug 2026 pipeline dummy `ER-AU-VIC-HW-AUB-0001` ("The Auburn Test") is now `demo: true`, and the real studio test garden is registered as `ER-AU-VIC-HW-AUB-0002`.
+- **Reason:** the dummy sits on the same coordinates as the real garden and was giving it +3 connectivity as a verified adjacent registered garden. Its steward, sightings and inputs were placeholder values, so it should not count in public figures either.
+- **Files:** `scripts/sync_registry.py`, `data/auburn_test.json`, `data/auburnroad.json`, `data/registry.json`, `gardens/g-b9ed0a3433cc/index.html`, `assets/signs/auburn-road.*`.

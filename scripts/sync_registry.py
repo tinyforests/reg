@@ -529,6 +529,10 @@ def sync(check_only=False, attribution_only=False):
             record = json.load(f)
         _records[gid] = record
         prec = private_coords.get(gid)
+        # Demo gardens are never neighbours: they must not earn a real garden
+        # connectivity points (decisions-log 2026-11-29).
+        if record.get('demo') or g.get('demo'):
+            prec = None
         if prec:
             is_verified = g.get('status') not in PRE_INSTALL_STATUSES | {'Provisional'}
             coord_index[gid] = (float(prec['lat']), float(prec['lng']), is_verified)

@@ -148,5 +148,11 @@
     "garden_name": "A House Called Hortense",
     "display_lat": -34.9646,
     "display_lng": 138.5699
+  },
+  {
+    "garden_id": "ER-AU-VIC-HW-AUB-0002",
+    "garden_name": "Auburn Road Test Garden",
+    "display_lat": -37.8241,
+    "display_lng": 145.0437
   }
 ]

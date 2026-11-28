@@ -276,5 +276,6 @@
         "reproducible": true
       }
     }
-  }
+  },
+  "demo": true
 }

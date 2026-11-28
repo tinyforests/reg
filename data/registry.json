@@ -6,7 +6,7 @@
     "data_custodian": "Gardener & Son",
     "contact": "hello@gardenerandson.com",
     "schema_version": "2.0",
-    "demo_gardens": 1
+    "demo_gardens": 2
   },
   "gardens": [
     {
@@ -830,7 +830,8 @@
       "adjacent_garden_ids": [],
       "designer": "Gardener & Son",
       "designer_id": "gardener-and-son",
-      "managed_by": null
+      "managed_by": null,
+      "demo": true
     },
     {
       "garden_id": "ER-AU-VIC-WHI-KTE-001",
@@ -1133,6 +1134,46 @@
       "lga": "",
       "designer": null,
       "designer_id": null,
+      "managed_by": null
+    },
+    {
+      "garden_id": "ER-AU-VIC-HW-AUB-0002",
+      "garden_name": "Auburn Road Test Garden",
+      "type": "Ecological Home Garden",
+      "suburb": "Hawthorn",
+      "state": "VIC",
+      "score": 60,
+      "rating": {
+        "current": "Ecological Garden",
+        "next": "Rich Habitat Garden",
+        "points_to_next": 1
+      },
+      "primary_evc": "Plains Grassy Woodland (EVC 55)",
+      "bioregion": "Gippsland Plain",
+      "status": "Active / Establishing",
+      "verification_level": "gardener_and_son_verified",
+      "verification_label": "G&S Verified",
+      "last_verified": "Nov 2026",
+      "badge_count": 6,
+      "badges": [
+        "indigenous_dominant",
+        "five_layers",
+        "habitat_builder",
+        "amphibian_active",
+        "gs_verified",
+        "fauna_record"
+      ],
+      "profile_url": "/gardens/g-b9ed0a3433cc/index.html",
+      "data_file": "data/auburnroad.json",
+      "typology": "Urban Ecological Retrofit",
+      "registry_role": "Performer",
+      "trajectory": "Emerging",
+      "council": "Boroondara City Council",
+      "ward": "",
+      "lga": "Boroondara",
+      "adjacent_garden_ids": [],
+      "designer": "Gardener & Son",
+      "designer_id": "gardener-and-son",
       "managed_by": null
     }
   ],

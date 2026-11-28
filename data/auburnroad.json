@@ -1,0 +1,180 @@
+{
+  "garden_id": "ER-AU-VIC-HW-AUB-0002",
+  "garden_name": "Auburn Road Test Garden",
+  "garden_type": "Ecological Home Garden",
+  "typology": "Urban Ecological Retrofit",
+  "registry_role": "Performer",
+  "trajectory": "Emerging",
+  "suburb": "Hawthorn",
+  "state": "VIC",
+  "council": "Boroondara City Council",
+  "ward": "",
+  "lga": "Boroondara",
+  "assessment_date": "29 Nov 2026",
+  "baseline_date": "29 Nov 2026",
+  "stewards": "Gardener & Son",
+  "designer": "Gardener & Son",
+  "designer_id": "gardener-and-son",
+  "enroller": "Gardener & Son",
+  "verifier": null,
+  "area_sqm": 6.25,
+  "target_score": null,
+  "description": "A 2.5 × 2.5 m test garden at the Gardener & Son studio on Auburn Road, Hawthorn — 65 plants across 28 species, 16 strictly local-indigenous, at ~10 plants per square metre. Built on imported three-way soil under eucalyptus mulch, with a dip that holds all of the bed's water, habitat logs, rocks and a water bowl. A small, working trial of how much ecological structure fits in 6.25m².",
+  "evc": {
+    "name": "Plains Grassy Woodland",
+    "code": "EVC 55",
+    "bioregion": "Gippsland Plain",
+    "bioregion_code": "GipP"
+  },
+  "biodiversity": {
+    "indigenous_species_current": 16,
+    "indigenous_species_baseline": 0,
+    "indigenous_species_target": 20,
+    "indigenous_dominant": true,
+    "structural_layers_current": 5,
+    "structural_layers_baseline": 0,
+    "canopy_cover_pct_current": 5,
+    "canopy_cover_pct_baseline": 0,
+    "canopy_cover_pct_target": 15,
+    "weed_pressure": "Low",
+    "weed_pressure_baseline": "Low",
+    "species_list": [
+      "Pandorea pandorana (Wonga Wonga Vine) x1",
+      "Kennedia prostrata (Running Postman) x1",
+      "Prostanthera sp. (Mint Bush) x1",
+      "Correa glabra (Rock Correa) x1",
+      "Themeda triandra 'True Blue' (Kangaroo Grass) x1",
+      "Correa reflexa (Common Correa) x1",
+      "Lobelia pedunculata (Matted Pratia) x5",
+      "Corymbia citriodora (Lemon-scented Gum) x1",
+      "Poa labillardierei (Common Tussock-grass) x3",
+      "Dichondra repens (Kidney Weed) x5",
+      "Viola hederacea (Native Violet) x10",
+      "Indigofera australis (Austral Indigo) x1",
+      "Lomandra longifolia 'Lime Tuff' (Spiny-headed Mat-rush) x1",
+      "Lomandra 'Frosty Tops' (Mat-rush) x1",
+      "Westringia fruticosa (Coastal Rosemary) x1",
+      "Wahlenbergia stricta (Tall Bluebell) x5",
+      "Casuarina glauca 'Cousin It' (Swamp She-oak) x1",
+      "Dampiera sp. (Dampiera) x2",
+      "Chrysocephalum apiculatum (Common Everlasting) x3",
+      "Brachyscome sp. (Native Daisy) x1",
+      "Hardenbergia violacea (Purple Coral-pea) x1",
+      "Leptorhynchos tenuifolius (Wiry Buttons) x3",
+      "Xerochrysum bracteatum (Golden Everlasting) x1",
+      "Coprosma quadrifida (Prickly Currant-bush) x1",
+      "Eucalyptus latens 'Moon Lagoon' x1",
+      "Mazus pumilio (Swamp Mazus) x3",
+      "Austrostipa elegantissima (Feather Spear-grass) x3",
+      "Lagenophora stipitata (Blue Bottle-daisy) x6"
+    ],
+    "species_note": "28 species, 65 plants. 16 strictly local-indigenous to Plains Grassy Woodland (50 of 65 plants). Not counted as local-indigenous: cultivars (Themeda 'True Blue', Lomandra 'Lime Tuff' and 'Frosty Tops', Eucalyptus 'Moon Lagoon'), non-Victorian or non-local natives (Corymbia citriodora, Westringia fruticosa, Casuarina glauca 'Cousin It', Austrostipa elegantissima, Correa glabra), and three recorded to genus only (Prostanthera, Dampiera, Brachyscome) — species to confirm."
+  },
+  "soil_water": {
+    "soil_health_score": 5,
+    "soil_health_baseline": 0,
+    "soil_health_max": 5,
+    "water_function_score": 5,
+    "water_function_baseline": 0,
+    "water_function_max": 5,
+    "has_rainwater_system": false,
+    "has_moisture_basin": true,
+    "has_swale": false,
+    "mulch_depth_mm": 80,
+    "mulch_type": "Eucalyptus mulch",
+    "water_note": "Bed captures all of its own water; a dip holds runoff. 1.5 m³ three-way soil and 0.5 m³ eucalyptus mulch imported (~240 mm soil, ~80 mm mulch over 6.25 m²)."
+  },
+  "habitat": {
+    "habitat_nodes": 3,
+    "habitat_nodes_baseline": 0,
+    "has_embedded_logs": true,
+    "has_rock_refuges": true,
+    "has_water_feature": true,
+    "has_nest_boxes": false,
+    "planting_method": "Dense layered indigenous test planting — 65 plants in 6.25m², set out on site",
+    "fauna_sightings": [
+      {
+        "species": "Butterflies (not yet identified)",
+        "date": "Nov 2026",
+        "location": "In the garden",
+        "verified": true
+      },
+      {
+        "species": "Insects (not yet identified)",
+        "date": "Nov 2026",
+        "location": "In the garden",
+        "verified": true
+      }
+    ]
+  },
+  "connectivity": {
+    "adjacent_park": false,
+    "park_name": "",
+    "park_distance_m": 0,
+    "adjacent_registered_gardens": [],
+    "corridor_node_confirmed": false,
+    "effective_ecological_area_ha": 0,
+    "cluster_area_ha": 0,
+    "cluster_name": "Hawthorn",
+    "cluster": {
+      "name": "Hawthorn",
+      "gardens": 0,
+      "area_ha": 0,
+      "status": ""
+    },
+    "display_lat": -37.8241,
+    "display_lng": 145.0437
+  },
+  "evidence": {
+    "has_photos": true,
+    "has_field_notes": false,
+    "has_species_list": true,
+    "has_fauna_record": false,
+    "has_professional_assessment": true,
+    "verification_level": "gardener_and_son_verified",
+    "verification_label": "G&S Verified",
+    "assessor": "Gardener & Son",
+    "verification_date": "29 Nov 2026"
+  },
+  "milestones": [
+    {
+      "title": "Garden planted by Gardener & Son",
+      "date": "Nov 2026",
+      "complete": true
+    },
+    {
+      "title": "Registered on the Ecological Registry",
+      "date": "29 Nov 2026",
+      "complete": true
+    }
+  ],
+  "activity_log": [
+    {
+      "title": "Garden registered",
+      "date": "29 Nov 2026",
+      "type": "Enrolment",
+      "category": "assessment",
+      "public": true,
+      "notes": "Registered from the G&S planting list and on-site measurements (2.5 × 2.5 m)."
+    }
+  ],
+  "notes": "Studio test garden, 140 Auburn Rd. Inputs from Tyson on site 29 Nov 2026. TO CONFIRM: species for Prostanthera, Dampiera, Brachyscome (genus only); Corymbia citriodora quantity (recorded as 1); butterfly/insect identifications; nearest park distance (not yet measured, connectivity scored 0). Soil 5/5 and water 5/5 follow the Sir Garnet precedent for imported soil + mulch installs. Canopy 5% follows the new-install precedent (two young trees). Replaces the Aug 2026 pipeline dummy ER-AU-VIC-HW-AUB-0001, now demo:true.",
+  "rating": {
+    "current": "Ecological Garden",
+    "next": "Rich Habitat Garden",
+    "points_to_next": 1
+  },
+  "upgrade_potential": 40,
+  "points_available": 40,
+  "yield": {
+    "eligible": false,
+    "status": "Yield not active for this garden",
+    "estimated_annual": 0,
+    "potential_annual": 0,
+    "currency": "AUD",
+    "formula_note": "Score x area x connectivity x verification. Formula v1.",
+    "upgrades": []
+  },
+  "garden_address": "",
+  "steward_email": ""
+}

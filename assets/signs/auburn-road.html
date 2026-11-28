@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Registered Garden sign — 140 Auburn Road (ER-AU-VIC-HW-AUB-0002)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Print master: A4 portrait, vector. Scales cleanly to A3/A2/A1 (same ratio). */
+@font-face{font-family:"Abril Fatface";src:url(../fonts/AbrilFatface-Regular.ttf)}
+@font-face{font-family:"IBM Plex Sans";src:url(../fonts/IBMPlexSans.ttf);font-weight:100 700}
+@font-face{font-family:"IBM Plex Mono";src:url(../fonts/IBMPlexMono-Regular.ttf);font-weight:400}
+@font-face{font-family:"IBM Plex Mono";src:url(../fonts/IBMPlexMono-Medium.ttf);font-weight:500}
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+html,body{background:#3d4535}
+:root{--rg:#3d4535;--rb:#fff0dc;--panel:#485141;--hi:#cfe3b0;--line:rgba(255,240,220,.35)}
+.sign{width:210mm;height:297mm;background:var(--rg);color:var(--rb);padding:16mm 15mm 13mm;display:flex;flex-direction:column;font-family:"IBM Plex Sans",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mono{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.14em}
+header{display:flex;align-items:center;gap:8mm;padding-bottom:7mm;border-bottom:.35mm solid var(--line)}
+.wordmark{font-family:"Abril Fatface",serif;font-size:13mm;line-height:.86;flex:none}
+.wordmark span{display:block}
+.reg{border-left:.35mm solid var(--line);padding-left:8mm}
+.reg b{display:block;font-family:"IBM Plex Mono";font-weight:500;font-size:4.3mm;letter-spacing:.16em}
+.reg small{display:block;margin-top:1.4mm;font-size:3.1mm;opacity:.7}
+.kicker{margin-top:9mm;color:var(--hi);font-weight:500;font-size:4.6mm}
+h1{font-family:"Abril Fatface",serif;font-weight:400;font-size:17mm;line-height:1;margin-top:2.5mm}
+.place{margin-top:3mm;font-size:3.6mm;opacity:.75}
+.stats{margin-top:8mm;background:var(--panel);display:grid;grid-template-columns:1.25fr 1fr 1fr;padding:7mm 0}
+.stat{text-align:center;border-left:.35mm solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stat:first-child{border-left:0}
+.stat .n{font-family:"Abril Fatface",serif;font-size:21mm;line-height:1;color:var(--hi)}
+.stat .l{margin-top:2.5mm;font-size:3mm;line-height:1.35;opacity:.85}
+.evc{margin-top:8mm;display:flex;align-items:center;gap:5mm}
+.chip{background:var(--hi);color:var(--rg);padding:2.4mm 4mm;font-size:3.5mm;font-weight:500}
+.evc .l{font-size:2.9mm;opacity:.65}
+.desc{margin-top:6mm;font-size:4.5mm;line-height:1.48}
+.badges-h{margin-top:8mm;font-size:3.7mm;font-weight:500;padding-bottom:2.5mm;border-bottom:.35mm solid var(--line)}
+.badges{margin-top:4mm;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.badge{border:.35mm solid var(--rb);padding:2.6mm 3mm;font-size:3mm;line-height:1.3;min-height:11mm;display:flex;align-items:center}
+footer{margin-top:auto;display:flex;align-items:flex-end;gap:7mm;padding-top:6mm;border-top:.35mm solid var(--line)}
+.qr{width:30mm}
+.qr svg{width:30mm;height:30mm;display:block}
+.qr .l{margin-top:2mm;font-size:2.8mm;opacity:.75}
+.foot{margin-left:auto;text-align:right;font-size:2.8mm;line-height:1.6;opacity:.7}
+.foot .id{font-family:"IBM Plex Mono";letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="sign">
+  <header>
+    <div class="wordmark"><span>Gardener</span><span>&amp;Son.</span></div>
+    <div class="reg"><b>ECOLOGICAL REGISTRY</b><small class="mono">ecologicalregistry.org</small></div>
+  </header>
+
+  <div class="kicker mono">Registered Garden</div>
+  <h1>140 Auburn Road</h1>
+  <div class="place mono">Test Garden · Hawthorn · Wurundjeri Country</div>
+
+  <div class="stats">
+    <div class="stat"><div class="n">60</div><div class="l mono">Condition<br>Score</div></div>
+    <div class="stat"><div class="n">6</div><div class="l mono">Badges<br>Earned</div></div>
+    <div class="stat"><div class="n">28</div><div class="l mono">Species<br>Recorded</div></div>
+  </div>
+
+  <div class="evc"><span class="chip mono">Plains Grassy Woodland</span><span class="l mono">Ecological Vegetation Class</span></div>
+
+  <p class="desc">A 2.5 × 2.5 m test garden at the studio: 65 plants across 28 species, 16 of them strictly local-indigenous, at around ten plants per square metre. Three-way soil under eucalyptus mulch, a dip that holds every drop of rain that falls on it, habitat logs, rocks and a water bowl. Insects and butterflies are already using it.</p>
+
+  <div class="badges-h mono">Badges Earned</div>
+  <div class="badges">
+    <div class="badge mono">G&amp;S Verified</div>
+    <div class="badge mono">Indigenous Dominant</div>
+    <div class="badge mono">Five Layer Garden</div>
+    <div class="badge mono">Habitat Builder</div>
+    <div class="badge mono">Fauna Active</div>
+    <div class="badge mono">Fauna Record</div>
+  </div>
+
+  <footer>
+    <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path class="qrline" stroke="#fff0dc" d="M0 0.5h7m2 0h3m4 0h1m1 0h4m1 0h1m2 0h7m-33 1h1m5 0h1m2 0h2m4 0h1m1 0h2m1 0h3m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h1m4 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m3 0h1m1 0h2m4 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h10m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m4 0h2m3 0h1m1 0h1m1 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h2m-23 1h1m1 0h5m2 0h2m2 0h1m2 0h2m4 0h1m1 0h1m1 0h5m-31 1h3m1 0h2m1 0h1m5 0h1m2 0h2m1 0h3m1 0h1m2 0h2m1 0h4m-33 1h2m1 0h1m1 0h3m2 0h8m2 0h2m2 0h3m1 0h1m1 0h2m-32 1h1m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m3 0h2m3 0h2m1 0h4m-32 1h1m1 0h3m1 0h1m1 0h2m4 0h1m1 0h1m1 0h1m3 0h4m1 0h3m-29 1h1m2 0h1m6 0h2m2 0h1m2 0h3m2 0h1m2 0h2m2 0h3m-33 1h1m1 0h2m1 0h5m1 0h3m1 0h4m1 0h2m3 0h2m1 0h1m2 0h1m-32 1h1m3 0h2m1 0h4m1 0h1m1 0h2m3 0h1m1 0h2m1 0h4m1 0h2m-31 1h3m1 0h1m1 0h4m1 0h3m1 0h1m1 0h1m4 0h4m1 0h2m3 0h1m-33 1h1m3 0h1m3 0h1m1 0h3m3 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h5m1 0h4m2 0h1m2 0h1m2 0h1m2 0h1m3 0h1m1 0h2m1 0h2m-32 1h1m1 0h4m3 0h1m1 0h4m1 0h1m1 0h2m1 0h3m1 0h8m-30 1h4m1 0h1m4 0h1m4 0h1m1 0h1m2 0h1m4 0h2m1 0h1m-32 1h6m3 0h2m1 0h1m1 0h3m1 0h2m1 0h4m1 0h1m2 0h2m1 0h1m-33 1h1m1 0h1m1 0h3m2 0h2m3 0h1m5 0h1m3 0h2m1 0h2m1 0h2m-32 1h1m1 0h2m1 0h1m2 0h2m1 0h3m2 0h1m1 0h2m1 0h5m2 0h3m1 0h1m-33 1h1m1 0h1m1 0h4m1 0h6m2 0h1m2 0h1m1 0h1m1 0h5m2 0h1m-24 1h1m2 0h1m1 0h1m3 0h1m1 0h3m2 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m1 0h4m5 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m3 0h4m1 0h2m1 0h5m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m2 0h2m3 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h4m2 0h2m1 0h3m1 0h1m2 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h5m2 0h1m2 0h1m1 0h2m1 0h2m-31 1h1m5 0h1m4 0h1m2 0h2m2 0h1m1 0h3m2 0h2m1 0h3m-31 1h7m1 0h1m1 0h1m1 0h1m2 0h3m4 0h4m1 0h1m3 0h1"/></svg><div class="l mono">View profile</div></div>
+    <div class="foot">Registered 29 Nov 2026<br><span class="id">ER-AU-VIC-HW-AUB-0002</span><br>Designed &amp; planted by Gardener &amp; Son</div>
+  </footer>
+</div>
+</body>
+</html>
