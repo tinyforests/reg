@@ -47,6 +47,13 @@ node v2/run_shadow.js --data data/gardens --json shadow-001.json
 
 Requires `site_envelope` on the record. Records without one are skipped, not guessed.
 
+Establishment mode reads v1 records' `establishment` blocks through `from_establishment.js` (H-120):
+
+```bash
+node v2/run_shadow.js --establishment data
+node v2/test_from_establishment.js
+```
+
 **Step 5 — calibrate against H-101.**
 
 Median existing record's EP within ±5 of its v1 score, tier anchors at 32 / 50 / 91 still meaning what they mean. If that fails, the model is wrong, not the stewards.

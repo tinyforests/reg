@@ -62,3 +62,13 @@ Rule: if a number appears in `reg-score-v2.js` or a locale pack and does not app
 3. **H-010a before anything else.** The vegetation-volume currency is upstream of EC, EC_potential and LO. Everything downstream is provisional until it is settled.
 4. **Defects stay visible.** Do not quietly correct a defect found in a shadow run — log it here first so the reasoning survives.
 5. **The register is the methodology document's first draft.** Every row that reaches `VALIDATED` becomes a paragraph with a citation.
+
+---
+
+## Establishment (added 29 Nov 2026)
+
+| ID | Hypothesis | Status | Validation required |
+|---|---|---|---|
+| **H-120** | Measured growth (per-species alive count, height, spread; layer cover; soil checks) fed through `from_establishment.js` is enough for v2 to show a newly planted garden establishing, without re-asserting planting-day inputs | **IN TEST** | Synthetic test passes (growth raises EC, holds or raises EP, closes LO). First real plot: Auburn Road Test Garden (ER-AU-VIC-HW-AUB-0002), baseline 29 Nov 2026; needs site envelope and the 3-month measurements. Validate across at least three new installs over 12 months before any use. |
+| **H-121** | A stratum counts as occupied when measured cover ≥ 5% of growing area | HYPOTHESIS | Placeholder in `locales/AU-VIC.json` → `establishment.strata_cover_min_pct`. Test against field judgement of "present and meaningful" on real visits. |
+

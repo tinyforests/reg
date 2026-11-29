@@ -1,5 +1,5 @@
 {
-  "_help": "Newly planted garden. Soil and water are scored ONLY from field_checks (true / false / null = not checked); do not also set soil_water.* in inputs. Fauna sightings need identified: true to count. See docs/establishment-and-measurement.md.",
+  "_help": "Newly planted garden. Soil and water are scored ONLY from field_checks (true / false / null = not checked); do not also set soil_water.* in inputs. Fauna sightings need identified: true to count. See docs/establishment-and-measurement.md. planting.site_envelope is recorded once at baseline (substrate_class: in_ground | raised_deep | raised_shallow | container; vertical_envelope_m: clear height above the bed; tenure: owner | renter | institutional). planting.measurements: per species alive count, mean height and spread in metres, growth_form and provenance (indigenous | native_nonlocal | exotic_benign | exotic_weed); repeat at each visit.",
   "submission_id": "SUB-...",
   "method": "site_visit",
   "reviewed": "2026-11",
@@ -54,7 +54,29 @@
       "bare": null
     },
     "photo": "Fixed-point photo 1",
-    "notes": ""
+    "notes": "",
+    "site_envelope": {
+      "substrate_class": "in_ground",
+      "vertical_envelope_m": 12,
+      "tenure": "owner",
+      "permission_scope": [
+        "can_plant_trees"
+      ],
+      "network_types": []
+    },
+    "measurements": [
+      {
+        "name": "Viola hederacea",
+        "growth_form": "groundcover",
+        "provenance": "indigenous",
+        "alive": 10,
+        "height_m": 0.05,
+        "spread_m": 0.1
+      }
+    ],
+    "rooting_volume_m3": null,
+    "organic_matter": null,
+    "chemical_free": true
   },
   "photos": [],
   "not_seen": [],

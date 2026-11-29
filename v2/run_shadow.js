@@ -26,7 +26,23 @@ const localeFor = (id) => {
 
 let records;
 const dataDir = arg('--data');
-if (dataDir) {
+const estDir = arg('--establishment');
+if (estDir) {
+  // Establishment mode: v1 records carrying an `establishment` block, adapted
+  // from their latest measured observation. Records with blocking gaps are
+  // listed and skipped, never guessed. See v2/from_establishment.js.
+  const { fromEstablishment } = require('./from_establishment.js');
+  records = [];
+  for (const f of fs.readdirSync(estDir).filter(f => f.endsWith('.json'))) {
+    let r; try { r = JSON.parse(fs.readFileSync(path.join(estDir, f))); } catch (e) { continue; }
+    if (!r || !r.establishment || r.demo) continue;
+    const a = fromEstablishment(r, localeFor(r.garden_id || ''));
+    if (!a.usable) { console.error('skip ' + (r.garden_id || f) + ' — gaps: ' + a.gaps.join(', ')); continue; }
+    if (a.gaps.length) console.error('note ' + a.registry_id + ' — non-blocking gaps: ' + a.gaps.join(', '));
+    records.push(a);
+  }
+  if (!records.length) { console.error('No establishment records are complete enough to run yet.'); process.exit(0); }
+} else if (dataDir) {
   records = fs.readdirSync(dataDir).filter(f => f.endsWith('.json'))
     .map(f => JSON.parse(fs.readFileSync(path.join(dataDir, f))))
     .filter(r => r.site_envelope && r.observation);

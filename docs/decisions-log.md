@@ -1242,3 +1242,10 @@ studio/signals.html.
 - **Deployed state is unchanged:** profile service stays on version 51, enrolment on version 52. The repo-only changes (quarantine, FieldRecords published-ids) are saved in the editor but **not yet deployed**; they go live with the next profile-service deployment.
 - **Rule from here:** change Apps Script in the repo first, paste into the editor, verify the editor matches the repo byte for byte, then deploy. Never edit only in the editor.
 - **Files:** `scripts/appsscript/Code.gs`, `docs/pending-work.md`, this log.
+
+## 2026-11-29 — Establishment measurements feed the v2 shadow engine (H-120)
+
+- **Decision:** growth is measured, not asserted. Establishment visits record per-species alive count, height and spread, layer cover and soil checks; a one-off site envelope is recorded at baseline. `v2/from_establishment.js` maps the latest visit into v2 shadow inputs, and `run_shadow.js --establishment` runs it, skipping records with blocking gaps. A synthetic test confirms measured growth raises contribution and closes latent opportunity. The occupied-stratum threshold lives in the locale pack (H-121).
+- **Not changed:** the v1 score, any public figure. v2 remains shadow-only until H-101 calibration; no v2 figure is quoted anywhere.
+- **Also:** cleared the two stray header cells (AO1/AP1) the steward-session bug wrote to the Steward Sessions tab.
+- **Files:** `v2/from_establishment.js`, `v2/test_from_establishment.js`, `v2/run_shadow.js`, `v2/locales/AU-VIC.json`, `v2/HYPOTHESES.md`, `v2/README.md`, `scripts/promote_submission.py`, `docs/templates/assessment.newly-planted.example.json`, `docs/establishment-and-measurement.md`.

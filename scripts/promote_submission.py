@@ -326,6 +326,7 @@ def build_establishment(p, date):
         'plants_planted': planted,
         'density_per_sqm': round(planted / float(area), 1) if planted and area else None,
         'planting': p.get('planting') or [],
+        'site_envelope': p.get('site_envelope') or {},
         'observations': [{
             'date': date, 'type': 'baseline', 'label': 'Baseline at planting'
             if p.get('stage') == 'newly_planted' else 'Baseline at registration',
@@ -333,6 +334,9 @@ def build_establishment(p, date):
             'cover_pct': p.get('cover_pct') or {'canopy': None, 'shrub': None, 'ground': None, 'bare': None},
             'soil_checks': soil, 'water_checks': water,
             'self_sown': p.get('self_sown') or [], 'photo': p.get('photo'), 'notes': p.get('notes', ''),
+            'measurements': p.get('measurements') or [],
+            'rooting_volume_m3': p.get('rooting_volume_m3'), 'organic_matter': p.get('organic_matter'),
+            'chemical_free': p.get('chemical_free'),
         }],
     }
 

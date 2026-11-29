@@ -99,6 +99,26 @@ v2 *Performance* measure. No v2 figure is quoted anywhere until calibrated (stan
   the strongest sign a garden is establishing.
 - **Cadence:** baseline at planting, then 3, 6 and 12 months, then yearly, with a photo from the
   same fixed point each time.
+- **Growth measurements (each visit):** `observations[].measurements` — per species: `alive`,
+  mean `height_m`, mean `spread_m`, `growth_form` (tree | large_shrub | shrub | climber |
+  grass_tussock | groundcover | …) and `provenance` (indigenous | native_nonlocal |
+  exotic_benign | exotic_weed). Plus `rooting_volume_m3`, `organic_matter` (low | moderate |
+  high) and `chemical_free` when known. On planting day, measurements can wait for the
+  3-month visit; plants have not done anything yet.
+- **Site envelope (once, at baseline):** `establishment.site_envelope` — `substrate_class`
+  (in_ground | raised_deep | raised_shallow | container), `vertical_envelope_m` (clear height
+  above the bed), `tenure` (owner | renter | institutional), `permission_scope`, `network_types`.
+
+## How growth reaches a score (v2, shadow only)
+
+`v2/from_establishment.js` turns the latest observation into the v2 shadow engine's inputs:
+measured spread and height become leaf area; layer cover becomes occupied strata (threshold
+H-121 in the locale pack); soil checks feed soil biota. So a garden that grows in moves on its
+own, with nothing re-asserted. Run `node v2/run_shadow.js --establishment data`: gardens
+missing site-envelope facts are listed with their gaps and skipped, never guessed.
+`node v2/test_from_establishment.js` checks on a synthetic record that measured growth raises
+contribution and closes the opportunity gap. **Shadow only:** no v2 figure is quoted anywhere
+until H-101 calibration passes (standing rule).
 
 ## Rule 4: newly planted gardens are recognised
 
