@@ -136,8 +136,13 @@ var plantingStage = ['newly_planted', 'established', 'mixed'].indexOf(payload.pl
 var plantedMonth  = /^\d{4}-\d{2}$/.test(String(payload.planted_month || '')) ? payload.planted_month : '';
 ```
 
-and append `plantingStage, plantedMonth` to the end of the `sheet.appendRow([...])` array, after
-`enrolSrc`. Then deploy a new version of the enrolment deployment. Until then, ask the stage at
+and, straight after the `sheet.appendRow([...]);` call:
+
+```js
+sheet.getRange(sheet.getLastRow(), 43, 1, 2).setValues([[plantingStage, plantedMonth]]);
+```
+
+(written by position, so it lands in AQ/AR whatever the deployed row length). Then deploy a new version of the enrolment deployment. Until then, ask the stage at
 verification and put it in the assessment file's `planting` section.
 
 ## Rule 3: self-verification is disclosed

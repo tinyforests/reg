@@ -1223,3 +1223,15 @@ studio/signals.html.
 - **Reason:** the measurement rules only hold if every way a garden enters the Registry follows them, and a new garden should be recognised as a baseline rather than judged against established ones.
 - **Pending:** the Apps Script enrolment deployment needs the additive AQ/AR columns (code in `scripts/appsscript/Code.gs` and the doc); until deployed, the stage is captured at verification.
 - **Files:** `enrol/index.html`, `scripts/promote_submission.py`, `scripts/test_assessment.py`, `scripts/test_enrolment_flow.cjs`, `scripts/appsscript/Code.gs`, `docs/templates/assessment.newly-planted.example.json`, `docs/establishment-and-measurement.md`, `js/reg-establishment.js`, `how-it-works.html`, `data/auburnroad.json`, `assets/signs/auburn-road.*`.
+
+## 2026-11-29 — Apps Script deployments: planting stage live; steward-session bug fixed
+
+**Enrolment deployment (ID ending …HR_):** now **version 52**, "Signup v48 plus planting stage (AQ/AR)". Built from version 48's own Code.gs and FieldRecords.gs (the lean signup lineage) plus only the planting-stage lines: `planting_stage` / `planted_month` validated, headers AQ/AR added if missing, and the two values written by position after `appendRow`. Tested live with one submission (`SUB-1795911003253-NHYXM`, marked `review_status: test` in the sheet): AQ = `newly_planted`, AR = `2026-11`.
+
+**Failed attempt, rolled back:** version 50 (editor code plus the lines) was deployed to the enrolment deployment at 10:51 and failed its test with `enrolSrc is not defined`; rolled back to version 48 at 10:53. Any enrolment in those ~2 minutes would have returned an error. The cause was in the editor code, not the new lines: see below.
+
+**Pre-existing bug found and fixed — profile-service deployment (ID ending …rRC):** the editor code, captured in version 49 (25 Nov), had the Submissions-column block (`ecological_context` / `enrol_src` headers, `var enrolSrc`, `var plantOffer`) pasted inside `_issueStewardSession` instead of `handleEnrolment`. Every steward magic-link sign-in on version 49 failed with a ReferenceError after the link was marked used, and widened the Steward Sessions tab to 42 columns. One claim was affected (ER-AU-SA-GLA-CHU-001, 28 Nov); that steward needs to request a new link. Fixed by moving the block back into `handleEnrolment`; deployed as **version 51** ("v49 plus steward session fix"). Read endpoints checked before and after (get_garden_record, get_steward_data, invalid verify_claim): identical. Session issuance itself could not be exercised without a real link.
+
+**Editor state:** restored to exactly version 51 (Code.gs 107,515 chars, FieldRecords.gs 5,850) after cutting version 52.
+
+**Open:** the repo `scripts/appsscript/Code.gs` and the editor have drifted both ways (editor has the authorised Registry sender `sendRegistrySignupEmail_`; repo has the provisional-status quarantine in the public record response). Reconcile before the next deployment from the repo. The stray AO/AP header cells in Steward Sessions are harmless and can be cleared.

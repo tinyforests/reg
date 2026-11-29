@@ -571,10 +571,10 @@ function handleEnrolment(payload, cache) {
     parseInt(payload.area_sqm, 10) || '',          // AM area_sqm
     parseFloat(payload.effective_ecological_area_ha) || '', // AN effective_ecological_area_ha
     enrolmentContextJson_(payload.ecological_context),   // AO ecological_context (no coordinates)
-    enrolSrc,                                      // AP enrol_src
-    plantingStage,                                 // AQ planting_stage
-    plantedMonth                                   // AR planted_month
+    enrolSrc                                       // AP enrol_src
   ]);
+  // AQ/AR written by position, so this works whatever the row length above.
+  sheet.getRange(sheet.getLastRow(), 43, 1, 2).setValues([[plantingStage, plantedMonth]]);
 
   cache.put(globalKey, String(globalCount + 1), RATE_CACHE_TTL);
   if (email) {
