@@ -6,9 +6,9 @@
  * SINGLE SOURCE OF TRUTH, same pattern as reg-spatial.js. Any profile that
  * loads this script and calls renderEstablishment(R) gets:
  *
- *   1. A verification disclosure under the hero tags when a garden was
- *      designed by Gardener & Son AND verified by Gardener & Son,
- *      with no independent verifier. Self-verification is stated, never hidden.
+ *   1. (Removed 29 Nov 2026: the per-profile self-verified notice. How each
+ *      garden was verified is shown by its verification label, and
+ *      self-verification is explained on /how-it-works.html#verification.)
  *   2. An Establishment section (before #species) when the record carries an
  *      `establishment` block: planting, density, survival, layer cover,
  *      self-sown indigenous seedlings and the field checks, over time.
@@ -24,29 +24,6 @@
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
-  }
-
-  /* ---- 1. Verification disclosure ---------------------------------- */
-
-  function isSelfVerified(R) {
-    var e = R.evidence || {};
-    // Designed by G&S. Enrolling or verifying someone else's garden is not self-verification.
-    var gsMade = R.designer_id === 'gardener-and-son';
-    var independent = R.verifier && R.verifier !== 'Gardener & Son';
-    return gsMade && e.verification_level === 'gardener_and_son_verified' && !independent;
-  }
-
-  function renderDisclosure(R) {
-    var tags = el('heroTags');
-    if (!tags || el('verifyDisclosure')) return;
-    if (!isSelfVerified(R)) return;
-    var p = document.createElement('p');
-    p.id = 'verifyDisclosure';
-    p.className = 'text-xs opacity-70 mb-5 max-w-xl';
-    p.innerHTML = 'Self-verified: designed, installed and verified by Gardener &amp; Son. ' +
-      'Not yet independently verified. ' +
-      '<a href="/how-it-works.html#verification" class="underline">How verification works</a>';
-    tags.parentNode.insertBefore(p, tags.nextSibling);
   }
 
   /* ---- 2. Newly planted --------------------------------------------- */
@@ -110,7 +87,6 @@
   }
 
   function renderEstablishment(R) {
-    renderDisclosure(R);
     renderNewlyPlanted(R);
     var E = R.establishment;
     if (!E || el('establishment')) return;
@@ -184,7 +160,6 @@
   }
 
   root.renderEstablishment = renderEstablishment;
-  root.erIsSelfVerified = isSelfVerified;
   root.erIsNewlyPlanted = isNewlyPlanted;
   root.erParseMonth = parseMonth;
 })(typeof window !== 'undefined' ? window : this);

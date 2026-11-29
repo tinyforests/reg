@@ -168,11 +168,11 @@ verification and put it in the assessment file's `planting` section.
 ## Rule 3: self-verification is disclosed
 
 Until the Registry has an independent assessor network, Gardener & Son verifies gardens it
-designed and installed. That is stated, not hidden. Any garden where
-`designer_id == "gardener-and-son"` or `enroller == "Gardener & Son"`, with
-`verification_level == "gardener_and_son_verified"` and no `verifier`, shows a self-verified
-notice on its profile (`erIsSelfVerified()` in `js/reg-establishment.js`). It changes when a
-council guide, another designer or a funded assessor verifies the garden and `verifier` is set.
+designed and installed. That is stated, not hidden: `/how-it-works.html#verification` explains
+it, and every profile and directory card shows its verification label (`G&S Verified`,
+`Site Visit`, `Photo Verified`, council-verified). The per-profile "Self-verified" notice was
+removed on 29 Nov 2026 at Tyson's direction (decisions-log). When a council guide, another
+designer or a funded assessor verifies a garden, `verifier` is set and the record names them.
 
 ## Pending
 

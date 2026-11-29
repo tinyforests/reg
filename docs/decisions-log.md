@@ -1273,3 +1273,9 @@ studio/signals.html.
 - **Decision:** the profile notice "Self-verified: designed, installed and verified by Gardener & Son" now shows only when `designer_id` is `gardener-and-son` and G&S verified it. Previously it also fired when G&S had only enrolled the garden, so it appeared on Sam Cox's Bush Garden (ER-AU-VIC-NIL-BEL-001) and stated something untrue.
 - **Reason:** not every garden on the Registry is designed by G&S. Verifying another designer's garden is not self-verification; the conflict the notice discloses exists only when G&S marks its own design.
 - **Files:** `js/reg-establishment.js`, this log.
+
+## 2026-11-29 — Per-profile self-verified notice removed
+
+- **Decision:** removed the "Self-verified: designed, installed and verified by Gardener & Son. Not yet independently verified." notice from every profile (supersedes the notice part of the 29 Nov field-check decision and the earlier entry restricting it to G&S designs). Disclosure now rests on each record's verification label (G&S Verified, Site Visit, Photo Verified, council-verified) and the plain-language explanation on `/how-it-works.html#verification`, reworded to match.
+- **Reason:** Tyson's direction. Not every garden is designed by G&S, and the label already says who checked each record.
+- **Files:** `js/reg-establishment.js`, `how-it-works.html`, `AGENTS.md`, `docs/establishment-and-measurement.md`, this log.
