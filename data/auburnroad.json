@@ -390,8 +390,18 @@
         },
         "self_sown": [],
         "photo": "Fixed-point photo 1 (taken 29 Nov 2026)",
-        "notes": "1.5 m³ three-way soil and 0.5 m³ eucalyptus mulch imported. Butterflies and insects seen, not yet identified. Shrub and groundcover cover not estimated: plants still young."
+        "notes": "1.5 m³ three-way soil and 0.5 m³ eucalyptus mulch imported. Butterflies and insects seen, not yet identified. Shrub and groundcover cover not estimated: plants still young.",
+        "chemical_free": true
       }
-    ]
+    ],
+    "site_envelope": {
+      "substrate_class": "in_ground",
+      "vertical_envelope_m": null,
+      "solar_hours_band": "3-5",
+      "tenure": "renter",
+      "dwelling_count": 1,
+      "permission_scope": [],
+      "network_types": []
+    }
   }
 }
