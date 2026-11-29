@@ -212,7 +212,7 @@ var BADGE_NAMES = {
   full_canopy:         'Canopy Forming',
   five_layers:         'Five Layer Garden',
   habitat_builder:     'Habitat Builder',
-  amphibian_active:    'Amphibian Active',
+  amphibian_active:    'Fauna Active',
   pollinator_rich:     'Pollinator Rich',
   water_wise:          'Water Wise',
   corridor_node:       'Corridor Node',
@@ -292,7 +292,8 @@ function renderLgaButtons() {
 
 function renderStats() {
   var gardens = state.gardens; /* already demo-filtered at load */
-  var VERIFIED_LEVELS = ['gardener_and_son_verified', 'site_visit'];
+  // Same rule as the homepage and docs/registry-figures.md: photo-verified counts.
+  var VERIFIED_LEVELS = ['gardener_and_son_verified', 'site_visit', 'photo_verified'];
   var verified = gardens.filter(function(g) {
     return VERIFIED_LEVELS.indexOf(g.verification_level) !== -1;
   });
