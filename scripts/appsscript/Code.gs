@@ -37,6 +37,31 @@
    stays the same; no client changes needed.
    ============================================================ */
 
+/* Registry signup sender: never fall back to the script owner's address. */
+function registrySignupSender_() {
+  var aliases = GmailApp.getAliases();
+  var preferred = ['hello@ecologicalregistry.org', 'hello@gardenerandson.com'];
+  for (var i = 0; i < preferred.length; i++) {
+    for (var j = 0; j < aliases.length; j++) {
+      if (aliases[j].toLowerCase() === preferred[i]) return aliases[j];
+    }
+  }
+  throw new Error('No approved Registry sending alias is configured.');
+}
+function checkRegistrySignupSender() {
+  var sender = registrySignupSender_();
+  console.log('Registry signup sender: ' + sender);
+  return sender;
+}
+function sendRegistrySignupEmail_(message) {
+  var sender = registrySignupSender_();
+  return GmailApp.sendEmail(message.to, message.subject, message.body, {
+    from: sender,
+    replyTo: sender,
+    name: 'Ecological Registry'
+  });
+}
+
 var NOTIFY_EMAIL     = 'hello@lundbech.me';
 var RATE_GLOBAL_MAX  = 20;   // default max enrolments per hour (all users)
 var RATE_NEWSLETTER_MAX = 500;
@@ -608,7 +633,7 @@ function handleEnrolment(payload, cache) {
       '',
       'Review at: ' + sheetUrl
     ]).join('\n');
-    MailApp.sendEmail({
+    sendRegistrySignupEmail_({
       to:      NOTIFY_EMAIL,
       subject: (plantOffer ? '6 FREE PLANTS (Three Neat Things) - ' : '') + 'New self-enrolment: ' + tier + ' - ' + score + '/100',
       body:    notifyBody
@@ -647,7 +672,7 @@ function handleEnrolment(payload, cache) {
         'Ecological Registry',
         'ecologicalregistry.org'
       ]).join('\n');
-      MailApp.sendEmail({
+      sendRegistrySignupEmail_({
         to:      email,
         subject: 'Your garden registration was received -- Ecological Registry',
         body:    stewardBody

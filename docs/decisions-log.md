@@ -1235,3 +1235,10 @@ studio/signals.html.
 **Editor state:** restored to exactly version 51 (Code.gs 107,515 chars, FieldRecords.gs 5,850) after cutting version 52.
 
 **Open:** the repo `scripts/appsscript/Code.gs` and the editor have drifted both ways (editor has the authorised Registry sender `sendRegistrySignupEmail_`; repo has the provisional-status quarantine in the public record response). Reconcile before the next deployment from the repo. The stray AO/AP header cells in Steward Sessions are harmless and can be cleared.
+
+## 2026-11-29 — Apps Script source reconciled: repo is the source of truth
+
+- **Decision:** merged the live editor and the repo. Taken from the editor: the approved-sender guard (`registrySignupSender_`, `checkRegistrySignupSender`, `sendRegistrySignupEmail_`) and its use for the two enrolment emails, so Registry mail never falls back to the script owner's address. Kept from the repo: the provisional-status quarantine in public record responses, and FieldRecords.gs treating any garden in the published registry as known. Whitespace differences took the repo's form. The editor was then set to the merged files and saved, so repo and editor are identical.
+- **Deployed state is unchanged:** profile service stays on version 51, enrolment on version 52. The repo-only changes (quarantine, FieldRecords published-ids) are saved in the editor but **not yet deployed**; they go live with the next profile-service deployment.
+- **Rule from here:** change Apps Script in the repo first, paste into the editor, verify the editor matches the repo byte for byte, then deploy. Never edit only in the editor.
+- **Files:** `scripts/appsscript/Code.gs`, `docs/pending-work.md`, this log.

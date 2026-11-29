@@ -559,7 +559,3 @@ Phase 4 is not merged or deployed. It remains gated on the real private aggregat
 import and publication checks in [designer-demand.md](designer-demand.md). Its
 prepared documentation is retained here for the gate only; no Phase 4 code or
 private data is included in this release.
-
-### Apps Script source drift (29 Nov 2026)
-
-`scripts/appsscript/Code.gs` (repo) and the live Apps Script editor differ both ways: the editor has `registrySignupSender_` / `sendRegistrySignupEmail_` (authorised sender); the repo has the provisional-status quarantine in `handleGetGardenRecord`-adjacent public record code. Pull the editor source, merge, and make the repo the source of truth before the next deployment. See decisions-log 2026-11-29.
