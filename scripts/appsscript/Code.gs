@@ -601,6 +601,15 @@ function handleEnrolment(payload, cache) {
   // AQ/AR written by position, so this works whatever the row length above.
   sheet.getRange(sheet.getLastRow(), 43, 1, 2).setValues([[plantingStage, plantedMonth]]);
 
+  // Additive AS/AT: steward evidence photos, held privately in Drive (never shared).
+  // Saved after the row so a Drive failure can never lose the enrolment itself.
+  var photoRow = sheet.getLastRow();
+  if (sheet.getMaxColumns() < 46) sheet.insertColumnsAfter(sheet.getMaxColumns(), 46 - sheet.getMaxColumns());
+  if (!sheet.getRange(1, 45).getValue()) sheet.getRange(1, 45).setValue('photo_count');
+  if (!sheet.getRange(1, 46).getValue()) sheet.getRange(1, 46).setValue('photo_folder');
+  var photoResult = saveEnrolmentPhotos_(payload.photos, submissionId, gardenName || address);
+  sheet.getRange(photoRow, 45, 1, 2).setValues([[photoResult.count, photoResult.folderUrl]]);
+
   cache.put(globalKey, String(globalCount + 1), RATE_CACHE_TTL);
   if (email) {
     cache.put('email_' + bucket + '_' + email, '1', RATE_CACHE_TTL);
@@ -628,6 +637,8 @@ function handleEnrolment(payload, cache) {
       'Score:           ' + score + '/100',
       'Tier:            ' + tier,
       'Source:          ' + (enrolSrc || '(direct)'),
+      'Photos:          ' + (photoResult.count ? photoResult.count + ' (private) ' + photoResult.folderUrl : 'none') +
+                            (photoResult.rejected ? ' · ' + photoResult.rejected + ' rejected' : ''),
       'Submission ID:   ' + submissionId,
       'Submitted:       ' + submittedAt,
       '',
@@ -660,8 +671,15 @@ function handleEnrolment(payload, cache) {
         'View your provisional garden profile:',
         'https://ecologicalregistry.org/provisional.html?id=' + encodeURIComponent(submissionId),
         '',
-        'Your garden will appear on the public registry as a provisional entry within 48 hours. Provisional means your score is self-reported and awaiting a steward visit to confirm it. A verification visit is what turns a provisional score into a verified one. We will be in touch separately about that pathway if you would like to explore it.',
-        '',
+        'Your garden will appear on the public registry as a provisional entry within 48 hours. Provisional means your score is self-reported. We verify gardens from photographs, which is what turns a provisional score into a verified one.',
+        ''
+      ]).concat(photoResult.count ? [
+        'Thank you for the ' + photoResult.count + (photoResult.count === 1 ? ' photograph' : ' photographs') + '. They are held privately and are never published without your permission. We will review them and let you know where your garden sits.',
+        ''
+      ] : [
+        'To have your garden verified, simply reply to this email with a few photographs: some wider views of each part of the garden, closer shots of the planting, and any habitat such as logs, rocks, water or nest boxes. They are held privately and are never published without your permission.',
+        ''
+      ]).concat([
         'Your submission ID is: ' + submissionId,
         '',
         'If you would like to update or withdraw your registration at any time, just reply to this email.',
@@ -716,6 +734,52 @@ function saveClaimPhoto(dataUrl, gardenId, oppId) {
   } catch (e) {
     return '';
   }
+}
+
+/* ---- Enrolment photo storage ---- */
+
+var ENROL_PHOTO_FOLDER = 'Ecological Registry — Enrolment Photos (private)';
+var ENROL_PHOTO_MAX = 6;
+var ENROL_PHOTO_MAX_BYTES = 4 * 1024 * 1024;   // per photo, after decoding
+
+/*
+ * Saves steward evidence photos sent with an enrolment into a private Drive
+ * folder named for the submission. Files keep Drive's default (owner-only)
+ * sharing: unlike claim photos, these are never link-shared.
+ * Accepts only JPEG/PNG/WebP data URLs (the form sends resized JPEG).
+ * Never throws: returns {count, folderUrl, rejected}.
+ */
+function saveEnrolmentPhotos_(photos, submissionId, label) {
+  var result = {count: 0, folderUrl: '', rejected: 0};
+  if (!photos || !photos.length) return result;
+  try {
+    var list = [].concat(photos);
+    if (list.length > ENROL_PHOTO_MAX) { result.rejected += list.length - ENROL_PHOTO_MAX; list = list.slice(0, ENROL_PHOTO_MAX); }
+    var roots = DriveApp.getFoldersByName(ENROL_PHOTO_FOLDER);
+    var root  = roots.hasNext() ? roots.next() : DriveApp.createFolder(ENROL_PHOTO_FOLDER);
+    var folder = null;
+    for (var i = 0; i < list.length; i++) {
+      var dataUrl = String((list[i] && list[i].data) || '');
+      var m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/=]+)$/.exec(dataUrl);
+      if (!m) { result.rejected++; continue; }
+      var bytes = Utilities.base64Decode(m[2]);
+      if (!bytes.length || bytes.length > ENROL_PHOTO_MAX_BYTES) { result.rejected++; continue; }
+      if (!folder) {
+        folder = root.createFolder(submissionId + ' — ' + String(label || '').replace(/[\/\\]/g, ' ').slice(0, 60));
+        result.folderUrl = folder.getUrl();
+      }
+      var ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+      var name = submissionId + '_' + ('0' + (i + 1)).slice(-2) + '.' + ext;
+      folder.createFile(Utilities.newBlob(bytes, 'image/' + m[1], name));
+      result.count++;
+    }
+  } catch (err) {
+    try {
+      var dbg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Debug log');
+      if (dbg) dbg.appendRow([new Date().toISOString(), 'enrolment photos ' + submissionId, err.message]);
+    } catch (e2) {}
+  }
+  return result;
 }
 
 /* ---- Claim handler ---- */

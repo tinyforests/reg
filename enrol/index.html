@@ -174,6 +174,14 @@ section.canopy .btn.ghost:hover{background:var(--understory);color:var(--ink)}
 .identity-fields label{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 4px}
 .identity-fields input{width:100%;font-family:"IBM Plex Sans",sans-serif;font-size:14px;padding:10px 12px;border:1px solid var(--hairline);background:var(--understory);color:var(--ink);border-radius:0}
 .identity-fields input:focus{outline:none;border:2px solid var(--signal);padding:9px 11px}
+.photo-evidence{margin:40px 0 8px;padding-top:28px;border-top:1px solid var(--hairline)}
+.photo-evidence .sub{font-size:14px;color:var(--ink-soft);max-width:60ch;margin:8px 0 16px;line-height:1.6}
+.photo-pick{display:inline-block;cursor:pointer}
+.photo-thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.photo-thumb{position:relative;width:96px;height:96px;border:1px solid var(--hairline);background:var(--understory)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-thumb button{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;background:rgba(20,24,18,.75);color:#fff;font-size:14px;line-height:22px;cursor:pointer;padding:0}
+.photo-note{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em;color:var(--ink-soft);margin-top:10px;min-height:1em}
 .consent-error{color:#c0392b;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;margin-top:8px}
 
 /* ---- 05 DEEPEN ---- */
@@ -270,6 +278,15 @@ section.canopy .btn.ghost:hover{background:var(--understory);color:var(--ink)}
     <div class="wrap">
       <div id="consent-choices" tabindex="-1" role="group" aria-label="Consent choices">
         <div id="consent-items"></div>
+      </div>
+      <div class="photo-evidence" id="photoEvidence">
+        <div class="label">Photographs · optional</div>
+        <h3 style="margin-top:8px">Show us your garden.</h3>
+        <p class="sub">We verify gardens from photographs. Add up to six: a few wider views of each part of the garden, closer shots of the planting, and any habitat such as logs, rocks, water or nest boxes. They are held privately and never published without your permission. You can also send them later by replying to your confirmation email.</p>
+        <label class="btn ghost photo-pick" for="photoInput">Add photographs</label>
+        <input type="file" id="photoInput" accept="image/*" multiple hidden>
+        <div class="photo-thumbs" id="photoThumbs"></div>
+        <p class="photo-note" id="photoNote" role="status"></p>
       </div>
       <div class="btn-row">
         <button class="btn ghost" onclick="go(1)">Back</button>
@@ -1292,6 +1309,67 @@ function openConsent() {
   document.getElementById('overlay').classList.add('open');
 }
 function closeConsent(){ document.getElementById('overlay').classList.remove('open'); }
+/* ---- Steward evidence photos (optional) ----
+   Resized in the browser to JPEG (1600px longest side) and sent with the
+   enrolment; Apps Script saves them to a private Drive folder per submission. */
+const PHOTO_MAX = 6, PHOTO_PX = 1600, PHOTO_Q = 0.8;
+let enrolPhotos = [];   // [{name, data}]
+
+function resizePhotoFile(file) {
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, PHOTO_PX / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * scale);
+      c.height = Math.round(img.naturalHeight * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', PHOTO_Q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+
+function renderPhotoThumbs(msg) {
+  const wrap = document.getElementById('photoThumbs');
+  const note = document.getElementById('photoNote');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  enrolPhotos.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'photo-thumb';
+    const img = document.createElement('img');
+    img.src = p.data; img.alt = 'Garden photograph ' + (i + 1);
+    const x = document.createElement('button');
+    x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove photograph ' + (i + 1));
+    x.onclick = () => { enrolPhotos.splice(i, 1); renderPhotoThumbs(); };
+    d.appendChild(img); d.appendChild(x); wrap.appendChild(d);
+  });
+  if (note) note.textContent = msg || (enrolPhotos.length
+    ? enrolPhotos.length + ' of ' + PHOTO_MAX + ' photographs added'
+    : '');
+}
+
+document.getElementById('photoInput')?.addEventListener('change', async e => {
+  const files = [...(e.target.files || [])].filter(f => /^image\//.test(f.type));
+  e.target.value = '';
+  const room = PHOTO_MAX - enrolPhotos.length;
+  if (!files.length) return;
+  renderPhotoThumbs('Preparing photographs…');
+  let skipped = Math.max(0, files.length - room), failed = 0;
+  for (const f of files.slice(0, room)) {
+    const data = await resizePhotoFile(f);
+    if (data) enrolPhotos.push({name: f.name.slice(0, 80), data}); else failed++;
+  }
+  const extra = [];
+  if (skipped) extra.push(skipped + ' not added (six is the limit)');
+  if (failed) extra.push(failed + ' could not be read; try a JPEG');
+  renderPhotoThumbs(extra.length ? enrolPhotos.length + ' of ' + PHOTO_MAX + ' added · ' + extra.join(' · ') : '');
+});
+
 async function confirmConsent(){
   const invalidStep = [0, 1, 2].find(step => !formStepValid(step));
   if (invalidStep !== undefined) {
@@ -1305,7 +1383,7 @@ async function confirmConsent(){
     showConsentError('Please accept the required stewardship consents.'); return;
   }
   const btn = document.getElementById('registerBtn');
-  if (btn) { btn.textContent = 'Submitting…'; btn.disabled = true; }
+  if (btn) { btn.textContent = enrolPhotos.length ? 'Uploading photographs…' : 'Submitting…'; btn.disabled = true; }
 
   const s = score();
   const t = tierFor(s);
@@ -1349,7 +1427,8 @@ async function confirmConsent(){
     planting_stage:              plantingStage,
     planted_month:               ((document.getElementById('planted_month') || {}).value || ''),
     effective_ecological_area_ha: gardenAreaSqm ? Math.round(gardenAreaSqm / 10000 * 1000) / 1000 : '',
-    enrol_src:                   ENROL_SRC
+    enrol_src:                   ENROL_SRC,
+    photos:                      enrolPhotos.map(p => ({name: p.name, data: p.data}))
   };
 
   try {

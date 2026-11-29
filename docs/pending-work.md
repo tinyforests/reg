@@ -394,7 +394,7 @@ Without a written definition, every new garden re-introduces the ambiguity. Prop
 Currently every garden is added via G&S (paid Steward Review). A future public registration path needs:
 
 - Self-assessment form
-- Photo upload pipeline
+- Photo upload pipeline: done for enrolment (29 Nov 2026, private Drive folder per submission); still needed for photos sent after enrolment
 - Verification queue
 - Tiering UI (self_assessed / professional_assessed / gardener_and_son_verified)
 

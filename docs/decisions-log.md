@@ -1258,3 +1258,11 @@ studio/signals.html.
 - **Also now live on the enrolment deployment:** the repo-only changes from the reconcile (provisional-status quarantine in public record responses; FieldRecords treating published gardens as known). The profile-service deployment (…rRC) remains on version 51.
 - **Checked:** GET on the /exec URL returns the live status after deploying. No test enrolment was submitted.
 - **Files:** this log (Apps Script source unchanged in the repo).
+
+## 2026-11-29 — Steward photos at enrolment, held privately in Drive
+
+- **Decision:** the enrolment form's stewardship step takes up to six optional photographs. The browser resizes each to JPEG (1600 px longest side, quality 0.8) and sends them with the enrolment. Apps Script saves them to `Ecological Registry — Enrolment Photos (private)/<submission ID> — <garden>/` in Drive with default owner-only sharing (claim photos are link-shared; these are not), and writes `photo_count` (AS) and `photo_folder` (AT). Only JPEG/PNG/WebP data URLs up to 4 MB decoded are accepted; extras beyond six are rejected and counted. Photos are saved after the row is written, so a Drive failure never loses an enrolment.
+- **Steward email:** the confirmation no longer promises a verification visit. It says gardens are verified from photographs and either thanks the steward for the photos received or asks them to reply with some.
+- **Reason:** G&S has no capacity for unpaid verification visits; remote photo verification (Hortense, 25 Nov) is the working path. Drive was chosen over Supabase to avoid a new paid project: the Workspace and Apps Script Drive scope already exist, and claim photos already use the same route.
+- **Not changed:** scoring. Photos do not move a self-reported score; they feed the photo verification runbook.
+- **Files:** `enrol/index.html`, `scripts/appsscript/Code.gs`, `scripts/test_enrol_source.cjs` (mock fixed for `setValues` and `GmailApp`, photo cases added), `docs/verification-runbook.md`, `docs/pending-work.md`, this log.

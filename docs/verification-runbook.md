@@ -50,5 +50,5 @@ steps across a day. This runbook replaces the "Runbook" section of
 
 - **Apps Script deploys from the repo.** Set up `clasp` once (`scripts/appsscript/.clasp.json` is already git-ignored), pull the live code, commit any differences, and from then on push from the repo. Until then, every deploy means comparing the editor with the repo by hand.
 - **Sheet status write-back.** There is only a `set_published_id` handler so far. A `set_review` admin handler would remove the paste in step 5.
-- **Photo storage.** The Supabase private bucket is still waiting on a yes. Once it exists, the field note can carry signed photo links instead of "held by the studio".
+- **Photo storage.** Enrolment photos now land in a private Drive folder per submission (`photo_folder`, column AT); see decisions-log 2026-11-29. Photos sent later by email are still saved by hand into the same folder. Signed public photo links remain out of scope until a steward gives permission to publish.
 - **AI first pass.** Draft the assessment file from the photos for a human to correct. The file format above is the contract for that.
