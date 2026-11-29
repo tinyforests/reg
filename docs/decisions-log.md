@@ -1265,4 +1265,5 @@ studio/signals.html.
 - **Steward email:** the confirmation no longer promises a verification visit. It says gardens are verified from photographs and either thanks the steward for the photos received or asks them to reply with some.
 - **Reason:** G&S has no capacity for unpaid verification visits; remote photo verification (Hortense, 25 Nov) is the working path. Drive was chosen over Supabase to avoid a new paid project: the Workspace and Apps Script Drive scope already exist, and claim photos already use the same route.
 - **Not changed:** scoring. Photos do not move a self-reported score; they feed the photo verification runbook.
+- **Deployed:** enrolment deployment (…HR_) **version 54**, editor verified byte-identical to the repo (SHA-256) first. End-to-end test `SUB-1795946157962-CZ3Y7` (marked `review_status: test`): row written with tier Foundation Garden, AS = 2, AT = private folder; both files owner-only in Drive.
 - **Files:** `enrol/index.html`, `scripts/appsscript/Code.gs`, `scripts/test_enrol_source.cjs` (mock fixed for `setValues` and `GmailApp`, photo cases added), `docs/verification-runbook.md`, `docs/pending-work.md`, this log.
