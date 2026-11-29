@@ -1249,3 +1249,12 @@ studio/signals.html.
 - **Not changed:** the v1 score, any public figure. v2 remains shadow-only until H-101 calibration; no v2 figure is quoted anywhere.
 - **Also:** cleared the two stray header cells (AO1/AP1) the steward-session bug wrote to the Steward Sessions tab.
 - **Files:** `v2/from_establishment.js`, `v2/test_from_establishment.js`, `v2/run_shadow.js`, `v2/locales/AU-VIC.json`, `v2/HYPOTHESES.md`, `v2/README.md`, `scripts/promote_submission.py`, `docs/templates/assessment.newly-planted.example.json`, `docs/establishment-and-measurement.md`.
+
+## 2026-11-29 — Enrolment deployment v53: renamed tiers accepted again
+
+- **Decision:** deployed the reconciled editor source as **version 53** on the existing enrolment deployment (ID ending …HR_, URL unchanged). Editor Code.gs, FieldRecords.gs and Plants.gs were checked byte for byte against the repo (SHA-256 match) before deploying.
+- **Reason:** version 52 (and every enrolment version since the 17 Sep rename) still carried the pre-rename `KNOWN_TIERS`, so the backend silently dropped "Rich Habitat Garden" (61–80) and "Foundation Garden" (0–20) and wrote a blank `provisional_tier`. Affected: `SUB-1794868931765-SHMLA` (Tinaroo Sanctuary, 65), `SUB-1795914653996-X0GWO` (Galada Hill Habitat Garden, 65) and two test rows (`SUB-1794819486262-AK0VJ`, `SUB-1795911003253-NHYXM`).
+- **Sheet backfill:** column S set by hand from the stored score: the two 65s to Rich Habitat Garden, the two test rows to Foundation Garden. Older rows keep the pre-rename names they were submitted with.
+- **Also now live on the enrolment deployment:** the repo-only changes from the reconcile (provisional-status quarantine in public record responses; FieldRecords treating published gardens as known). The profile-service deployment (…rRC) remains on version 51.
+- **Checked:** GET on the /exec URL returns the live status after deploying. No test enrolment was submitted.
+- **Files:** this log (Apps Script source unchanged in the repo).
