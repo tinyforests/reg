@@ -1267,3 +1267,9 @@ studio/signals.html.
 - **Not changed:** scoring. Photos do not move a self-reported score; they feed the photo verification runbook.
 - **Deployed:** enrolment deployment (…HR_) **version 54**, editor verified byte-identical to the repo (SHA-256) first. End-to-end test `SUB-1795946157962-CZ3Y7` (marked `review_status: test`): row written with tier Foundation Garden, AS = 2, AT = private folder; both files owner-only in Drive.
 - **Files:** `enrol/index.html`, `scripts/appsscript/Code.gs`, `scripts/test_enrol_source.cjs` (mock fixed for `setValues` and `GmailApp`, photo cases added), `docs/verification-runbook.md`, `docs/pending-work.md`, this log.
+
+## 2026-11-29 — Self-verified notice only on gardens G&S designed
+
+- **Decision:** the profile notice "Self-verified: designed, installed and verified by Gardener & Son" now shows only when `designer_id` is `gardener-and-son` and G&S verified it. Previously it also fired when G&S had only enrolled the garden, so it appeared on Sam Cox's Bush Garden (ER-AU-VIC-NIL-BEL-001) and stated something untrue.
+- **Reason:** not every garden on the Registry is designed by G&S. Verifying another designer's garden is not self-verification; the conflict the notice discloses exists only when G&S marks its own design.
+- **Files:** `js/reg-establishment.js`, this log.

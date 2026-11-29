@@ -7,7 +7,7 @@
  * loads this script and calls renderEstablishment(R) gets:
  *
  *   1. A verification disclosure under the hero tags when a garden was
- *      designed or enrolled by Gardener & Son AND verified by Gardener & Son,
+ *      designed by Gardener & Son AND verified by Gardener & Son,
  *      with no independent verifier. Self-verification is stated, never hidden.
  *   2. An Establishment section (before #species) when the record carries an
  *      `establishment` block: planting, density, survival, layer cover,
@@ -30,7 +30,8 @@
 
   function isSelfVerified(R) {
     var e = R.evidence || {};
-    var gsMade = R.designer_id === 'gardener-and-son' || R.enroller === 'Gardener & Son';
+    // Designed by G&S. Enrolling or verifying someone else's garden is not self-verification.
+    var gsMade = R.designer_id === 'gardener-and-son';
     var independent = R.verifier && R.verifier !== 'Gardener & Son';
     return gsMade && e.verification_level === 'gardener_and_son_verified' && !independent;
   }
