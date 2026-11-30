@@ -42,7 +42,13 @@ steps across a day. This runbook replaces the "Runbook" section of
    python scripts/promote_submission.py --import-note=<garden_id>
    ```
    This imports the field note and then checks that a signed-out visitor sees none of it.
-5. **Close the loop.**
+5. **Wildlife (optional).** If the steward uses iNaturalist and agrees, import their sightings:
+   ```bash
+   python3 scripts/inat_sightings.py <garden_id> --user=<their_login> --check
+   python3 scripts/inat_sightings.py <garden_id> && python3 scripts/sync_registry.py
+   ```
+   Only research-grade observations count. Stewards can also send their username from the profile once claimed.
+6. **Close the loop.**
    - **Sheet:** paste `sheet-review-note.txt` into the row (review_status, review_notes).
    - **Email:** build the steward email around `email-paragraph.txt` and send it from hello@ecologicalregistry.org.
 

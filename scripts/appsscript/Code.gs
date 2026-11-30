@@ -91,6 +91,7 @@ function doGet(e) {
   if (params.action === 'get_steward_data')    return handleGetStewardData(params);
   if (params.action === 'add_field_note')      return handleAddFieldNote(params);
   if (params.action === 'add_species')         return handleAddSpecies(params);
+  if (params.action === 'suggest_garden_link') return handleSuggestGardenLink(params);
   if (params.action === 'save_garden_coords')    return handleSaveGardenCoords(params);
   if (params.action === 'get_all_coords')        return handleGetAllCoords(params);
   if (params.action === 'get_garden_admin_data') return handleGetGardenAdminData(params);
@@ -1000,6 +1001,59 @@ function handleAddFieldNote(params) {
   try { MailApp.sendEmail(NOTIFY_EMAIL, 'New field note — ' + gardenId,
     'Steward ' + email + ' added a field note to ' + gardenId + ':\n\n' + title + '\n\n' + notes); } catch(e) {}
   return jsonResp({ ok: true });
+}
+
+/* ---- Steward garden links (Instagram, iNaturalist) --------------------
+ * A signed-in steward suggests the garden's Instagram handle (shown on the
+ * profile once G&S approves it) or their iNaturalist username (private; used
+ * only by scripts/inat_sightings.py to import their sightings). Requires a
+ * valid steward session. Stored as pending in the Steward Links sheet.
+ */
+var STEWARD_LINKS_SHEET   = 'Steward Links';
+var STEWARD_LINKS_HEADERS = ['garden_id', 'kind', 'value', 'email', 'status', 'submitted_at'];
+
+function _normaliseGardenLink(kind, raw) {
+  var v = String(raw || '').trim();
+  if (kind === 'instagram') {
+    v = v.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').replace(/^@/, '');
+    return /^[A-Za-z0-9._]{1,30}$/.test(v) ? v : '';
+  }
+  if (kind === 'inaturalist') {
+    v = v.replace(/^https?:\/\/(www\.)?inaturalist\.org\/people\//i, '').replace(/[\/?#].*$/, '').replace(/^@/, '');
+    return /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : '';
+  }
+  return '';
+}
+
+function handleSuggestGardenLink(params) {
+  var gardenId = safeStr((params.garden_id || '').trim(), 40);
+  var token    = safeStr((params.session_token || '').trim(), 160);
+  var kind     = safeStr((params.kind || '').trim().toLowerCase(), 20);
+  if (!gardenId || !token) return jsonResp({ ok: false, error: 'Sign in as steward first' });
+  if (kind !== 'instagram' && kind !== 'inaturalist') return jsonResp({ ok: false, error: 'Unknown link type' });
+  var value = _normaliseGardenLink(kind, params.value);
+  if (!value) return jsonResp({ ok: false, error: kind === 'instagram'
+      ? 'That does not look like an Instagram handle' : 'That does not look like an iNaturalist username' });
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var email = _routingSteward(gardenId, token, ss);
+  if (!email) return jsonResp({ ok: false, error: 'Not authorised' });
+
+  var sheet = ss.getSheetByName(STEWARD_LINKS_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(STEWARD_LINKS_SHEET);
+    sheet.getRange(1, 1, 1, STEWARD_LINKS_HEADERS.length).setValues([STEWARD_LINKS_HEADERS]);
+    sheet.setFrozenRows(1);
+  }
+  sheet.appendRow([gardenId, kind, value, email, 'pending', new Date().toISOString()]);
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'Steward link to check: ' + gardenId,
+      'The steward of ' + gardenId + ' suggested a ' + kind + ' link: ' + value + '\n\n' +
+      (kind === 'instagram'
+        ? 'Check https://www.instagram.com/' + value + '/ then add links.instagram to the record.'
+        : 'Private. Import sightings with: python3 scripts/inat_sightings.py ' + gardenId + ' --user=' + value + ' --check'));
+  } catch (e) {}
+  return jsonResp({ ok: true, value: value });
 }
 
 function handleAddSpecies(params) {

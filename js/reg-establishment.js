@@ -86,8 +86,129 @@
     return { yes: yes, known: known, total: keys.length };
   }
 
+  /* ---- 3. Wildlife records ------------------------------------------
+   * Lists dated sightings (hand-entered or imported from iNaturalist by
+   * scripts/inat_sightings.py). Only identified, verified sightings score;
+   * the rest are shown as awaiting ID. No locations or observer names. */
+  function renderWildlife(R) {
+    var all = ((R.habitat || {}).fauna_sightings || []).filter(function (s) { return s && s.species; });
+    if (!all.length || el('wildlife')) return;
+    var species = el('species');
+    if (!species || !species.parentNode) return;
+    var verified = all.filter(function (s) { return s.verified; });
+    var pending = all.length - verified.length;
+    var src = (R.fauna_sources || {}).inaturalist;
+    var shown = verified.slice(0, 12).map(function (s) {
+      var name = esc(s.species);
+      if (s.url && /^https:\/\/www\.inaturalist\.org\/observations\/\d+$/.test(s.url)) {
+        name = '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" class="underline">' + name + '</a>';
+      }
+      return '<tr class="border-t border-rl dark:border-rdl"><td class="py-2 pr-4 font-mono text-xs whitespace-nowrap">' +
+        esc(s.date || '') + '</td><td class="py-2 pr-4 text-sm">' + name + '</td><td class="py-2 text-xs opacity-60">' +
+        esc(s.group || '') + '</td></tr>';
+    }).join('');
+    var html =
+      '<section id="wildlife" class="stagger">' +
+        '<div class="section-label mb-1">Wildlife records</div>' +
+        '<h2 class="font-serif text-4xl mb-3">Who uses the garden</h2>' +
+        '<p class="text-sm opacity-70 mb-6 max-w-2xl">' + verified.length + ' identified ' +
+          (verified.length === 1 ? 'sighting' : 'sightings') +
+          (pending ? ', and ' + pending + ' awaiting identification, which do not count yet' : '') + '.' +
+          (src ? ' Records from iNaturalist, last updated ' + esc(src.last_synced) + '.' : '') +
+          ' <a href="/how-it-works.html" class="underline">How sightings are checked</a></p>' +
+        (shown ? '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-6 overflow-x-auto mb-6">' +
+          '<table class="w-full text-left"><thead><tr class="section-label"><th class="pb-2 pr-4 font-normal">Date</th>' +
+          '<th class="pb-2 pr-4 font-normal">Species</th><th class="pb-2 font-normal">Group</th></tr></thead><tbody>' +
+          shown + '</tbody></table>' +
+          (verified.length > 12 ? '<div class="text-xs opacity-60 mt-3">Showing the 12 most recent of ' + verified.length + '.</div>' : '') +
+          '</div>' : '') +
+      '</section>';
+    var wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    while (wrap.firstChild) species.parentNode.insertBefore(wrap.firstChild, species);
+  }
+
+  /* ---- 4. Garden links ----------------------------------------------
+   * Public: an approved Instagram handle (record.links.instagram) shows as a
+   * "Follow this garden" tag. Steward (signed in): a small form to suggest the
+   * garden's Instagram and their iNaturalist username (kept private, used to
+   * import sightings). Suggestions go to the Steward Links sheet for review. */
+  var HANDLE = /^[A-Za-z0-9._]{1,30}$/;
+
+  function renderLinks(R) {
+    var ig = (R.links || {}).instagram;
+    var tags = el('heroTags');
+    if (ig && HANDLE.test(ig) && tags && !el('gardenInstagram')) {
+      var a = document.createElement('a');
+      a.id = 'gardenInstagram';
+      a.href = 'https://www.instagram.com/' + ig + '/';
+      a.target = '_blank'; a.rel = 'noopener';
+      a.className = 'text-xs border border-rl dark:border-rdl px-3 py-1.5 bg-rs dark:bg-rg underline';
+      a.textContent = 'Follow this garden · @' + ig;
+      tags.appendChild(document.createTextNode(' '));
+      tags.appendChild(a);
+    }
+    renderLinkForm(R);
+  }
+
+  function renderLinkForm(R) {
+    if (el('gardenLinksForm')) return;
+    var st = (typeof getSteward === 'function') ? getSteward(R.garden_id) : null;
+    var ep = (typeof RegEndpoint !== 'undefined') ? RegEndpoint : '';
+    if (!st || !st.session_token || !ep) return;          // signed-in stewards only
+    var species = el('species');
+    if (!species || !species.parentNode) return;
+    var ig = (R.links || {}).instagram || '';
+    var html =
+      '<section id="gardenLinksForm" class="stagger">' +
+        '<div class="section-label mb-1">Steward · only you see this</div>' +
+        '<h2 class="font-serif text-3xl mb-3">Your garden online</h2>' +
+        '<div class="grid md:grid-cols-2 gap-4 mb-6">' +
+          field('igIn', 'Garden Instagram', ig ? '@' + ig : '', '@yourgarden',
+                'Shown on this page as “Follow this garden” once we have checked it.', 'instagram') +
+          field('inatIn', 'Your iNaturalist username', '', 'username',
+                'Kept private. We use it to bring your wildlife sightings into this record.', 'inaturalist') +
+        '</div>' +
+      '</section>';
+    function field(id, label, value, ph, help, kind) {
+      return '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5">' +
+        '<label class="section-label mb-2 block" for="' + id + '">' + esc(label) + '</label>' +
+        '<div class="flex gap-2"><input id="' + id + '" value="' + esc(value) + '" placeholder="' + esc(ph) +
+        '" class="flex-1 border border-rl dark:border-rdl bg-transparent px-3 py-2 text-sm" autocomplete="off">' +
+        '<button type="button" data-kind="' + kind + '" data-for="' + id + '" class="text-xs border border-rl dark:border-rdl px-3">Send</button></div>' +
+        '<div class="text-xs opacity-60 mt-2" id="' + id + 'Msg">' + esc(help) + '</div></div>';
+    }
+    var wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    while (wrap.firstChild) species.parentNode.insertBefore(wrap.firstChild, species);
+    var btns = document.querySelectorAll ? document.querySelectorAll('#gardenLinksForm button[data-kind]') : [];
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        var input = el(b.getAttribute('data-for')), msg = el(b.getAttribute('data-for') + 'Msg');
+        var v = (input && input.value || '').trim();
+        if (!v) return;
+        b.disabled = true; if (msg) msg.textContent = 'Sending…';
+        fetch(ep + '?action=suggest_garden_link&garden_id=' + encodeURIComponent(R.garden_id) +
+              '&session_token=' + encodeURIComponent(st.session_token) +
+              '&kind=' + encodeURIComponent(b.getAttribute('data-kind')) + '&value=' + encodeURIComponent(v))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (msg) msg.textContent = d && d.ok
+              ? (b.getAttribute('data-kind') === 'instagram'
+                  ? 'Thank you. It will appear here once we have checked it.'
+                  : 'Thank you. We will bring your sightings in and let you know.')
+              : ((d && d.error) || 'Something went wrong; please try again.');
+          })
+          .catch(function () { if (msg) msg.textContent = 'Could not reach the Registry; please try again.'; })
+          .then(function () { b.disabled = false; });
+      });
+    });
+  }
+
   function renderEstablishment(R) {
     renderNewlyPlanted(R);
+    renderWildlife(R);
+    renderLinks(R);
     var E = R.establishment;
     if (!E || el('establishment')) return;
     var species = el('species');
@@ -160,6 +281,7 @@
   }
 
   root.renderEstablishment = renderEstablishment;
+  root.erRenderWildlife = renderWildlife;
   root.erIsNewlyPlanted = isNewlyPlanted;
   root.erParseMonth = parseMonth;
 })(typeof window !== 'undefined' ? window : this);
