@@ -129,25 +129,15 @@
   }
 
   /* ---- 4. Garden links ----------------------------------------------
-   * Public: an approved Instagram handle (record.links.instagram) shows as a
-   * "Follow this garden" tag. Steward (signed in): a small form to suggest the
+   * Nothing links off-site. An approved Instagram handle (record.links.instagram)
+   * only credits the hero photographs. Steward (signed in): a small form to suggest the
    * garden's Instagram and their iNaturalist username (kept private, used to
    * import sightings). Suggestions go to the Steward Links sheet for review. */
   var HANDLE = /^[A-Za-z0-9._]{1,30}$/;
 
   function renderLinks(R) {
-    var ig = (R.links || {}).instagram;
-    var tags = el('heroTags');
-    if (ig && HANDLE.test(ig) && tags && !el('gardenInstagram')) {
-      var a = document.createElement('a');
-      a.id = 'gardenInstagram';
-      a.href = 'https://www.instagram.com/' + ig + '/';
-      a.target = '_blank'; a.rel = 'noopener';
-      a.className = 'text-xs border border-rl dark:border-rdl px-3 py-1.5 bg-rs dark:bg-rg underline';
-      a.textContent = 'Follow this garden · @' + ig;
-      tags.appendChild(document.createTextNode(' '));
-      tags.appendChild(a);
-    }
+    // No outbound Instagram tag: visitors stay on the Registry. The handle
+    // (record.links.instagram) only credits the photographs shown in the hero.
     renderLinkForm(R);
   }
 
@@ -165,7 +155,7 @@
         '<h2 class="font-serif text-3xl mb-3">Your garden online</h2>' +
         '<div class="grid md:grid-cols-2 gap-4 mb-6">' +
           field('igIn', 'Garden Instagram', ig ? '@' + ig : '', '@yourgarden',
-                'Shown on this page as “Follow this garden” once we have checked it.', 'instagram') +
+                'With your OK, a few of its photographs are shown on this page.', 'instagram') +
           field('inatIn', 'Your iNaturalist username', '', 'username',
                 'Kept private. We use it to bring your wildlife sightings into this record.', 'inaturalist') +
         '</div>' +
@@ -206,42 +196,62 @@
   }
 
   /* ---- 5. Garden photographs ----------------------------------------
-   * A strip of up to three photographs in the hero box, under Steward and
-   * Registry ID. Shown only when the steward has consented
+   * Up to four photographs in the hero box, under Steward and Registry ID.
+   * Shown only when the steward has consented
    * (evidence.public_photo_consent === true). Images are hosted with the
    * Registry (record.public_photos[].src, a site-relative path), never
-   * hot-linked from Instagram, whose image URLs expire. Each may link to the
-   * Instagram post it came from (record.public_photos[].post). */
-  var POST = /^https:\/\/www\.instagram\.com\/(p|reel)\/[A-Za-z0-9_-]{5,40}\/?$/;
+   * hot-linked from Instagram. Nothing links off-site: a tile opens the
+   * photograph larger on this page. The credit names the garden's Instagram
+   * handle (record.links.instagram) as plain text. */
   var SRC = /^\/?(gardens|images)\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i;
 
   function renderGardenPhotos(R) {
     if (el('gardenPhotos')) return;
     var ev = R.evidence || {};
-    var photos = (R.public_photos || []).filter(function (p) { return p && SRC.test(p.src || ''); }).slice(0, 3);
+    var photos = (R.public_photos || []).filter(function (p) { return p && SRC.test(p.src || ''); }).slice(0, 4);
     if (ev.public_photo_consent !== true || !photos.length) return;
     var idEl = el('heroId');
     var grid = idEl && idEl.closest ? idEl.closest('.grid') : null;
     if (!grid || !grid.parentNode) return;
     var ig = (R.links || {}).instagram;
-    var cells = photos.map(function (p) {
+    var cells = photos.map(function (p, i) {
       var src = p.src.charAt(0) === '/' ? p.src : '/' + p.src;
-      var img = '<img src="' + esc(src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" ' +
-        'class="w-full aspect-square object-cover border border-rl dark:border-rdl">';
-      return POST.test(p.post || '')
-        ? '<a href="' + esc(p.post) + '" target="_blank" rel="noopener">' + img + '</a>'
-        : '<div>' + img + '</div>';
+      return '<button type="button" data-photo="' + i + '" class="block p-0 border-0 bg-transparent cursor-zoom-in">' +
+        '<img src="' + esc(src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" ' +
+        'class="w-full aspect-square object-cover border border-rl dark:border-rdl"></button>';
     }).join('');
     var credit = (ig && HANDLE.test(ig))
-      ? 'Photographs from <a class="underline" target="_blank" rel="noopener" href="https://www.instagram.com/' +
-        esc(ig) + '/">@' + esc(ig) + '</a>, shared by the steward.'
-      : 'Photographs shared by the steward.';
+      ? 'Photographs by the steward · @' + esc(ig)
+      : 'Photographs by the steward';
     var box = document.createElement('div');
     box.id = 'gardenPhotos';
     box.className = 'mt-6 pt-6 border-t border-rl dark:border-rdl';
-    box.innerHTML = '<div class="grid grid-cols-3 gap-2">' + cells + '</div>' +
+    box.innerHTML = '<div class="grid grid-cols-2 md:grid-cols-' + photos.length + ' gap-2">' + cells + '</div>' +
       '<div class="text-xs opacity-60 mt-2">' + credit + '</div>';
     grid.parentNode.insertBefore(box, grid.nextSibling);
+
+    // In-page viewer: click a tile to see it large; click or Esc to close.
+    var view = null;
+    function close() { if (view && view.parentNode) view.parentNode.removeChild(view); view = null; }
+    function open(i) {
+      close();
+      var p = photos[i], src = p.src.charAt(0) === '/' ? p.src : '/' + p.src;
+      view = document.createElement('div');
+      view.setAttribute('role', 'dialog');
+      view.setAttribute('aria-label', p.alt || 'Garden photograph');
+      view.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:flex;' +
+        'align-items:center;justify-content:center;padding:4vmin;cursor:zoom-out';
+      view.innerHTML = '<figure style="margin:0;max-width:100%;max-height:100%;text-align:center">' +
+        '<img src="' + esc(src) + '" alt="' + esc(p.alt || '') + '" style="max-width:100%;max-height:86vh;object-fit:contain">' +
+        (p.alt ? '<figcaption style="color:#f3ecdf;font-size:13px;margin-top:10px;opacity:.85">' + esc(p.alt) + '</figcaption>' : '') +
+        '</figure>';
+      view.addEventListener('click', close);
+      document.body.appendChild(view);
+    }
+    if (box.querySelectorAll) Array.prototype.forEach.call(box.querySelectorAll('button[data-photo]'), function (b) {
+      b.addEventListener('click', function () { open(+b.getAttribute('data-photo')); });
+    });
+    if (document.addEventListener) document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
 
   function renderEstablishment(R) {

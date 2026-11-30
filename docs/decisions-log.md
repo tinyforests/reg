@@ -1291,8 +1291,8 @@ studio/signals.html.
 
 ## 2026-11-30 — Steward photographs in the profile hero
 
-- Profiles can show up to three steward photographs in the hero box, under Steward and Registry ID (`renderGardenPhotos` in `js/reg-establishment.js`).
+- Profiles can show up to four steward photographs in the hero box, under Steward and Registry ID (`renderGardenPhotos` in `js/reg-establishment.js`). A tile opens the photograph larger on the page.
+- Visitors stay on the Registry: no "Follow this garden" tag and no outbound Instagram links on any profile (Tyson, 30 Nov). The handle only appears as plain-text credit.
 - Shown only when `evidence.public_photo_consent === true`. Photos live in `record.public_photos[]` as `{src, alt, post}`.
 - `src` must be a Registry-hosted path (`gardens/…` or `images/…`). Instagram image URLs are never hot-linked: they expire, and the steward supplies or approves the originals.
-- `post` may link each photo back to its Instagram post. The credit line names the approved `links.instagram` handle.
 - Galada Hill: steward's own iNaturalist account (galadahillgardens) imported, 60 sightings within 75 m, 38 research grade. Score 66 → 72. The username stays in `data/private/inat.json`.
