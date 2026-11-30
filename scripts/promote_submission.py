@@ -448,7 +448,7 @@ def apply_assessment(record, entry, a):
     to_confirm = ['%s: %s' % (k, why) for k, why in (a.get('to_confirm') or {}).items()]
     to_confirm += ['%s: not seen in the evidence (steward can add it)' % k
                    for k in a.get('not_seen') or []]
-    record['notes'] = ('Verified by %s (%s). Inputs set from the reviewer assessment, '
+    record['notes'] = ('%s (%s). Inputs set from the reviewer assessment, '
                        'not ramp bands; see photo_assessment_notes for which evidence '
                        'supports each input. %s Steward identity and street address held '
                        'privately.' % (label, month, ('TO CONFIRM — ' + '; '.join(to_confirm) + '.')
@@ -628,7 +628,7 @@ def main():
         'garden_type': 'Ecological Home Garden', 'suburb': suburb, 'state': state,
         'assessment_date': time.strftime('%b %Y'), 'baseline_date': time.strftime('%Y'),
         'target_score': 75, 'stewards': cell(row, 'steward_name').split(' ')[0],
-        'designer': 'Steward self-enrolled', 'designer_id': 'self-enrolled',
+        'designer': 'Steward self-enrolled', 'designer_id': None,
         'enroller': 'Steward (self-enrolment)',
         'verifier': 'Gardener & Son' if status == 'verified' else None,
         'area_sqm': int(area) if area.isdigit() else 0,
