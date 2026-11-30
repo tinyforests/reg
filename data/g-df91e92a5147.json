@@ -1,0 +1,436 @@
+{
+  "garden_id": "ER-AU-VIC-BRU-GAL-001",
+  "garden_name": "Galada Hill Habitat Garden",
+  "garden_type": "Community Habitat Planting (public land)",
+  "suburb": "Brunswick East",
+  "state": "VIC",
+  "assessment_date": "Nov 2026",
+  "baseline_date": "2026",
+  "target_score": 75,
+  "stewards": "Lauren",
+  "designer": "Community-led (steward)",
+  "designer_id": null,
+  "enroller": "Steward (self-enrolment)",
+  "verifier": "Gardener & Son",
+  "area_sqm": 350,
+  "description": "A community habitat planting on public land in Jones Park, Brunswick East: local Plains Grassy Woodland species planted and tended by a neighbouring steward for about ten years. It began as a guerrilla planting and is now carried out with the support of Merri-bek City Council. Reviewed remotely from steward photographs and plant lists.",
+  "biodiversity": {
+    "indigenous_species_current": 48,
+    "indigenous_dominant": true,
+    "structural_layers_current": 5,
+    "canopy_cover_pct_current": 20,
+    "indigenous_species_baseline": 0,
+    "indigenous_species_target": 20,
+    "structural_layers_baseline": 0,
+    "canopy_cover_pct_baseline": 0,
+    "canopy_cover_pct_target": 30,
+    "weed_pressure": "",
+    "weed_pressure_baseline": "",
+    "species_list": [
+      "Eucalyptus camaldulensis",
+      "Eucalyptus melliodora",
+      "Eucalyptus microcarpa",
+      "Acacia implexa",
+      "Acacia mearnsii",
+      "Acacia pycnantha",
+      "Allocasuarina verticillata",
+      "Bursaria spinosa",
+      "Acacia paradoxa",
+      "Acacia acinacea",
+      "Dillwynia cinerascens",
+      "Enchylaena tomentosa",
+      "Atriplex semibaccata",
+      "Einadia nutans",
+      "Microseris walteri",
+      "Arthropodium strictum",
+      "Bulbine bulbosa",
+      "Wurmbea dioica",
+      "Dianella admixta",
+      "Chrysocephalum apiculatum",
+      "Xerochrysum viscosum",
+      "Calocephalus citreus",
+      "Wahlenbergia communis",
+      "Goodenia pinnatifida",
+      "Linum marginale",
+      "Convolvulus angustissimus",
+      "Dichondra repens",
+      "Themeda triandra",
+      "Rytidosperma caespitosum",
+      "Austrostipa bigeniculata",
+      "Bothriochloa macra",
+      "Microlaena stipoides",
+      "Elymus scaber",
+      "Dichelachne crinita",
+      "Poa labillardierei",
+      "Lomandra filiformis",
+      "Austrostipa elegantissima",
+      "Austrostipa scabra",
+      "Chloris truncata",
+      "Eragrostis sp.",
+      "Poa morrisii",
+      "Poa sieberiana",
+      "Poa ensiformis",
+      "Dichanthium sericeum",
+      "Rytidosperma pallidum",
+      "Rytidosperma geniculatum",
+      "Vittadinia sp.",
+      "Brachyscome multifida"
+    ]
+  },
+  "soil_water": {
+    "soil_health_score": 5,
+    "water_function_score": 5,
+    "has_rainwater_system": true,
+    "has_moisture_basin": true,
+    "has_swale": true,
+    "mulch_depth_mm": 75,
+    "soil_health_baseline": 0,
+    "soil_health_max": 5,
+    "water_function_baseline": 0,
+    "water_function_max": 5
+  },
+  "habitat": {
+    "habitat_nodes": 6,
+    "has_embedded_logs": true,
+    "has_rock_refuges": true,
+    "has_water_feature": true,
+    "has_nest_boxes": null,
+    "habitat_nodes_baseline": 0,
+    "planting_method": "Self-enrolled ecological planting",
+    "fauna_sightings": []
+  },
+  "connectivity": {
+    "adjacent_park": true,
+    "park_distance_m": 0,
+    "park_name": "Jones Park (the planting sits within it)",
+    "adjacent_registered_gardens": [],
+    "corridor_node_confirmed": false,
+    "effective_ecological_area_ha": 0,
+    "cluster_area_ha": 0,
+    "cluster_name": "",
+    "cluster": {
+      "name": "",
+      "gardens": 0,
+      "area_ha": 0,
+      "status": ""
+    },
+    "park_type": "park",
+    "display_lat": -37.7611,
+    "display_lng": 144.9811
+  },
+  "evidence": {
+    "has_photos": true,
+    "has_field_notes": true,
+    "has_professional_assessment": false,
+    "has_fauna_record": false,
+    "has_species_list": true,
+    "verification_level": "photo_verified",
+    "verification_label": "Photo Verified",
+    "assessor": "Gardener & Son (remote review of steward photographs)",
+    "method": "remote",
+    "review_date": "2026-11",
+    "source_date": "2026-11-30",
+    "public_photo_consent": false
+  },
+  "milestones": [
+    {
+      "title": "Planting begun in Jones Park (guerrilla planting)",
+      "date": "2016",
+      "complete": true
+    },
+    {
+      "title": "Planting supported by Merri-bek City Council",
+      "date": "",
+      "complete": true
+    },
+    {
+      "title": "Garden self-enrolled via Registry ramp",
+      "date": "2026-11",
+      "complete": true
+    },
+    {
+      "title": "Remote photograph review",
+      "date": "Nov 2026",
+      "complete": true
+    },
+    {
+      "title": "Registered on the Ecological Registry",
+      "date": "Nov 2026",
+      "complete": true
+    }
+  ],
+  "activity_log": [],
+  "notes": "Photo Verified (2026-11). Inputs set from the reviewer assessment, not ramp bands; see photo_assessment_notes for which evidence supports each input. TO CONFIRM — biodiversity.canopy_cover_pct_current: 20% is a photo estimate across young eucalypts, wattles and sheoak; area_sqm: 350 m² is the steward's estimate of the planted area within Jones Park; biodiversity.species_list: 48 taxa from the steward's lists of what is growing; Running Postman left out as not established; Eucalyptus microcarpa listed as present but not planted; location: the planting is on public land in Jones Park; the coordinates are the enrolment point across the road and need the planting's own position; soil_water: soil and water scores are the steward's own five-point field checks at enrolment; habitat.fauna_sightings: steward reports a Boobook Owl, skinks, geckos, frogs and many invertebrates, some on iNaturalist; add as dated field notes to count; habitat.has_nest_boxes: not seen in the evidence (steward can add it); habitat.fauna_sightings: not seen in the evidence (steward can add it). Steward identity and street address held privately. Public land: the planting is in Jones Park (Merri-bek City Council), not a private garden.",
+  "typology": "Public-land Habitat Planting",
+  "registry_role": "Performer",
+  "trajectory": "Emerging",
+  "rating": {
+    "current": "Rich Habitat Garden",
+    "next": "Ecosystem Garden",
+    "points_to_next": 12
+  },
+  "upgrade_potential": 31,
+  "points_available": 31,
+  "yield": {
+    "eligible": false,
+    "status": "Yield not active for this garden",
+    "estimated_annual": 0,
+    "potential_annual": 0,
+    "currency": "AUD",
+    "formula_note": "Score x area x connectivity x verification. Formula v1.",
+    "upgrades": []
+  },
+  "council": "Merri-bek City Council",
+  "ward": "",
+  "lga": "Merri-bek",
+  "establishment": {
+    "stage": "established",
+    "newly_planted": false,
+    "planted_date": "2016",
+    "area_sqm": 350,
+    "plants_planted": null,
+    "density_per_sqm": null,
+    "planting": [],
+    "site_envelope": {},
+    "observations": [
+      {
+        "date": "2026-11-30",
+        "type": "baseline",
+        "label": "Baseline at registration",
+        "plants_alive": null,
+        "cover_pct": {
+          "canopy": null,
+          "shrub": null,
+          "ground": null,
+          "bare": null
+        },
+        "soil_checks": {
+          "drainage": null,
+          "crumb": null,
+          "life": null,
+          "mulch_breaking_down": null,
+          "roots": null
+        },
+        "water_checks": {
+          "no_runoff": null,
+          "hard_surface_directed": null,
+          "basin_empties_24h": null,
+          "covered_90pct": null,
+          "no_summer_watering_4wk": null
+        },
+        "self_sown": [],
+        "photo": null,
+        "notes": "Community habitat planting on Merri-bek Council land in Jones Park, begun about 2016 as a guerrilla planting and now carried out with council approval. Local-provenance Plains Grassy Woodland species, planted and replanted over about ten years.",
+        "measurements": [],
+        "rooting_volume_m3": null,
+        "organic_matter": null,
+        "chemical_free": null
+      }
+    ]
+  },
+  "photo_assessment_notes": [
+    {
+      "input": "habitat.has_rock_refuges",
+      "note": "photo evidence (2026-11): IMG_5069.jpeg, IMG_5070.jpeg, IMG_5080.jpeg — large sandstone boulders and a smaller rock pile; deep mulch paths; shrubs under young eucalypts; boulders and loose rocks; woven brush fence; eucalypt and wattle canopy over the planting; rock pile with an insect hotel; wattle and mat-rush"
+    },
+    {
+      "input": "habitat.habitat_nodes",
+      "note": "photo evidence (2026-11): IMG_5069.jpeg, IMG_5070.jpeg, IMG_5072.jpeg, IMG_5077.jpeg, IMG_5078.jpeg, IMG_5080.jpeg, IMG_5081.jpeg, IMG_5086.jpeg — large sandstone boulders and a smaller rock pile; deep mulch paths; shrubs under young eucalypts; boulders and loose rocks; woven brush fence; eucalypt and wattle canopy over the planting; fallen branches laid as habitat; woven fence; young eucalypt over shrubs; water meadow that holds winter rain, with rushes and reeds; mini pond set in the ground for dragonfly larvae; rock pile with an insect hotel; wattle and mat-rush; insect hotel on rocks; large log with scribble marks; leaf litter"
+    },
+    {
+      "input": "biodiversity.structural_layers_current",
+      "note": "photo evidence (2026-11): IMG_5069.jpeg, IMG_5071.jpeg, IMG_5073.jpeg, IMG_5082.jpeg, IMG_5083.jpeg, IMG_5085.jpeg — large sandstone boulders and a smaller rock pile; deep mulch paths; shrubs under young eucalypts; dense layered planting: eucalypts, wattles, shrubs and tussock grasses; log rounds on the path edge; young eucalypts over tussock grasses; flowering shrubs; wide view: sheoak, eucalypts, shrubs and grasses along the footpath; wide view: dense grass and shrub planting under eucalypts; wiry lignum shrub with flowering herbs"
+    },
+    {
+      "input": "biodiversity.canopy_cover_pct_current",
+      "note": "photo evidence (2026-11): IMG_5070.jpeg, IMG_5073.jpeg, IMG_5082.jpeg, IMG_5084.jpeg — boulders and loose rocks; woven brush fence; eucalypt and wattle canopy over the planting; young eucalypts over tussock grasses; flowering shrubs; wide view: sheoak, eucalypts, shrubs and grasses along the footpath; wide view: logs, woven fence, mature eucalypts and wattle"
+    },
+    {
+      "input": "biodiversity.indigenous_dominant",
+      "note": "photo evidence (2026-11): IMG_5071.jpeg, IMG_5074.jpeg, IMG_5079.jpeg — dense layered planting: eucalypts, wattles, shrubs and tussock grasses; log rounds on the path edge; tussock-grass ground layer with plume grass in seed; shrubs behind; bands of tussock grass along a mulched path"
+    },
+    {
+      "input": "habitat.has_embedded_logs",
+      "note": "photo evidence (2026-11): IMG_5072.jpeg, IMG_5075.jpeg, IMG_5076.jpeg, IMG_5084.jpeg, IMG_5086.jpeg — fallen branches laid as habitat; woven fence; young eucalypt over shrubs; log laid into the grass; flowering everlasting; log in the grassland; young wattle; wide view: logs, woven fence, mature eucalypts and wattle; large log with scribble marks; leaf litter"
+    },
+    {
+      "input": "habitat.has_water_feature",
+      "note": "photo evidence (2026-11): IMG_5077.jpeg, IMG_5078.jpeg — water meadow that holds winter rain, with rushes and reeds; mini pond set in the ground for dragonfly larvae"
+    }
+  ],
+  "evidence_log": [
+    {
+      "filename": "IMG_5069.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5070.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5071.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5072.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5073.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5074.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5075.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5076.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5077.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5078.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5079.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5080.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5081.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5082.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5083.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5084.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5085.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "IMG_5086.jpeg",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "garden photograph"
+    },
+    {
+      "filename": "Plant List_GHHG.xlsx",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "planting list (grasses and daisies)"
+    },
+    {
+      "filename": "galada-hill-species.csv",
+      "received": "2026-11-30",
+      "held": "private",
+      "published": false,
+      "kind": "species list compiled from the steward's plant list and her EVC list"
+    }
+  ],
+  "ecological_context": {
+    "schema_version": "1.0.0-draft",
+    "resolved_at": "2026-11-29T01:07:19.034Z",
+    "jurisdiction": {
+      "country": "AU",
+      "jurisdiction": "VIC",
+      "resolver_method": "enrolment_lookup",
+      "resolver_source": "Resolved by the enrolment form at submission (SUB-1795914653996-X0GWO); copied at promotion because the sync could not reach DEECA"
+    },
+    "original_vegetation": {
+      "system": "EVC",
+      "code": "55",
+      "name": "Plains Grassy Woodland",
+      "resolution": "state",
+      "source": "DEECA NV1750_EVCBCS",
+      "status": "ok",
+      "provenance": {
+        "authority": "Victorian Government (DEECA)",
+        "dataset": "NV1750_EVCBCS",
+        "dataset_version": null,
+        "service_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+        "lookup_method": "wfs:getfeature:point-in-polygon",
+        "queried_at": "2026-11-29T01:07:19.034Z",
+        "jurisdiction": "VIC"
+      }
+    }
+  },
+  "evc": {
+    "name": "Plains Grassy Woodland",
+    "code": "EVC 55",
+    "bioregion": null,
+    "bioregion_code": null
+  }
+}

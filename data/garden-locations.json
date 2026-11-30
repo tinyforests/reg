@@ -154,5 +154,11 @@
     "garden_name": "Auburn Road Test Garden",
     "display_lat": -37.8241,
     "display_lng": 145.0437
+  },
+  {
+    "garden_id": "ER-AU-VIC-BRU-GAL-001",
+    "garden_name": "Galada Hill Habitat Garden",
+    "display_lat": -37.7611,
+    "display_lng": 144.9811
   }
 ]
