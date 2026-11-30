@@ -160,10 +160,17 @@ def self_test():
 def fetch_row(submission_id):
     import csv
     import io
-    req = urllib.request.Request(PROV_CSV, headers={'User-Agent': 'promote/1.0',
-                                                    'Cache-Control': 'no-cache'})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        rows = list(csv.reader(io.StringIO(resp.read().decode('utf-8'))))
+    # ER_SUBMISSIONS_CSV: a local export of the Submissions sheet (keep it under
+    # data/private/, it holds steward PII) for shells that cannot reach Google.
+    local = os.environ.get('ER_SUBMISSIONS_CSV', '').strip()
+    if local:
+        with open(local, newline='', encoding='utf-8-sig') as f:
+            rows = list(csv.reader(f))
+    else:
+        req = urllib.request.Request(PROV_CSV, headers={'User-Agent': 'promote/1.0',
+                                                        'Cache-Control': 'no-cache'})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            rows = list(csv.reader(io.StringIO(resp.read().decode('utf-8'))))
     for row in rows[1:]:
         if len(row) > C['submission_id'] and row[C['submission_id']].strip() == submission_id:
             return row
