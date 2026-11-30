@@ -1179,11 +1179,11 @@
       "type": "Community Habitat Planting (public land)",
       "suburb": "Brunswick East",
       "state": "VIC",
-      "score": 72,
+      "score": 73,
       "rating": {
         "current": "Rich Habitat Garden",
         "next": "Ecosystem Garden",
-        "points_to_next": 9
+        "points_to_next": 8
       },
       "primary_evc": "Plains Grassy Woodland (EVC 55)",
       "bioregion": "",

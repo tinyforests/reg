@@ -72,7 +72,7 @@
     "water_function_score": 5,
     "has_rainwater_system": null,
     "has_moisture_basin": true,
-    "has_swale": null,
+    "has_swale": true,
     "mulch_depth_mm": 75,
     "soil_health_baseline": 0,
     "soil_health_max": 5,
@@ -811,17 +811,17 @@
     }
   ],
   "activity_log": [],
-  "notes": "Photo Verified (2026-11). Inputs set from the reviewer assessment, not ramp bands; see photo_assessment_notes for which evidence supports each input. TO CONFIRM — biodiversity.canopy_cover_pct_current: 20% is a photo estimate across young eucalypts, wattles and sheoak; area_sqm: 350 m² is the steward's estimate of the planted area within Jones Park; biodiversity.species_list: 38 taxa: the 24 species the steward highlighted as growing on her EVC list, plus 14 more from her plant list; location: the planting is on public land in Jones Park; the coordinates are the enrolment point across the road and need the planting's own position; soil_water: soil and water scores are the steward's own five-point field checks at enrolment; habitat.fauna_sightings: steward reports a Boobook Owl, skinks, geckos, frogs and many invertebrates, some on iNaturalist; add as dated field notes to count; habitat.has_nest_boxes: not seen in the evidence (steward can add it); habitat.fauna_sightings: not seen in the evidence (steward can add it). Steward identity and street address held privately. Rainwater system and swale not seen in the photos (ramp answer mapped them; a tank or swale is unlikely in the park) and set to not seen until the steward confirms. Public land: the planting is in Jones Park (Merri-bek City Council), not a private garden.",
+  "notes": "Photo Verified (2026-11), with the steward's public Instagram journal (2023-2026) as supporting evidence. Inputs set from the reviewer assessment, not ramp bands; see photo_assessment_notes for which evidence supports each input. TO CONFIRM — biodiversity.canopy_cover_pct_current: 20% is a photo estimate across young eucalypts, wattles and sheoak; area_sqm: 350 m² is the steward's estimate of the planted area within Jones Park; biodiversity.species_list: 38 taxa: the 24 species the steward highlighted as growing on her EVC list, plus 14 more from her plant list; location: the planting is on public land in Jones Park; the coordinates are the enrolment point across the road and need the planting's own position; soil_water: soil and water scores are the steward's own five-point field checks at enrolment; habitat.fauna_sightings: 60 of the steward's own iNaturalist observations within 75 m imported 2026-11-30 (38 research grade); habitat.has_nest_boxes: not seen in the evidence (steward can add it); Steward identity and street address held privately. Rainwater system not seen and set to not seen until the steward confirms. Public land: the planting is in Jones Park (Merri-bek City Council), not a private garden. soil_water.has_swale set true from the 2023 earthworks posts (water channelled through the planting); still to confirm on a visit.",
   "typology": "Public-land Habitat Planting",
   "registry_role": "Performer",
   "trajectory": "Emerging",
   "rating": {
     "current": "Rich Habitat Garden",
     "next": "Ecosystem Garden",
-    "points_to_next": 9
+    "points_to_next": 8
   },
-  "upgrade_potential": 28,
-  "points_available": 28,
+  "upgrade_potential": 27,
+  "points_available": 27,
   "yield": {
     "eligible": false,
     "status": "Yield not active for this garden",
@@ -907,6 +907,18 @@
     {
       "input": "habitat.has_water_feature",
       "note": "photo evidence (2026-11): IMG_5077.jpeg, IMG_5078.jpeg — water meadow that holds winter rain, with rushes and reeds; mini pond set in the ground for dragonfly larvae"
+    },
+    {
+      "input": "soil_water.has_swale",
+      "note": "steward's public Instagram (2023-11-02, instagram.com/p/CzInxnMRu9r): before/after photos of earthworks rebuilt with the bike path repairs in 2023, shaped so rain runs through channels into the planting. Matches the enrolment answer; not visible in the 2026-11 photo set."
+    },
+    {
+      "input": "habitat.has_water_feature",
+      "note": "steward's public Instagram (2024-10-12, instagram.com/p/DBCivrdz6es): three pot ponds dug to the clay in winter 2024, edged with buttercups, swamp daisies and sedges to grow into the water meadow; the 'little bog' shown again Aug 2025 (instagram.com/p/DNWpvn9Tv1n)."
+    },
+    {
+      "input": "habitat.has_rock_refuges",
+      "note": "steward's public Instagram (2026-02-10): boulders delivered and placed by Merri-bek City Council; rescued rocks added Aug 2024."
     }
   ],
   "evidence_log": [
@@ -1049,6 +1061,13 @@
       "held": "private",
       "published": false,
       "kind": "species list compiled from the steward's plant list and her EVC list"
+    },
+    {
+      "source": "https://www.instagram.com/galada_hill_habitat_gardens/",
+      "received": "2026-11-30",
+      "held": "public",
+      "published": true,
+      "kind": "steward's public garden journal on Instagram, 168 posts Nov 2023 to Nov 2026 reviewed for earthworks, water, habitat and self-sown recruitment"
     }
   ],
   "ecological_context": {
