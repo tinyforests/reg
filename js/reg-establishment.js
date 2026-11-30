@@ -157,7 +157,16 @@
           field('igIn', 'Garden Instagram', ig ? '@' + ig : '', '@yourgarden',
                 'With your OK, a few of its photographs are shown on this page.', 'instagram') +
           field('inatIn', 'Your iNaturalist username', '', 'username',
-                'Kept private. We use it to bring your wildlife sightings into this record.', 'inaturalist') +
+                'Kept private. Your sightings at the garden are brought into this record each night.', 'inaturalist') +
+        '</div>' +
+        '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5 mb-6">' +
+          '<div class="section-label mb-2">Seen something in the garden?</div>' +
+          '<p class="text-sm mb-3">Record it on iNaturalist from the garden. Once the community confirms the ID ' +
+          '(research grade), it appears on this page within a day as a dated sighting and counts toward the score: ' +
+          'three or more confirmed sightings add up to 6 points and the Fauna Record badge.</p>' +
+          '<a class="text-xs border border-rl dark:border-rdl px-3 py-1.5 inline-block" target="_blank" rel="noopener" ' +
+          'href="https://www.inaturalist.org/observations/upload">Record a sighting on iNaturalist</a>' +
+          '<div class="text-xs opacity-60 mt-2">Add your iNaturalist username above first, so we know which sightings are yours.</div>' +
         '</div>' +
       '</section>';
     function field(id, label, value, ph, help, kind) {

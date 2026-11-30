@@ -897,5 +897,86 @@ def sync(check_only=False, attribution_only=False):
     return 0
 
 
+def sync_scores_only(check_only=False, only_ids=None):
+    """Rescore from the public data files alone: score, embedded score block,
+    rating, badges, metadata and designer aggregates. Never reads or writes
+    private coordinates, parks, EVCs or display positions, so it can run
+    where data/private/ does not exist (the scheduled iNaturalist sync).
+    only_ids limits which gardens are rescored; the rest must already match
+    or the run refuses, so a stale ledger is never half-updated here."""
+    from designer_registry import load_designers, validate_records, derive
+    designers = load_designers(REPO_ROOT)
+    with open(REGISTRY) as source:
+        registry = json.load(source)
+    records, paths = {}, {}
+    for g in registry['gardens']:
+        path = os.path.join(REPO_ROOT, g['data_file'].lstrip('/'))
+        with open(path) as source:
+            records[g['garden_id']] = json.load(source)
+        paths[g['garden_id']] = path
+    validate_records(designers, records.values())
+    changes, touched = [], set()
+    for g in registry['gardens']:
+        gid, record = g['garden_id'], records[g['garden_id']]
+        pre = g.get('status') in PRE_INSTALL_STATUSES
+        result = None if pre else score_ecological_registry(record)
+        new_score = 0 if pre else result['total']
+        in_scope = only_ids is None or gid in only_ids
+        if not in_scope:
+            if new_score != g.get('score'):
+                raise ValueError('Score drift outside scope: %s; run a full sync on the studio Mac' % gid)
+            continue
+        if new_score != g.get('score'):
+            changes.append('%s: score %s -> %s' % (gid, g.get('score'), new_score))
+            g['score'] = new_score
+        if result is not None and reconcile_score_block(record, new_score, result):
+            changes.append('%s: embedded score block reconciled -> %d' % (gid, new_score))
+            touched.add(gid)
+        if not pre:
+            r = rating_object(new_score)
+            if r != g.get('rating'):
+                changes.append('%s: rating -> %s' % (gid, r['current']))
+                g['rating'] = r
+        if g.get('status') in NO_BADGE_STATUSES:
+            nb = []
+        else:
+            nb = award_badges(record)
+        if nb != (g.get('badges') or []) or g.get('badge_count') != len(nb):
+            changes.append('%s: badges -> %d' % (gid, len(nb)))
+            g['badges'], g['badge_count'] = nb, len(nb)
+    derived = derive(designers, registry, records)
+    derived_path = os.path.join(REPO_ROOT, 'data', 'designers-derived.json')
+    with open(derived_path) as source:
+        if json.load(source) != derived:
+            changes.append('designer aggregates regenerated')
+    if not changes:
+        print('Scores in sync. No changes.')
+        return 0
+    print('%d change(s):' % len(changes))
+    for c in changes:
+        print('  - ' + c)
+    if check_only:
+        return 1
+    for gid in touched:
+        with open(paths[gid], 'w') as wf:
+            json.dump(records[gid], wf, indent=2, ensure_ascii=False)
+            wf.write('\n')
+    with open(derived_path, 'w') as output:
+        json.dump(derived, output, indent=2)
+        output.write('\n')
+    with open(TMP_OUT, 'w') as f:
+        json.dump(registry, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+    with open(TMP_OUT) as f:
+        json.load(f)
+    shutil.copy(TMP_OUT, REGISTRY)
+    print('Written data/registry.json (scores only).')
+    return 0
+
+
 if __name__ == '__main__':
+    if '--scores-only' in sys.argv:
+        ids = [a.split('=', 1)[1] for a in sys.argv if a.startswith('--only=')]
+        only = set(ids[0].split(',')) if ids and ids[0] else None
+        sys.exit(sync_scores_only(check_only='--check' in sys.argv, only_ids=only))
     sys.exit(sync(check_only='--check' in sys.argv, attribution_only='--attribution-only' in sys.argv))

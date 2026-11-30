@@ -52,6 +52,13 @@ steps across a day. This runbook replaces the "Runbook" section of
    - **Sheet:** paste `sheet-review-note.txt` into the row (review_status, review_notes).
    - **Email:** build the steward email around `email-paragraph.txt` and send it from hello@ecologicalregistry.org.
 
+
+**Ongoing:** once a steward's iNaturalist login is saved (`data/private/inat.json`), refresh the Actions secret so the daily sync includes them:
+
+```
+python3 scripts/inat_sightings.py --print-config | gh secret set ER_INAT_GARDENS -R tinyforests/reg
+```
+
 ## Remaining (not automated yet)
 
 - **Apps Script deploys from the repo.** Set up `clasp` once (`scripts/appsscript/.clasp.json` is already git-ignored), pull the live code, commit any differences, and from then on push from the repo. Until then, every deploy means comparing the editor with the repo by hand.

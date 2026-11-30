@@ -135,37 +135,18 @@ def merge(record, observations, settings_used):
     return len(inat), verified
 
 
-def main():
-    ids = [a for a in sys.argv[1:] if not a.startswith('--')]
-    if not ids:
-        sys.exit(__doc__)
-    gid, check = ids[0], '--check' in sys.argv
-
-    registry = load_json(REGISTRY, {})
+def run_one(gid, coords, s, registry, fixture=None, since=None, check=False):
+    """Fetch and merge one garden. Returns True if its record changed."""
     entry = next((g for g in registry.get('gardens', []) if g['garden_id'] == gid), None)
     if not entry:
-        sys.exit('%s is not in data/registry.json' % gid)
-    coords = load_json(COORDS, {}).get(gid)
-    if not coords:
-        sys.exit('No private coordinates for %s in data/private/coords.json (run on the studio Mac).' % gid)
-
-    settings = load_json(SETTINGS, {})
-    s = dict(settings.get(gid) or {})
-    if arg('user') is not None:
-        s['user_login'] = arg('user') or None
-    s['radius_m'] = int(arg('radius', s.get('radius_m') or DEFAULT_RADIUS_M))
-    if not s.get('user_login') and '--all-observers' not in sys.argv:
-        sys.exit('No observer set. Pass --user=<inat_login> (with the steward\'s OK), '
-                 'or --all-observers to accept anyone within %s m.' % s['radius_m'])
-
-    fixture = arg('fixture')
+        raise SystemExit('%s is not in data/registry.json' % gid)
     if fixture:
         observations = load_json(fixture, {}).get('results', [])
     else:
-        observations = fetch(coords['lat'], coords['lng'], s['radius_m'], s.get('user_login'), arg('since'))
-
+        observations = fetch(coords['lat'], coords['lng'], s['radius_m'], s.get('user_login'), since)
     path = os.path.join(REPO_ROOT, entry['data_file'].lstrip('/'))
     record = load_json(path, None)
+    before = json.dumps(record, sort_keys=True)
     n, verified = merge(record, observations, s)
     groups = {}
     for x in record['habitat']['fauna_sightings']:
@@ -174,22 +155,87 @@ def main():
     print('%s: %d iNaturalist observations within %d m%s; %d research grade %s.' % (
         gid, n, s['radius_m'], ' by the steward' if s.get('user_login') else ' (all observers)',
         verified, json.dumps(groups) if groups else ''))
-    for x in [x for x in record['habitat']['fauna_sightings'] if x.get('source') == 'iNaturalist'][:12]:
-        print('  %s  %-8s %s' % (x['date'], 'VERIFIED' if x['verified'] else 'pending', x['species']))
-
-    if check:
-        print('--check: nothing written.')
-        return 0
+    # last_synced alone is not a change worth a commit
+    after_cmp = json.loads(json.dumps(record))
+    after_cmp.get('fauna_sources', {}).get('inaturalist', {}).pop('last_synced', None)
+    before_cmp = json.loads(before)
+    before_cmp.get('fauna_sources', {}).get('inaturalist', {}).pop('last_synced', None)
+    changed = json.dumps(after_cmp, sort_keys=True) != json.dumps(before_cmp, sort_keys=True)
+    if check or not changed:
+        print('  %s' % ('--check: nothing written.' if check else 'no new sightings.'))
+        return False
     with open(path, 'w') as f:
         json.dump(record, f, indent=2, ensure_ascii=False)
         f.write('\n')
+    print('  written %s' % entry['data_file'])
+    return True
+
+
+def configured():
+    """Gardens opted in to the scheduled sync: {garden_id: {lat, lng, radius_m, user_login}}.
+    From ER_INAT_GARDENS (a GitHub Actions secret) or, on the studio Mac, from
+    data/private/coords.json + data/private/inat.json. Only gardens whose
+    steward has given an iNaturalist login are included."""
+    raw = os.environ.get('ER_INAT_GARDENS', '').strip()
+    if raw:
+        cfg = json.loads(raw)
+    else:
+        coords, settings = load_json(COORDS, {}), load_json(SETTINGS, {})
+        cfg = {}
+        for gid, s in settings.items():
+            if gid in coords:
+                cfg[gid] = dict(s, lat=coords[gid]['lat'], lng=coords[gid]['lng'])
+    return {gid: c for gid, c in cfg.items() if c.get('user_login') and c.get('lat') is not None}
+
+
+def main():
+    registry = load_json(REGISTRY, {})
+    if '--print-config' in sys.argv:
+        # For setting the Actions secret: python3 scripts/inat_sightings.py --print-config | gh secret set ER_INAT_GARDENS
+        print(json.dumps(configured(), separators=(',', ':')))
+        return 0
+    if '--configured' in sys.argv:
+        cfg = configured()
+        if not cfg:
+            print('No gardens opted in to the iNaturalist sync.')
+            return 0
+        changed = []
+        for gid, c in sorted(cfg.items()):
+            s = {'user_login': c['user_login'], 'radius_m': int(c.get('radius_m') or DEFAULT_RADIUS_M)}
+            if run_one(gid, c, s, registry, check='--check' in sys.argv):
+                changed.append(gid)
+            time.sleep(1)
+        out = arg('changed-file')
+        if out:
+            with open(out, 'w') as f:
+                f.write(','.join(changed))
+        print('Changed: %s' % (', '.join(changed) or 'none'))
+        return 0
+
+    ids = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if not ids:
+        sys.exit(__doc__)
+    gid, check = ids[0], '--check' in sys.argv
+    coords = load_json(COORDS, {}).get(gid)
+    if not coords:
+        sys.exit('No private coordinates for %s in data/private/coords.json (run on the studio Mac).' % gid)
+    settings = load_json(SETTINGS, {})
+    s = dict(settings.get(gid) or {})
+    if arg('user') is not None:
+        s['user_login'] = arg('user') or None
+    s['radius_m'] = int(arg('radius', s.get('radius_m') or DEFAULT_RADIUS_M))
+    if not s.get('user_login') and '--all-observers' not in sys.argv:
+        sys.exit('No observer set. Pass --user=<inat_login> (with the steward\'s OK), '
+                 'or --all-observers to accept anyone within %s m.' % s['radius_m'])
+    run_one(gid, coords, s, registry, fixture=arg('fixture'), since=arg('since'), check=check)
+    if check:
+        return 0
     settings[gid] = {k: v for k, v in s.items() if v is not None}
     os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
     with open(SETTINGS, 'w') as f:
         json.dump(settings, f, indent=2)
-    print('Written %s. Now run: python3 scripts/sync_registry.py' % entry['data_file'])
+    print('Now run: python3 scripts/sync_registry.py')
     return 0
-
 
 if __name__ == '__main__':
     sys.exit(main())

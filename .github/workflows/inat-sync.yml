@@ -1,0 +1,50 @@
+name: iNaturalist sightings sync
+
+# Daily: bring stewards' new iNaturalist observations into their gardens'
+# records, rescore those gardens, and publish. Runs from public data only plus
+# one secret, ER_INAT_GARDENS, holding just the opted-in gardens' precise
+# positions and iNaturalist logins (set from the studio Mac with
+# `python3 scripts/inat_sightings.py --print-config | gh secret set ER_INAT_GARDENS`).
+# Never writes data/private/, display positions, parks or EVCs.
+
+on:
+  schedule:
+    - cron: '23 17 * * *'   # 04:23 Melbourne (AEDT), 03:23 AEST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inat-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pull sightings
+        env:
+          ER_INAT_GARDENS: ${{ secrets.ER_INAT_GARDENS }}
+        run: python3 scripts/inat_sightings.py --configured --changed-file=/tmp/changed.txt
+      - name: Rescore changed gardens
+        run: |
+          CHANGED=$(cat /tmp/changed.txt 2>/dev/null || true)
+          if [ -z "$CHANGED" ]; then echo "No new sightings."; exit 0; fi
+          python3 scripts/sync_registry.py --scores-only --only="$CHANGED"
+          python3 scripts/test_parity.py
+          python3 scripts/test_inat_sightings.py
+      - name: Publish
+        run: |
+          if git diff --quiet; then echo "Nothing to publish."; exit 0; fi
+          # Guard: only public data files may change here.
+          BAD=$(git diff --name-only | grep -vE '^data/(g-[0-9a-f]+|registry|designers-derived|[A-Za-z0-9_-]+)\.json$' || true)
+          if [ -n "$BAD" ]; then echo "Refusing unexpected changes: $BAD"; exit 1; fi
+          git config user.name "Ecological Registry"
+          git config user.email "hello@ecologicalregistry.org"
+          git commit -am "iNaturalist sightings sync: $(cat /tmp/changed.txt)"
+          git push

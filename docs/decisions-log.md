@@ -1296,3 +1296,11 @@ studio/signals.html.
 - Shown only when `evidence.public_photo_consent === true`. Photos live in `record.public_photos[]` as `{src, alt, post}`.
 - `src` must be a Registry-hosted path (`gardens/…` or `images/…`). Instagram image URLs are never hot-linked: they expire, and the steward supplies or approves the originals.
 - Galada Hill: steward's own iNaturalist account (galadahillgardens) imported, 60 sightings within 75 m, 38 research grade. Score 66 → 72. The username stays in `data/private/inat.json`.
+
+## 2026-11-30 — Daily iNaturalist sync (record once, appears on the Registry)
+
+- Chosen over posting to iNaturalist from the Registry, which needs an approved iNaturalist app (owner account ≥2 months old with 10 improving IDs a month) and storing each steward's token. That remains a later option.
+- `.github/workflows/inat-sync.yml` runs daily (04:23 Melbourne): `inat_sightings.py --configured` pulls each opted-in steward's observations within their radius, then `sync_registry.py --scores-only --only=<changed>` rescores just those gardens from public files, then commits.
+- One secret, `ER_INAT_GARDENS`: only opted-in gardens (steward gave an iNaturalist login), with precise position, radius and login. Set or refresh from the studio Mac: `python3 scripts/inat_sightings.py --print-config | gh secret set ER_INAT_GARDENS -R tinyforests/reg`. Re-run whenever a garden opts in.
+- `--scores-only` never touches data/private/, display positions, parks or EVCs, and refuses if any garden outside its scope has drifted (a full sync on the Mac is needed first). The workflow also refuses to commit anything but public data JSON.
+- Signed-in stewards see a "Record a sighting on iNaturalist" prompt in their panel. Public visitors see no outbound link.
