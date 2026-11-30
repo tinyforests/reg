@@ -123,6 +123,10 @@
     var list = document.getElementById('opportunityList');
     if (!list) return;
 
+    // Claimed profiles only: a signed-in steward, or admin seeing a preview.
+    if (!((typeof isSteward === 'function') && isSteward(gardenId))) return;
+    var adminKey = false; try { adminKey = !!localStorage.getItem('er_admin_token'); } catch (e) {}
+    var previewOnly = adminKey && !((typeof getSteward === 'function') && getSteward(gardenId));
     var storedSteward = (typeof getSteward === 'function') ? getSteward(gardenId) : null;
     var knownEmail = storedSteward ? (storedSteward.email || '') : '';
 
@@ -179,6 +183,11 @@
       }
       if (submit) {
         var sid = submit.getAttribute('data-claim-submit');
+        if (previewOnly) {
+          var pm = document.getElementById('c_' + sid + '_msg');
+          if (pm) { pm.style.display = 'block'; pm.textContent = 'Admin preview: this works once the steward is signed in.'; }
+          return;
+        }
         sendClaim(record, gardenId, sid, submit);
       }
     });

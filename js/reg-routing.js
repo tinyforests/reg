@@ -5,12 +5,13 @@
   function routeable(id){return /^(water_feature|rocks|logs|nest_boxes|moisture_basin|rainwater|swale|indigenous_dominant|soil_health_up|water_function_up|species_to_(6|12|20|30)|layers_to_(2|3|4|5)|canopy_to_(5|15|30|50)|nodes_to_(1|3|5))$/.test(id);}
   root.attachUpgradeRouting=function(record){
     var host=document.getElementById('opportunityList');if(!host)return;
+    if(!(typeof isSteward==='function'&&isSteward(record.garden_id)))return; // claimed profiles only (or admin preview)
     host.querySelectorAll('[data-opp-id]').forEach(function(card){
       var id=card.dataset.oppId;if(!routeable(id))return;
       var button=document.createElement('button');button.type='button';button.className='text-xs underline mt-3 block';button.textContent='Get help with this upgrade';card.append(button);
       button.onclick=function(){
         var session=typeof getStewardSession==='function'?getStewardSession(record.garden_id):null;
-        if(!session){var notice=document.createElement('p');notice.className='text-xs mt-2';notice.textContent='Unlock this garden using your steward email link before requesting help.';card.append(notice);return;}
+        if(!session){var notice=document.createElement('p');notice.className='text-xs mt-2';notice.textContent='Admin preview: this works once the steward is signed in.';card.append(notice);return;}
         button.disabled=true;
         var form=document.createElement('form');form.className='border-t border-current mt-3 pt-3 text-xs';
         var label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.required=true;

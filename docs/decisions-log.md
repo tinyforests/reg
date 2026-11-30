@@ -1310,3 +1310,8 @@ studio/signals.html.
 - Signed-in stewards can order a printed Registry sign from their profile: laminated $15 or foam board $88, up to five, collect from Hawthorn or post (Tyson, 30 Nov).
 - `order_sign` in Code.gs requires a valid steward session, takes prices from the server (`SIGN_TYPES`), logs to the Sign Orders sheet, emails NOTIFY_EMAIL and sends the steward a confirmation from the Registry alias. No online payment: G&S confirms and invoices.
 - The panel notes that signs on public land need the land manager's permission.
+
+## 2026-11-30 — Opportunity actions only on claimed profiles
+
+- "I've done this", "Get help with this upgrade" and "Invite a neighbour" on Biggest Opportunities now show only to a signed-in steward of that garden, or to admin as a preview (Tyson, 30 Nov). Public visitors see the opportunities without actions.
+- In admin preview the forms open but do not send.

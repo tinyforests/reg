@@ -96,6 +96,12 @@
       if (submit) {
         var oid = submit.getAttribute('data-invite-submit');
         var p   = 'inv_' + oid;
+        var _adm = false; try { _adm = !!localStorage.getItem('er_admin_token'); } catch (e) {}
+        if (_adm && !((typeof getSteward === 'function') && getSteward(gardenId))) {
+          var pv = document.getElementById(p + '_msg');
+          if (pv) { pv.style.display = 'block'; pv.textContent = 'Admin preview: this works once the steward is signed in.'; }
+          return;
+        }
         var nEl = document.getElementById(p + '_nemail');
         var iEl = document.getElementById(p + '_iemail');
         var msg = document.getElementById(p + '_msg');
