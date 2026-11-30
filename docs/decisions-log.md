@@ -1288,3 +1288,11 @@ studio/signals.html.
 - **Wildlife records on profiles:** `js/reg-establishment.js` now lists identified sightings with links back to iNaturalist (12 most recent) and counts those awaiting ID.
 - **Steward garden links:** a signed-in steward can suggest the garden's Instagram handle and their iNaturalist username from the profile. New Apps Script action `suggest_garden_link` checks the steward session, validates the value and writes it to a `Steward Links` sheet as pending, emailing the studio. An approved Instagram handle goes in the record as `links.instagram` and shows as "Follow this garden". The iNaturalist username stays private and feeds the importer.
 - **promote_submission.py:** reads the Submissions sheet from a local CSV when `ER_SUBMISSIONS_CSV` is set; self-enrolled gardens get no `designer_id` (the old 'self-enrolled' value failed sync); new profiles are titled with the garden name.
+
+## 2026-11-30 — Steward photographs in the profile hero
+
+- Profiles can show up to three steward photographs in the hero box, under Steward and Registry ID (`renderGardenPhotos` in `js/reg-establishment.js`).
+- Shown only when `evidence.public_photo_consent === true`. Photos live in `record.public_photos[]` as `{src, alt, post}`.
+- `src` must be a Registry-hosted path (`gardens/…` or `images/…`). Instagram image URLs are never hot-linked: they expire, and the steward supplies or approves the originals.
+- `post` may link each photo back to its Instagram post. The credit line names the approved `links.instagram` handle.
+- Galada Hill: steward's own iNaturalist account (galadahillgardens) imported, 60 sightings within 75 m, 38 research grade. Score 66 → 72. The username stays in `data/private/inat.json`.

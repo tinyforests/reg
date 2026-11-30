@@ -205,10 +205,50 @@
     });
   }
 
+  /* ---- 5. Garden photographs ----------------------------------------
+   * A strip of up to three photographs in the hero box, under Steward and
+   * Registry ID. Shown only when the steward has consented
+   * (evidence.public_photo_consent === true). Images are hosted with the
+   * Registry (record.public_photos[].src, a site-relative path), never
+   * hot-linked from Instagram, whose image URLs expire. Each may link to the
+   * Instagram post it came from (record.public_photos[].post). */
+  var POST = /^https:\/\/www\.instagram\.com\/(p|reel)\/[A-Za-z0-9_-]{5,40}\/?$/;
+  var SRC = /^\/?(gardens|images)\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i;
+
+  function renderGardenPhotos(R) {
+    if (el('gardenPhotos')) return;
+    var ev = R.evidence || {};
+    var photos = (R.public_photos || []).filter(function (p) { return p && SRC.test(p.src || ''); }).slice(0, 3);
+    if (ev.public_photo_consent !== true || !photos.length) return;
+    var idEl = el('heroId');
+    var grid = idEl && idEl.closest ? idEl.closest('.grid') : null;
+    if (!grid || !grid.parentNode) return;
+    var ig = (R.links || {}).instagram;
+    var cells = photos.map(function (p) {
+      var src = p.src.charAt(0) === '/' ? p.src : '/' + p.src;
+      var img = '<img src="' + esc(src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" ' +
+        'class="w-full aspect-square object-cover border border-rl dark:border-rdl">';
+      return POST.test(p.post || '')
+        ? '<a href="' + esc(p.post) + '" target="_blank" rel="noopener">' + img + '</a>'
+        : '<div>' + img + '</div>';
+    }).join('');
+    var credit = (ig && HANDLE.test(ig))
+      ? 'Photographs from <a class="underline" target="_blank" rel="noopener" href="https://www.instagram.com/' +
+        esc(ig) + '/">@' + esc(ig) + '</a>, shared by the steward.'
+      : 'Photographs shared by the steward.';
+    var box = document.createElement('div');
+    box.id = 'gardenPhotos';
+    box.className = 'mt-6 pt-6 border-t border-rl dark:border-rdl';
+    box.innerHTML = '<div class="grid grid-cols-3 gap-2">' + cells + '</div>' +
+      '<div class="text-xs opacity-60 mt-2">' + credit + '</div>';
+    grid.parentNode.insertBefore(box, grid.nextSibling);
+  }
+
   function renderEstablishment(R) {
     renderNewlyPlanted(R);
     renderWildlife(R);
     renderLinks(R);
+    renderGardenPhotos(R);
     var E = R.establishment;
     if (!E || el('establishment')) return;
     var species = el('species');
