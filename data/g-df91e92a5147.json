@@ -80,9 +80,9 @@
   "soil_water": {
     "soil_health_score": 5,
     "water_function_score": 5,
-    "has_rainwater_system": true,
+    "has_rainwater_system": null,
     "has_moisture_basin": true,
-    "has_swale": true,
+    "has_swale": null,
     "mulch_depth_mm": 75,
     "soil_health_baseline": 0,
     "soil_health_max": 5,
@@ -160,17 +160,17 @@
     }
   ],
   "activity_log": [],
-  "notes": "Photo Verified (2026-11). Inputs set from the reviewer assessment, not ramp bands; see photo_assessment_notes for which evidence supports each input. TO CONFIRM — biodiversity.canopy_cover_pct_current: 20% is a photo estimate across young eucalypts, wattles and sheoak; area_sqm: 350 m² is the steward's estimate of the planted area within Jones Park; biodiversity.species_list: 48 taxa from the steward's lists of what is growing; Running Postman left out as not established; Eucalyptus microcarpa listed as present but not planted; location: the planting is on public land in Jones Park; the coordinates are the enrolment point across the road and need the planting's own position; soil_water: soil and water scores are the steward's own five-point field checks at enrolment; habitat.fauna_sightings: steward reports a Boobook Owl, skinks, geckos, frogs and many invertebrates, some on iNaturalist; add as dated field notes to count; habitat.has_nest_boxes: not seen in the evidence (steward can add it); habitat.fauna_sightings: not seen in the evidence (steward can add it). Steward identity and street address held privately. Public land: the planting is in Jones Park (Merri-bek City Council), not a private garden.",
+  "notes": "Photo Verified (2026-11). Inputs set from the reviewer assessment, not ramp bands; see photo_assessment_notes for which evidence supports each input. TO CONFIRM — biodiversity.canopy_cover_pct_current: 20% is a photo estimate across young eucalypts, wattles and sheoak; area_sqm: 350 m² is the steward's estimate of the planted area within Jones Park; biodiversity.species_list: 48 taxa from the steward's lists of what is growing; Running Postman left out as not established; Eucalyptus microcarpa listed as present but not planted; location: the planting is on public land in Jones Park; the coordinates are the enrolment point across the road and need the planting's own position; soil_water: soil and water scores are the steward's own five-point field checks at enrolment; habitat.fauna_sightings: steward reports a Boobook Owl, skinks, geckos, frogs and many invertebrates, some on iNaturalist; add as dated field notes to count; habitat.has_nest_boxes: not seen in the evidence (steward can add it); habitat.fauna_sightings: not seen in the evidence (steward can add it). Steward identity and street address held privately. Rainwater system and swale not seen in the photos (ramp answer mapped them; a tank or swale is unlikely in the park) and set to not seen until the steward confirms. Public land: the planting is in Jones Park (Merri-bek City Council), not a private garden.",
   "typology": "Public-land Habitat Planting",
   "registry_role": "Performer",
   "trajectory": "Emerging",
   "rating": {
     "current": "Rich Habitat Garden",
     "next": "Ecosystem Garden",
-    "points_to_next": 12
+    "points_to_next": 15
   },
-  "upgrade_potential": 31,
-  "points_available": 31,
+  "upgrade_potential": 34,
+  "points_available": 34,
   "yield": {
     "eligible": false,
     "status": "Yield not active for this garden",
