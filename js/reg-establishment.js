@@ -145,13 +145,17 @@
     if (el('gardenLinksForm')) return;
     var st = (typeof getSteward === 'function') ? getSteward(R.garden_id) : null;
     var ep = (typeof RegEndpoint !== 'undefined') ? RegEndpoint : '';
-    if (!st || !st.session_token || !ep) return;          // signed-in stewards only
+    var admin = false;
+    try { admin = !!localStorage.getItem('er_admin_token'); } catch (e) {}
+    var preview = !(st && st.session_token);              // admin sees the panel as a preview
+    if ((preview && !admin) || !ep) return;               // signed-in stewards (or admin preview) only
+    var PREVIEW_MSG = 'Admin preview: this works once the steward is signed in.';
     var species = el('species');
     if (!species || !species.parentNode) return;
     var ig = (R.links || {}).instagram || '';
     var html =
       '<section id="gardenLinksForm" class="stagger">' +
-        '<div class="section-label mb-1">Steward · only you see this</div>' +
+        '<div class="section-label mb-1">' + (preview ? 'Admin preview · what a signed-in steward sees' : 'Steward · only you see this') + '</div>' +
         '<h2 class="font-serif text-3xl mb-3">Your garden online</h2>' +
         '<div class="grid md:grid-cols-2 gap-4 mb-6">' +
           field('igIn', 'Garden Instagram', ig ? '@' + ig : '', '@yourgarden',
@@ -212,6 +216,7 @@
         var input = el(b.getAttribute('data-for')), msg = el(b.getAttribute('data-for') + 'Msg');
         var v = (input && input.value || '').trim();
         if (!v) return;
+        if (preview) { if (msg) msg.textContent = PREVIEW_MSG; return; }
         b.disabled = true; if (msg) msg.textContent = 'Sending…';
         fetch(ep + '?action=suggest_garden_link&garden_id=' + encodeURIComponent(R.garden_id) +
               '&session_token=' + encodeURIComponent(st.session_token) +
@@ -236,6 +241,7 @@
       var qty = (el('signQty') || {}).value || '1';
       var delivery = (el('signDelivery') || {}).value || 'pickup';
       var note = ((el('signNote') || {}).value || '').trim();
+      if (preview) { if (msg) msg.textContent = PREVIEW_MSG; return; }
       ob.disabled = true; if (msg) msg.textContent = 'Sending your order…';
       fetch(ep + '?action=order_sign&garden_id=' + encodeURIComponent(R.garden_id) +
             '&session_token=' + encodeURIComponent(st.session_token) +
