@@ -168,7 +168,33 @@
           'href="https://www.inaturalist.org/observations/upload">Record a sighting on iNaturalist</a>' +
           '<div class="text-xs opacity-60 mt-2">Add your iNaturalist username above first, so we know which sightings are yours.</div>' +
         '</div>' +
+        '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5 mb-6" id="signOrder">' +
+          '<div class="section-label mb-2">A sign for your garden</div>' +
+          '<p class="text-sm mb-4">A printed Registry sign with the garden\'s name, score and level, and a code that opens this page, ' +
+          'so anyone walking past can see what the garden is and what lives in it. Made in our studio.</p>' +
+          '<div class="grid md:grid-cols-2 gap-3 mb-4">' +
+            signOpt('laminated', 'Laminated sign', '$15', 'Light and simple; good for a fence or gate.', true) +
+            signOpt('foam', 'Foam board sign', '$88', 'Sturdier and longer-lasting outdoors.', false) +
+          '</div>' +
+          '<div class="flex flex-wrap gap-3 items-end mb-3">' +
+            '<label class="text-xs">Quantity<br><select id="signQty" class="border border-rl dark:border-rdl bg-transparent px-2 py-1.5 text-sm">' +
+              '<option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>' +
+            '<label class="text-xs">Delivery<br><select id="signDelivery" class="border border-rl dark:border-rdl bg-transparent px-2 py-1.5 text-sm">' +
+              '<option value="pickup">Collect from our Hawthorn studio</option><option value="post">Post it to me</option></select></label>' +
+          '</div>' +
+          '<input id="signNote" maxlength="500" placeholder="Anything we should know (optional)" ' +
+            'class="w-full border border-rl dark:border-rdl bg-transparent px-3 py-2 text-sm mb-3" autocomplete="off">' +
+          '<button type="button" id="signOrderBtn" class="text-xs border border-rl dark:border-rdl px-3 py-1.5">Order sign</button>' +
+          '<div class="text-xs opacity-60 mt-2" id="signOrderMsg">Nothing is charged now. We will confirm the details and send an invoice. ' +
+          'On public land, the land manager\'s permission is needed before a sign goes up.</div>' +
+        '</div>' +
       '</section>';
+    function signOpt(v, label, price, help, checked) {
+      return '<label class="border border-rl dark:border-rdl p-3 flex gap-3 cursor-pointer">' +
+        '<input type="radio" name="signType" value="' + v + '"' + (checked ? ' checked' : '') + '>' +
+        '<span><span class="text-sm">' + esc(label) + ' · ' + esc(price) + '</span><br>' +
+        '<span class="text-xs opacity-60">' + esc(help) + '</span></span></label>';
+    }
     function field(id, label, value, ph, help, kind) {
       return '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5">' +
         '<label class="section-label mb-2 block" for="' + id + '">' + esc(label) + '</label>' +
@@ -201,6 +227,31 @@
           .catch(function () { if (msg) msg.textContent = 'Could not reach the Registry; please try again.'; })
           .then(function () { b.disabled = false; });
       });
+    });
+    var ob = el('signOrderBtn');
+    if (ob) ob.addEventListener('click', function () {
+      var msg = el('signOrderMsg');
+      var picked = document.querySelector ? document.querySelector('input[name="signType"]:checked') : null;
+      var type = picked ? picked.value : 'laminated';
+      var qty = (el('signQty') || {}).value || '1';
+      var delivery = (el('signDelivery') || {}).value || 'pickup';
+      var note = ((el('signNote') || {}).value || '').trim();
+      ob.disabled = true; if (msg) msg.textContent = 'Sending your order…';
+      fetch(ep + '?action=order_sign&garden_id=' + encodeURIComponent(R.garden_id) +
+            '&session_token=' + encodeURIComponent(st.session_token) +
+            '&type=' + encodeURIComponent(type) + '&qty=' + encodeURIComponent(qty) +
+            '&delivery=' + encodeURIComponent(delivery) + '&note=' + encodeURIComponent(note))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok) {
+            if (msg) msg.textContent = 'Thank you. Your order (' + d.order_id + ', $' + d.total +
+              ') is with us; we will email to confirm and invoice. Nothing has been charged.';
+          } else {
+            if (msg) msg.textContent = (d && d.error) || 'Something went wrong; please try again.';
+            ob.disabled = false;
+          }
+        })
+        .catch(function () { if (msg) msg.textContent = 'Could not reach the Registry; please try again.'; ob.disabled = false; });
     });
   }
 

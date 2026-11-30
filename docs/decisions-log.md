@@ -1304,3 +1304,9 @@ studio/signals.html.
 - One secret, `ER_INAT_GARDENS`: only opted-in gardens (steward gave an iNaturalist login), with precise position, radius and login. Set or refresh from the studio Mac: `python3 scripts/inat_sightings.py --print-config | gh secret set ER_INAT_GARDENS -R tinyforests/reg`. Re-run whenever a garden opts in.
 - `--scores-only` never touches data/private/, display positions, parks or EVCs, and refuses if any garden outside its scope has drifted (a full sync on the Mac is needed first). The workflow also refuses to commit anything but public data JSON.
 - Signed-in stewards see a "Record a sighting on iNaturalist" prompt in their panel. Public visitors see no outbound link.
+
+## 2026-11-30 — Printed sign orders from the steward panel
+
+- Signed-in stewards can order a printed Registry sign from their profile: laminated $15 or foam board $88, up to five, collect from Hawthorn or post (Tyson, 30 Nov).
+- `order_sign` in Code.gs requires a valid steward session, takes prices from the server (`SIGN_TYPES`), logs to the Sign Orders sheet, emails NOTIFY_EMAIL and sends the steward a confirmation from the Registry alias. No online payment: G&S confirms and invoices.
+- The panel notes that signs on public land need the land manager's permission.

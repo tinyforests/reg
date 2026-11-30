@@ -92,6 +92,7 @@ function doGet(e) {
   if (params.action === 'add_field_note')      return handleAddFieldNote(params);
   if (params.action === 'add_species')         return handleAddSpecies(params);
   if (params.action === 'suggest_garden_link') return handleSuggestGardenLink(params);
+  if (params.action === 'order_sign') return handleOrderSign(params);
   if (params.action === 'save_garden_coords')    return handleSaveGardenCoords(params);
   if (params.action === 'get_all_coords')        return handleGetAllCoords(params);
   if (params.action === 'get_garden_admin_data') return handleGetGardenAdminData(params);
@@ -1054,6 +1055,66 @@ function handleSuggestGardenLink(params) {
         : 'Private. Import sightings with: python3 scripts/inat_sightings.py ' + gardenId + ' --user=' + value + ' --check'));
   } catch (e) {}
   return jsonResp({ ok: true, value: value });
+}
+
+/* ---- Printed garden sign orders -----------------------------------------
+ * A signed-in steward orders a printed Registry sign from their profile.
+ * Prices are set here, never taken from the request. No payment is taken
+ * online: the order is logged in the Sign Orders sheet, G&S is notified, and
+ * the steward is told we will be in touch to confirm and invoice.
+ */
+var SIGN_ORDERS_SHEET   = 'Sign Orders';
+var SIGN_ORDERS_HEADERS = ['order_id', 'garden_id', 'email', 'type', 'unit_price_aud', 'qty', 'total_aud',
+                           'delivery', 'note', 'status', 'ordered_at'];
+var SIGN_TYPES = {
+  laminated: { label: 'Laminated sign', price: 15 },
+  foam:      { label: 'Foam board sign', price: 88 }
+};
+
+function handleOrderSign(params) {
+  var gardenId = safeStr((params.garden_id || '').trim(), 40);
+  var token    = safeStr((params.session_token || '').trim(), 160);
+  var type     = safeStr((params.type || '').trim().toLowerCase(), 20);
+  var qty      = parseInt(params.qty, 10) || 1;
+  var delivery = String(params.delivery || '') === 'post' ? 'post' : 'pickup';
+  var note     = safeStr((params.note || '').trim(), 500);
+  if (!gardenId || !token) return jsonResp({ ok: false, error: 'Sign in as steward first' });
+  if (!SIGN_TYPES[type]) return jsonResp({ ok: false, error: 'Choose a sign type' });
+  if (qty < 1 || qty > 5) return jsonResp({ ok: false, error: 'Up to five signs per order' });
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var email = _routingSteward(gardenId, token, ss);
+  if (!email) return jsonResp({ ok: false, error: 'Not authorised' });
+
+  var sheet = ss.getSheetByName(SIGN_ORDERS_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(SIGN_ORDERS_SHEET);
+    sheet.getRange(1, 1, 1, SIGN_ORDERS_HEADERS.length).setValues([SIGN_ORDERS_HEADERS]);
+    sheet.setFrozenRows(1);
+  }
+  var t = SIGN_TYPES[type], total = t.price * qty;
+  var orderId = 'SIGN-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  sheet.appendRow([orderId, gardenId, email, type, t.price, qty, total, delivery, note, 'new', new Date().toISOString()]);
+
+  var line = qty + ' x ' + t.label + ' ($' + t.price + ' each), $' + total + ' total; ' +
+             (delivery === 'post' ? 'posted' : 'collect from the Hawthorn studio');
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'Sign order ' + orderId + ': ' + gardenId,
+      'A steward has ordered a printed sign.\n\n' + line + '\nGarden: ' + gardenId +
+      '\nSteward: ' + email + (note ? '\nNote: ' + note : '') +
+      '\n\nRecorded in the Sign Orders sheet. Confirm, invoice and print.');
+  } catch (e) {}
+  try {
+    sendRegistrySignupEmail_({
+      to: email,
+      subject: 'Your garden sign order',
+      body: 'Thank you for ordering a sign for your garden.\n\n' + line + '.\n\n' +
+            'We will be in touch shortly to confirm the details and send an invoice; nothing has been charged yet.' +
+            (delivery === 'post' ? ' Please reply with the postal address if we do not already have it.' : '') +
+            '\n\nOrder reference: ' + orderId + '\n\nTalk soon,\nTyson & Natasha\nEcological Registry'
+    });
+  } catch (e) {}
+  return jsonResp({ ok: true, order_id: orderId, total: total });
 }
 
 function handleAddSpecies(params) {
