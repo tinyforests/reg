@@ -87,7 +87,668 @@
     "has_nest_boxes": null,
     "habitat_nodes_baseline": 0,
     "planting_method": "Self-enrolled ecological planting",
-    "fauna_sightings": []
+    "fauna_sightings": [
+      {
+        "species": "Eupselia",
+        "date": "2026-11-24",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:416656980",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/416656980",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Pale-flecked Garden Sunskink (Lampropholis guichenoti)",
+        "date": "2026-11-18",
+        "verified": false,
+        "group": "Reptilia",
+        "source": "iNaturalist",
+        "source_id": "inat:415510147",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/415510147",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Bogong Moth (Agrotis infusa)",
+        "date": "2026-11-03",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:412896682",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/412896682",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Trigonospila",
+        "date": "2026-10-16",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:408789682",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/408789682",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Wandering Percher (Diplacodes bipunctata)",
+        "date": "2026-09-30",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:404956351",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/404956351",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Wandering Percher (Diplacodes bipunctata)",
+        "date": "2026-09-30",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:405096374",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/405096374",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Trigonospila cingulata",
+        "date": "2026-09-25",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:403219015",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/403219015",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Vandiemenella viatica",
+        "date": "2026-09-08",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:398343001",
+        "quality_grade": "casual",
+        "url": "https://www.inaturalist.org/observations/398343001",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Australian Barn Owl (Tyto javanica delicatula)",
+        "date": "2026-08-09",
+        "verified": true,
+        "group": "Aves",
+        "source": "iNaturalist",
+        "source_id": "inat:389528614",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/389528614",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Australian King Parrot (Alisterus scapularis)",
+        "date": "2026-08-02",
+        "verified": true,
+        "group": "Aves",
+        "source": "iNaturalist",
+        "source_id": "inat:388041723",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/388041723",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Thalaina",
+        "date": "2026-07-30",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:388041843",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/388041843",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Southern Moon Moth (Dasypodia selenophora)",
+        "date": "2026-07-19",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:383875975",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/383875975",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Australian Cabbage Looper (Chrysodeixis subsidens)",
+        "date": "2026-07-16",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:381904377",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/381904377",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Butterflies and Moths (Lepidoptera)",
+        "date": "2026-06-03",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:368001560",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/368001560",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Persectania",
+        "date": "2026-06-03",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:368001398",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/368001398",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Butterflies and Moths (Lepidoptera)",
+        "date": "2026-05-21",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:363500806",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/363500806",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Bogong Moth (Agrotis infusa)",
+        "date": "2026-05-19",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:362886237",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/362886237",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Dasygnathus trituberculatus",
+        "date": "2026-03-19",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:343888650",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/343888650",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Crypsiphona",
+        "date": "2026-02-01",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:336870761",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/336870761",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Wattle snout moth (Pararguda nasuta)",
+        "date": "2026-01-24",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:335882214",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/335882214",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Bogong Moth (Agrotis infusa)",
+        "date": "2025-12-16",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:330896468",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/330896468",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Chilalictus",
+        "date": "2025-12-09",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:330164373",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/330164373",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Grasshoppers (Acrididea)",
+        "date": "2025-11-29",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:328715586",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/328715586",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Lesser Grass Blue (Zizina otis)",
+        "date": "2025-11-28",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:328586039",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/328586039",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Owlet Moths and Allies (Noctuoidea)",
+        "date": "2025-11-27",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:328445551",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/328445551",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Yellow-banded Dart (Ocybadistes walkeri)",
+        "date": "2025-11-25",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:328133920",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/328133920",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Yellow Admiral (Vanessa itea)",
+        "date": "2025-11-13",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:326286457",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/326286457",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Australian Armyworm (Pseudaletia convecta)",
+        "date": "2025-11-13",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:326286937",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/326286937",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Bees and Apoid Wasps (Apoidea)",
+        "date": "2025-11-12",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:326164815",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/326164815",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Brown Cutworm (Agrotis munda)",
+        "date": "2025-11-04",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:324772868",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/324772868",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Western Honey Bee (Apis mellifera)",
+        "date": "2025-10-28",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:323609153",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/323609153",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Saltbush Blue (Theclinesthes serpentatus)",
+        "date": "2025-10-27",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:323410566",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/323410566",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Native Drone Fly (Eristalinus punctulatus)",
+        "date": "2025-10-24",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:322720822",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/322720822",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Saltbush Blue (Theclinesthes serpentatus)",
+        "date": "2025-10-24",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:323175487",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/323175487",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Homalictus",
+        "date": "2025-10-24",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:322721041",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/322721041",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Chlenias",
+        "date": "2025-10-16",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:321935877",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/321935877",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Urticating Anthelid (Anthela nicothoe)",
+        "date": "2025-05-30",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:285264504",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/285264504",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Fire-flag Plume Moth (Sphenarches anisodactylus)",
+        "date": "2025-05-10",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:279862968",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/279862968",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "False Garden Mantis (Pseudomantis albofimbriata)",
+        "date": "2025-05-10",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:279862867",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/279862867",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Blue Blowfly (Calliphora vicina)",
+        "date": "2025-05-05",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:405958094",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/405958094",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Butterflies and Moths (Lepidoptera)",
+        "date": "2025-05-04",
+        "verified": false,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:279337970",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/279337970",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Australian Sunskinks (Lampropholis)",
+        "date": "2025-03-06",
+        "verified": false,
+        "group": "Reptilia",
+        "source": "iNaturalist",
+        "source_id": "inat:264081851",
+        "quality_grade": "needs_id",
+        "url": "https://www.inaturalist.org/observations/264081851",
+        "notes": "iNaturalist observation, awaiting community ID"
+      },
+      {
+        "species": "Lesser Grass Blue (Zizina otis)",
+        "date": "2025-01-19",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:258903959",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/258903959",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Bogong Moth (Agrotis infusa)",
+        "date": "2025-01-13",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:258314059",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/258314059",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Green Garden Looper (Chrysodeixis eriosoma)",
+        "date": "2024-12-17",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:255320649",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/255320649",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Giant Green Slantface (Acrida conica)",
+        "date": "2024-11-30",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:253602336",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/253602336",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Bogong Moth (Agrotis infusa)",
+        "date": "2024-10-17",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:247691897",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/247691897",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Asian Paper Wasp (Polistes chinensis)",
+        "date": "2024-10-12",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:247692046",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/247692046",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Yellow-banded Dart (Ocybadistes walkeri)",
+        "date": "2024-04-28",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:210715351",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/210715351",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Common Grass Blue (Zizina otis labradus)",
+        "date": "2024-04-10",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:206354670",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/206354670",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Imperial Jezebel (Delias harpalyce)",
+        "date": "2024-03-09",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:201739275",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/201739275",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Tobacco Slug Beetle (Lema bilineata)",
+        "date": "2024-01-19",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:197030665",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/197030665",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Milky Flower Spider (Zygometis xanthogaster)",
+        "date": "2024-01-16",
+        "verified": true,
+        "group": "Arachnida",
+        "source": "iNaturalist",
+        "source_id": "inat:196829759",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/196829759",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Lesser Grass Blue (Zizina otis)",
+        "date": "2023-12-15",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:194182096",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/194182096",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Pea Blue (Lampides boeticus)",
+        "date": "2023-11-24",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:194182386",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/194182386",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Saltbush Blue (Theclinesthes serpentatus)",
+        "date": "2023-11-21",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:191709724",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/191709724",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Yellow Admiral (Vanessa itea)",
+        "date": "2023-11-16",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:195028525",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/195028525",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Caper White (Belenois java)",
+        "date": "2023-11-10",
+        "verified": true,
+        "group": "Insecta",
+        "source": "iNaturalist",
+        "source_id": "inat:191709828",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/191709828",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Eastern Banjo Frog (Limnodynastes dumerilii)",
+        "date": "2023-05-28",
+        "verified": true,
+        "group": "Amphibia",
+        "source": "iNaturalist",
+        "source_id": "inat:164882775",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/164882775",
+        "notes": "iNaturalist research-grade observation"
+      },
+      {
+        "species": "Leaf-curling Spider (Phonognatha graeffei)",
+        "date": "2023-04-30",
+        "verified": true,
+        "group": "Arachnida",
+        "source": "iNaturalist",
+        "source_id": "inat:157884867",
+        "quality_grade": "research",
+        "url": "https://www.inaturalist.org/observations/157884867",
+        "notes": "iNaturalist research-grade observation"
+      }
+    ]
   },
   "connectivity": {
     "adjacent_park": true,
@@ -112,7 +773,7 @@
     "has_photos": true,
     "has_field_notes": true,
     "has_professional_assessment": false,
-    "has_fauna_record": false,
+    "has_fauna_record": true,
     "has_species_list": true,
     "verification_level": "photo_verified",
     "verification_label": "Photo Verified",
@@ -157,10 +818,10 @@
   "rating": {
     "current": "Rich Habitat Garden",
     "next": "Ecosystem Garden",
-    "points_to_next": 15
+    "points_to_next": 9
   },
-  "upgrade_potential": 34,
-  "points_available": 34,
+  "upgrade_potential": 28,
+  "points_available": 28,
   "yield": {
     "eligible": false,
     "status": "Yield not active for this garden",
@@ -423,5 +1084,14 @@
     "bioregion": null,
     "bioregion_code": null
   },
-  "vision": "Galada Hill is a Rich Habitat Garden today, after about ten years of community planting in Jones Park. Dated wildlife records, nest boxes or hollows for small birds, and a canopy closing past 30% would lift it toward Ecosystem Garden status, alongside the steward's own aim: plant more of what thrives and keep widening the mix of local species."
+  "vision": "Galada Hill is a Rich Habitat Garden today, after about ten years of community planting in Jones Park. Dated wildlife records, nest boxes or hollows for small birds, and a canopy closing past 30% would lift it toward Ecosystem Garden status, alongside the steward's own aim: plant more of what thrives and keep widening the mix of local species.",
+  "fauna_sources": {
+    "inaturalist": {
+      "last_synced": "2026-11-30",
+      "observations": 60,
+      "research_grade": 38,
+      "radius_m": 75,
+      "scope": "steward observations"
+    }
+  }
 }
