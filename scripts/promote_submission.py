@@ -215,7 +215,7 @@ def make_garden_id(suburb, street, existing, state):
         n += 1
 
 
-def build_profile(slug, garden_id, data_file, check_only):
+def build_profile(slug, garden_id, data_file, check_only, garden_name=''):
     dest_dir = os.path.join(GARDENS_DIR, slug)
     dest = os.path.join(dest_dir, 'index.html')
     if check_only:
@@ -224,7 +224,7 @@ def build_profile(slug, garden_id, data_file, check_only):
     with open(PROFILE_TEMPLATE) as f:
         html = f.read()
     html = re.sub(r'<title>Ecological Registry - [^<]*</title>',
-                  '<title>Ecological Registry - %s</title>' % slug.title(), html, count=1)
+                  '<title>Ecological Registry - %s</title>' % (garden_name or slug.title()), html, count=1)
     html = re.sub(r"var _GARDEN_ID  = '[^']*';", "var _GARDEN_ID  = '%s';" % garden_id, html)
     html = re.sub(r"var _staticJson = '[^']*';", "var _staticJson = '/%s';" % data_file, html)
     html = html.replace('/data/montalbert.json', '/' + data_file)
@@ -747,7 +747,7 @@ def main():
     json.dump(reg, open(REGISTRY, 'w'), indent=2, ensure_ascii=False)
     open(REGISTRY, 'a').write('\n')
 
-    build_profile(slug, gid, data_file, check_only=False)
+    build_profile(slug, gid, data_file, check_only=False, garden_name=record.get('garden_name', ''))
 
     if assessment:
         out = write_private_outputs(gid, sub_id, assessment, record, result, to_confirm)
