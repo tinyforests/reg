@@ -21,6 +21,8 @@
     .notice-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid #1c2017;background:#1c2017;color:#fff0dc;font:400 17px 'IBM Plex Sans',Arial,sans-serif;text-decoration:none}
     .notice-btn:hover,.notice-btn:focus-visible{background:#fff0dc;color:#1c2017}
     .enter{font:500 .74rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+    .stage{position:relative}
+    .title{position:absolute;z-index:3;left:0;right:0;top:min(calc(50vh - 60px),34vw);transform:translateY(-50%);margin:0;padding:0 1rem;text-align:center;font:400 clamp(2.25rem,6vw,5.5rem)/1 'Nanum Pen Script',cursive;color:#2a2620;text-shadow:0 0 14px #fff0dc,0 0 4px #fff0dc;pointer-events:none}
     .end{display:flex;flex-direction:column;align-items:center;gap:2rem;padding:clamp(3rem,8vw,6rem) 1.5rem clamp(4rem,10vw,8rem);background:#1c2017;color:#fff0dc;text-align:center}
     .end p{margin:0;font:400 clamp(2rem,4.5vw,3.75rem)/1.12 'Abril Fatface',serif}
     .end .enter{color:#fff0dc;border-bottom:1px solid rgba(255,240,220,.45)}
@@ -35,8 +37,10 @@
     <p>This page is a garden drawing itself, made for the Ecological Registry. Nothing here is for sale.</p>
     <a class="notice-btn" href="/home/">Enter the Registry</a>
   </div>
-  <h1 class="sr-only">A garden, by itself — Ecological Registry</h1>
+  <div class="stage">
+  <h1 class="title">a garden, by itself</h1>
   <div id="garden" role="img" aria-label="A long hand-drawn scroll: a house with old eucalypts drawn through it, a wall of indigenous plant names, grasses and everlastings on torn sage paper, bees, butterflies and a blue wren, a sampler grid of patterns labelled how we are measured, a mown lawn, then roots and rings in the dark soil ending in a seed head, all joined by one brass thread."></div>
+  </div>
   <div class="end">
     <p>A living garden.<br>A lasting record.</p>
     <a class="enter" href="/home/">Enter the Registry →</a>
