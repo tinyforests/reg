@@ -103,6 +103,15 @@
   <link rel="stylesheet" href="/assets/css/registry-home.css?v=20261104-flat" />
   <link rel="stylesheet" href="/assets/css/home-profile-card.css?v=20261104-hover">
 <link rel="stylesheet" href="/assets/css/reg-scorecard-layout.css?v=20261116-abril">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=1" />
+<style>
+  /* Hand-drawn cover: the Registry's marketing register. Rules in docs/design-system.md. */
+  .hd-cover{position:relative;background:#1c2017}
+  .hd-skip{position:absolute;z-index:5;top:1.25rem;right:1.5rem;font:500 .7rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#3d4535;background:#fff0dc;border:1px solid #3d4535;padding:.7rem .9rem;text-decoration:none}
+  .hd-skip:hover,.hd-skip:focus-visible{background:#3d4535;color:#fff0dc}
+  .hd-bridge{height:clamp(120px,14vw,220px);background:linear-gradient(#1c2017,var(--bg))}
+</style>
 </head>
 <body>
 
@@ -126,8 +135,18 @@
   </div>
 </nav>
 
+<!-- HAND-DRAWN COVER: a garden, by itself -->
+<section class="hd-cover" aria-label="A garden, by itself">
+  <a class="hd-skip" href="#registry-start">Skip to the Registry</a>
+  <h2 class="sr-only">A garden, by itself</h2>
+  <div id="hdGarden" role="img" aria-label="A long hand-drawn scroll: a house with old eucalypts drawn through it, a wall of indigenous plant names, grasses and everlastings on torn sage paper, bees, butterflies and a blue wren, a sampler grid of patterns labelled how we are measured, a mown lawn, then roots and rings in the dark soil ending in a seed head, all joined by one brass thread."></div>
+  <div class="hd-bridge" aria-hidden="true"></div>
+</section>
+<script src="/assets/hand-drawn/garden.js?v=1"></script>
+<script>GardenDrawing.mount(document.getElementById('hdGarden'));</script>
+
 <!-- HERO -->
-<section class="registry-hero min-h-screen flex items-center border-b" style="border-color:var(--hair)">
+<section id="registry-start" class="registry-hero min-h-screen flex items-center border-b" style="border-color:var(--hair)">
   <div class="max-w-7xl mx-auto px-6 py-20 w-full">
     <div class="grid lg:grid-cols-12 gap-10 items-center">
 
