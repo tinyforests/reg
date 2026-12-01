@@ -1,5 +1,5 @@
+// Copy of tinyforests/gardenerandson assets/hand-drawn/garden.js (canonical there).
 /*
-/* Copy of tinyforests/gardenerandson assets/hand-drawn/garden.js (canonical there). */
  * A garden, by itself — the Gardener & Son hand-drawn piece.
  * One long drawing, from the sky above the house down into the soil, joined by
  * a single brass thread. Everything is drawn from a fixed seed, so it looks the
