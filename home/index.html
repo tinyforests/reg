@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecological Registry</title>
+  <link rel="canonical" href="https://ecologicalregistry.org/home/" />
+  <meta name="description" content="Register your garden. Get a score. Earn badges. Watch your ecological footprint grow. Ecological Registry makes private gardens legible, verifiable, and connected to the broader urban ecology." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: {
+          serif: ['"Abril Fatface"', "serif"],
+          sans:  ['"IBM Plex Sans"', "system-ui", "sans-serif"],
+          mono:  ['"IBM Plex Mono"', "monospace"],
+        }
+      }}
+    };
+  </script>
+  <style>
+    * { -webkit-font-smoothing: antialiased; border-radius: 0 !important; }
+
+    :root {
+      --bg:    #fff0dc;
+      --fg:    #3d4535;
+      --muted: rgba(61,69,53,.65);
+      --hair:  rgba(61,69,53,.12);
+      --wash:  rgba(61,69,53,.04);
+      --signal: #7a9e5f;
+    }
+    html.dark {
+      --bg:    #3d4535;
+      --fg:    #fff0dc;
+      --muted: rgba(255,240,220,.7);
+      --hair:  rgba(255,240,220,.12);
+      --wash:  rgba(255,240,220,.05);
+    }
+
+    body { background:var(--bg); color:var(--fg); font-family:"IBM Plex Sans",sans-serif; transition: background .3s, color .3s; }
+    .muted  { color: var(--muted); }
+    .hair   { border-color: var(--hair); }
+    .wash   { background: var(--wash); }
+
+    /* Nav */
+    nav { border-bottom: 1px solid var(--hair); background: var(--bg); }
+
+    /* Chip */
+    .chip { border: 1px solid var(--hair); display: inline-block; padding: .3rem .75rem; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+    .chip-signal { background: var(--signal); color: #fff0dc; border-color: var(--signal); }
+    .chip-filled { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+    /* Score box */
+    .score-box { background: var(--signal); color: #3d4535; }
+
+    /* Badge pill */
+    .badge-pill { border: 1px solid rgba(61,69,53,.2); background: rgba(61,69,53,.06); padding: .25rem .65rem; font-size: .7rem; display: inline-block; margin: .15rem; }
+    html.dark .badge-pill { border-color: rgba(255,240,220,.2); background: rgba(255,240,220,.06); }
+
+    /* Divider */
+    .rule { border-top: 1px solid var(--hair); }
+
+    /* CTA button */
+    .btn-primary { background: var(--fg); color: var(--bg); padding: .75rem 1.75rem; font-size: .875rem; font-weight: 500; display: inline-block; transition: opacity .2s; }
+    .btn-primary:hover { opacity: .85; }
+    .btn-outline { border: 1px solid var(--hair); padding: .75rem 1.75rem; font-size: .875rem; display: inline-block; transition: all .2s; }
+    .btn-outline:hover { background: var(--fg); color: var(--bg); }
+    .btn-signal { background: var(--signal); color: #fff0dc; padding: .75rem 1.75rem; font-size: .75rem; font-family: "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; display: inline-block; transition: opacity .2s; }
+    .btn-signal:hover { opacity: .88; }
+    .cta-caption { font-family: "IBM Plex Mono", monospace; font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+    /* Score bar */
+    .bar-track { background: rgba(61,69,53,.12); height: 4px; }
+    html.dark .bar-track { background: rgba(255,240,220,.12); }
+    .bar-fill { background: var(--signal); height: 4px; }
+
+    /* Garden card */
+    .garden-card { border: 1px solid var(--hair); background: var(--wash); transition: all .2s; }
+    .garden-card:hover { border-color: var(--signal); }
+
+    /* Step number */
+    .step-num { font-family: "Abril Fatface", serif; font-size: 3rem; color: var(--signal); line-height: 1; }
+
+    /* Fade in on load */
+    .fade-in { opacity: 0; transform: translateY(16px); animation: fadeUp .6s ease forwards; }
+    .fade-in:nth-child(1) { animation-delay: .05s; }
+    .fade-in:nth-child(2) { animation-delay: .15s; }
+    .fade-in:nth-child(3) { animation-delay: .25s; }
+    .fade-in:nth-child(4) { animation-delay: .35s; }
+    @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+    /* Signal grid */
+    .signal-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: var(--hair); }
+    @media(min-width:640px) { .signal-grid { grid-template-columns: repeat(3,1fr); } }
+    .signal-cell { background: var(--bg); padding: 1rem 1.25rem; }
+
+    /* Gs badge */
+    .gs-badge { position: fixed; bottom: 24px; right: 24px; z-index: 50; background: var(--bg); border: 1px solid var(--hair); padding: 8px 12px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; color: var(--fg); text-decoration: none; line-height: 1.3; transition: opacity .2s; }
+    .gs-badge:hover { opacity: 1; }
+  </style>
+  <link rel="stylesheet" href="/assets/css/registry-home.css?v=20261104-flat" />
+  <link rel="stylesheet" href="/assets/css/home-profile-card.css?v=20261104-hover">
+<link rel="stylesheet" href="/assets/css/reg-scorecard-layout.css?v=20261116-abril">
+</head>
+<body>
+
+<a href="https://www.gardenerandson.com" class="gs-badge" target="_blank" rel="noopener noreferrer">Powered by <br/>Gardener & Son</a>
+
+<!-- NAV -->
+<nav aria-label="Main navigation" class="registry-nav sticky top-0 z-40 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
+    <a href="/home/" class="text-xs tracking-[.2em] uppercase font-medium">Ecological Registry</a>
+    <div class="flex items-center gap-6 text-sm">
+      <a href="/registry.html" class="muted hover:text-current transition-colors hidden md:block">Browse gardens</a>
+      <a href="/designer-invite.html" class="muted hover:text-current transition-colors hidden md:block">For designers</a>
+      <a href="/developers.html" class="muted hover:text-current transition-colors hidden md:block">For developers</a>
+      <a href="/brands.html" class="muted hover:text-current transition-colors hidden md:block">For brands</a>
+      <a href="/how-it-works.html" class="muted hover:text-current transition-colors hidden md:block">How it works</a>
+      <a href="/live.html" class="muted hover:text-current transition-colors hidden md:block">Live</a>
+      <a href="/enrol/" class="btn-outline text-xs px-4 py-2">Register your garden</a>
+      <button id="themeToggle" class="text-xs muted hover:text-current transition-colors">Understory</button>
+    </div>
+    <div class="registry-mobile-audiences" aria-label="Professional pathways"><a href="/designer-invite.html">For designers</a><a href="/developers.html">For developers</a><a href="/brands.html">For brands</a></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="registry-hero min-h-screen flex items-center border-b" style="border-color:var(--hair)">
+  <div class="max-w-7xl mx-auto px-6 py-20 w-full">
+    <div class="grid lg:grid-cols-12 gap-10 items-center">
+
+      <div class="hero-copy lg:col-span-7 fade-in">
+        <div class="chip mb-6">Melbourne, Australia -- Est. 2026</div>
+        <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl leading-[.95] tracking-tight mb-6">
+          Your garden<br/>has an ecological<br/>score.
+        </h1>
+        <p class="text-lg leading-relaxed muted max-w-xl mb-8">
+          Register your garden. Get a baseline score. Earn badges as it improves.
+          Watch it become part of Melbourne's ecological network.
+        </p>
+        <div class="mb-8">
+          <div class="flex flex-wrap gap-3 mb-3">
+            <a href="/enrol/" class="btn-signal">Register your garden</a>
+            <a href="/gardens/g-2942b7a03783/index.html" class="btn-outline">See a registered garden</a>
+          </div>
+          <div class="cta-caption">Free to begin · Provisional score in about 4 minutes</div>
+        </div>
+        <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs muted">
+          <span>Free public profile</span>
+          <span>--</span>
+          <span>Real ecological scoring</span>
+          <span>--</span>
+          <span>Privacy-first</span>
+          <span>--</span>
+          <span>Verified by G&S</span>
+        </div>
+      </div>
+
+      <!-- Profile-style ecological function card, refreshed from the ledger. -->
+      <div class="hero-record lg:col-span-5 fade-in">
+        <article class="eco-card home-eco-card" aria-label="Featured garden ecological scorecard">
+          <div class="card">
+            <p class="eyebrow">Ecological function</p>
+            <h2 id="heroIdentity" class="home-card-name" hidden>Bush Garden</h2>
+            <div class="hero" id="homeScoreHero">
+              <div class="score" id="heroScore">83</div>
+              <div class="score-meta"><span class="of">OF 100</span><span class="tier" id="heroTier">Ecosystem Garden</span></div>
+            </div>
+            <div class="home-card-verification"><span id="heroVerification">G&amp;S Verified</span> · <span id="heroDateLabel">Last verified</span> <span id="heroVerifiedDate">Aug 2026</span></div>
+            <div class="ladder"><p class="eyebrow">Level</p><div class="track" id="homeLevelTrack" role="img" aria-label="Level 5 of 6, Ecosystem Garden"><span class="dot done" title="Foundation Garden" data-tier="Foundation Garden" tabindex="0" aria-label="Foundation Garden"></span><span class="seg done"></span><span class="dot done" title="Habitat Garden" data-tier="Habitat Garden" tabindex="0" aria-label="Habitat Garden"></span><span class="seg done"></span><span class="dot done" title="Ecological Garden" data-tier="Ecological Garden" tabindex="0" aria-label="Ecological Garden"></span><span class="seg done"></span><span class="dot done" title="Rich Habitat Garden" data-tier="Rich Habitat Garden" tabindex="0" aria-label="Rich Habitat Garden"></span><span class="seg done"></span><span class="dot here" title="Ecosystem Garden" data-tier="Ecosystem Garden" tabindex="0" aria-label="Ecosystem Garden"></span><span class="seg"></span><span class="dot " title="Urban Biodiversity Node" data-tier="Urban Biodiversity Node" tabindex="0" aria-label="Urban Biodiversity Node"></span></div><p class="next" id="homeNextLevel"><b>8 points</b> to Urban Biodiversity Node.</p></div>
+            <hr class="rule">
+            <div class="badge-head"><p class="eyebrow">Badges</p><span class="count" id="homeBadgeCount">10 of 13</span></div>
+            <div class="badges" id="homeBadges"><span class="badge">Indigenous Dominant</span><span class="badge">Species Rich</span><span class="badge">Canopy Forming</span><span class="badge">Five Layer Garden</span><span class="badge">Habitat Builder</span><span class="badge">Fauna Active</span><span class="badge">Pollinator Rich</span><span class="badge">Water Wise</span><span class="badge">Corridor Node</span><span class="badge">Fauna Record</span></div>
+            <p id="heroGardenId" class="home-card-id">ER-AU-VIC-NIL-BEL-001</p>
+          </div>
+        </article>
+        <a id="heroProfileLink" class="signal-card-profile" href="/gardens/g-a8fd930bda96/index.html">View garden record <span aria-hidden="true">↗</span></a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IS IT -->
+<section class="registry-section registry-context border-b py-20 md:py-24" style="border-color:var(--hair)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-2 gap-12 items-start">
+      <div>
+        <div class="chip mb-5">Context</div>
+        <h2 class="font-serif text-4xl md:text-5xl leading-tight mb-6">
+          Private gardens are the largest untapped ecological asset in our cities.
+        </h2>
+        <p class="text-base leading-relaxed muted mb-4">
+          Melbourne's gardens cover more land than all its parks combined.
+          Most of that land grows exotic plants, compacts soil, and drains water into gutters.
+          But some gardens -- designed with layered planting, habitat structure, and indigenous species --
+          are doing something different. They are building corridors, sheltering fauna, and restoring
+          the ecological function that urban development removed.
+        </p>
+        <p class="text-base leading-relaxed muted">
+          The Ecological Registry makes that difference visible, measurable, and connected.
+          A score. Badges. A public profile. A place in the network.
+        </p>
+      </div>
+      <div class="space-y-4">
+        <div class="border p-5" style="border-color:var(--hair)">
+          <div class="text-sm font-medium mb-2">You get a score</div>
+          <p class="text-sm muted leading-relaxed">Based on five ecological pillars -- biodiversity, soil, habitat, connectivity, and evidence. Honest, transparent, and yours to improve.</p>
+        </div>
+        <div class="border p-5" style="border-color:var(--hair)">
+          <div class="text-sm font-medium mb-2">You earn badges</div>
+          <p class="text-sm muted leading-relaxed">Species Rich. Habitat Builder. Corridor Node. Fauna Active. Each badge marks a real ecological threshold your garden has crossed.</p>
+        </div>
+        <div class="border p-5" style="border-color:var(--hair)">
+          <div class="text-sm font-medium mb-2">You join the network</div>
+          <p class="text-sm muted leading-relaxed">Your garden appears on the corridor map. Neighbouring registered gardens connect. The network becomes legible to councils, planners, and ecologists.</p>
+        </div>
+        <div class="border p-5" style="border-color:var(--hair);">
+          <div class="text-sm font-medium mb-2">You leave a record</div>
+          <p class="text-sm muted leading-relaxed">Field notes, species lists, fauna sightings, installation dates. A timestamped story of your garden improving over time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="registry-section registry-steps border-b py-20 md:py-24" style="border-color:var(--hair);background:var(--wash)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="chip mb-8">How it works</div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div>
+        <div class="step-num mb-3">01</div>
+        <div class="text-sm font-medium mb-2">Register</div>
+        <p class="text-sm muted leading-relaxed">Your garden gets a public profile on the Registry. Address is private. Story, score, and species list are public.</p>
+      </div>
+      <div>
+        <div class="step-num mb-3">02</div>
+        <div class="text-sm font-medium mb-2">Baseline</div>
+        <p class="text-sm muted leading-relaxed">Gardener & Son visits, assesses the five ecological pillars, and sets your baseline score. This is where the story starts.</p>
+      </div>
+      <div>
+        <div class="step-num mb-3">03</div>
+        <div class="text-sm font-medium mb-2">Improve</div>
+        <p class="text-sm muted leading-relaxed">Plant more species. Add habitat elements. Build a moisture basin. Each change is documented as a field note. The score updates.</p>
+      </div>
+      <div>
+        <div class="step-num mb-3">04</div>
+        <div class="text-sm font-medium mb-2">Earn</div>
+        <p class="text-sm muted leading-relaxed">Badges unlock as your garden crosses ecological thresholds. Your profile grows. Your garden becomes part of the urban ecological network.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCORING PILLARS -->
+<section class="registry-section registry-pillars border-b py-20 md:py-24" style="border-color:var(--hair)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-2 gap-12 items-start">
+      <div>
+        <div class="chip mb-5">The score</div>
+        <h2 class="font-serif text-4xl leading-tight mb-6">100 points. 5 pillars. One honest number.</h2>
+        <p class="text-base muted leading-relaxed mb-8">
+          The score isn't about perfection. It's about knowing where your garden is and what better looks like.
+          Each pillar is transparent, explainable, and improvable.
+        </p>
+        <a href="/gardens/g-2942b7a03783/index.html" class="btn-outline text-sm">See scoring in context</a>
+      </div>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-4 border p-4" style="border-color:var(--hair)">
+          <div>
+            <div class="text-sm font-medium">Plant Diversity Structure</div>
+            <div class="text-xs muted mt-0.5">Species count, layers, canopy, dominance</div>
+          </div>
+          <div class="text-sm font-mono muted">25 pts</div>
+        </div>
+        <div class="flex items-center justify-between gap-4 border p-4" style="border-color:var(--hair)">
+          <div>
+            <div class="text-sm font-medium">Soil & Water Function</div>
+            <div class="text-xs muted mt-0.5">Soil health, water retention, hydrology</div>
+          </div>
+          <div class="text-sm font-mono muted">20 pts</div>
+        </div>
+        <div class="flex items-center justify-between gap-4 border p-4" style="border-color:var(--hair)">
+          <div>
+            <div class="text-sm font-medium">Habitat Complexity</div>
+            <div class="text-xs muted mt-0.5">Nodes, fauna, logs, rocks, water features</div>
+          </div>
+          <div class="text-sm font-mono muted">20 pts</div>
+        </div>
+        <div class="flex items-center justify-between gap-4 border p-4" style="border-color:var(--hair)">
+          <div>
+            <div class="text-sm font-medium">Connectivity</div>
+            <div class="text-xs muted mt-0.5">Proximity to parks, adjacent gardens, corridor nodes</div>
+          </div>
+          <div class="text-sm font-mono muted">20 pts</div>
+        </div>
+        <div class="flex items-center justify-between gap-4 border p-4" style="border-color:var(--hair)">
+          <div>
+            <div class="text-sm font-medium">Evidence & Verification</div>
+            <div class="text-xs muted mt-0.5">Photos, field notes, species list, G&S verified</div>
+          </div>
+          <div class="text-sm font-mono muted">15 pts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BADGES -->
+<section class="registry-section registry-badges border-b py-20 md:py-24" style="border-color:var(--hair);background:var(--wash)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="chip mb-5">Badges</div>
+    <div class="grid lg:grid-cols-2 gap-12 items-end mb-10">
+      <h2 class="font-serif text-4xl leading-tight">Signals, not stickers. Each badge marks something real.</h2>
+      <p class="text-base muted leading-relaxed">Badges are awarded automatically when your garden crosses an ecological threshold. You can't buy them. You can't shortcut them. You earn them by improving your garden.</p>
+    </div>
+    <p class="text-sm muted mb-5">Select a badge to see what it means and how it is earned.</p>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="chip chip-signal" data-badge-explainer="corridor_node" aria-haspopup="dialog" aria-controls="badge-dialog-corridor_node">Corridor Node<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip chip-filled" data-badge-explainer="gs_verified" aria-haspopup="dialog" aria-controls="badge-dialog-gs_verified">G&S Verified<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="indigenous_dominant" aria-haspopup="dialog" aria-controls="badge-dialog-indigenous_dominant">Indigenous Dominant<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="species_rich_20" aria-haspopup="dialog" aria-controls="badge-dialog-species_rich_20">Species Rich<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="species_rich_30" aria-haspopup="dialog" aria-controls="badge-dialog-species_rich_30">Highly Species Rich<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="habitat_builder" aria-haspopup="dialog" aria-controls="badge-dialog-habitat_builder">Habitat Builder<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="amphibian_active" aria-haspopup="dialog" aria-controls="badge-dialog-amphibian_active">Fauna Active<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="pollinator_rich" aria-haspopup="dialog" aria-controls="badge-dialog-pollinator_rich">Pollinator Rich<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="water_wise" aria-haspopup="dialog" aria-controls="badge-dialog-water_wise">Water Wise<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="five_layers" aria-haspopup="dialog" aria-controls="badge-dialog-five_layers">Five Layer Garden<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="full_canopy" aria-haspopup="dialog" aria-controls="badge-dialog-full_canopy">Canopy Forming<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="network_connected" aria-haspopup="dialog" aria-controls="badge-dialog-network_connected">Network Connected<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="full_record" aria-haspopup="dialog" aria-controls="badge-dialog-full_record">Full Record<span class="badge-more" aria-hidden="true">↗</span></button>
+      <button type="button" class="chip" style="border-color:var(--hair)" data-badge-explainer="fauna_record" aria-haspopup="dialog" aria-controls="badge-dialog-fauna_record">Fauna Record<span class="badge-more" aria-hidden="true">↗</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- TWO PATHS -->
+<section class="registry-section registry-paths border-b py-20 md:py-24" style="border-color:var(--hair)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="chip mb-8">Two ways in</div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="border p-8" style="border-color:var(--hair)">
+        <div class="chip mb-5">Already have a garden</div>
+        <h3 class="font-serif text-3xl leading-tight mb-4">Register what you have.</h3>
+        <p class="text-sm muted leading-relaxed mb-6">
+          Existing garden? Gardener & Son visits, baselines it, and sets your score.
+          Even an average garden starts somewhere. The registry tells you exactly how to improve it --
+          and documents every step.
+        </p>
+        <div class="space-y-2 text-sm muted mb-8">
+          <div>-- Baseline assessment included</div>
+          <div>-- Score, badges and public profile</div>
+          <div>-- Upgrade pathway recommended</div>
+          <div>-- Annual review available</div>
+        </div>
+        <a href="/enrol/" class="btn-primary text-sm">Register your garden</a>
+      </div>
+      <div class="border p-8" style="border-color:var(--signal);background:rgba(122,158,95,.06)">
+        <div class="chip chip-signal mb-5">Want a new ecological garden</div>
+        <h3 class="font-serif text-3xl leading-tight mb-4">Design and install something extraordinary.</h3>
+        <p class="text-sm muted leading-relaxed mb-6">
+          Gardener & Son designs and installs ecological gardens for Melbourne homes.
+          Every new garden we design is registered from day one --
+          with a full species list, field notes from installation, and a score that grows with the planting.
+        </p>
+        <div class="space-y-2 text-sm muted mb-8">
+          <div>-- Ecological design tailored to your EVC</div>
+          <div>-- Full installation with mycorrhiza and habitat</div>
+          <div>-- Registered, scored, and documented from day one</div>
+          <div>-- Field notes through the establishment period</div>
+        </div>
+        <a href="#" onclick="openRegisterModal();return false;" class="btn-primary text-sm">Talk to us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTERED GARDENS STRIP -->
+<section class="registry-section registry-gardens border-b py-20 md:py-24" style="border-color:var(--hair);background:var(--wash)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="flex items-end justify-between gap-6 mb-8">
+      <div>
+        <div class="chip mb-3">Live registry</div>
+        <h2 class="font-serif text-4xl">Registered gardens</h2>
+      </div>
+      <a href="/registry.html" class="btn-outline text-sm">Browse all</a>
+    </div>
+    <div id="gardenStrip" class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- populated from /data/registry.json (non-demo only) -->
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section class="registry-section registry-privacy border-b py-16" style="border-color:var(--hair)">
+  <div class="max-w-4xl mx-auto px-6 text-center">
+    <div class="chip mb-5 mx-auto" style="display:inline-block">Privacy</div>
+    <h2 class="font-serif text-3xl md:text-4xl mb-4">Your address stays private. Your garden's story doesn't.</h2>
+    <p class="text-base muted leading-relaxed max-w-2xl mx-auto">
+      Public profiles show suburb, score, species list, badges, and field notes.
+      Your address, detailed notes, and any sensitive records stay private.
+      You control what appears. The registry is designed to be legible to neighbours --
+      not to expose your home.
+    </p>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="registry-section registry-close py-24" style="background:var(--fg);color:var(--bg)">
+  <div class="max-w-4xl mx-auto px-6 text-center">
+    <div style="font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;opacity:.5;margin-bottom:1.5rem">Join the registry</div>
+    <h2 class="font-serif text-4xl md:text-6xl leading-tight mb-6">
+      Your garden is<br/>already doing something.<br/>Let's find out what.
+    </h2>
+    <p class="text-base leading-relaxed mb-10" style="opacity:.7;max-width:32rem;margin-left:auto;margin-right:auto">
+      Register an existing garden or start fresh with an ecological design.
+      Either way, the score is yours to build.
+    </p>
+    <div class="flex flex-wrap gap-4 justify-center">
+      <a href="/enrol/"
+        style="background:var(--bg);color:var(--fg);padding:.875rem 2rem;font-size:.875rem;font-weight:500;display:inline-block;transition:opacity .2s"
+        onmouseover="this.style.opacity=.85" onmouseout="this.style.opacity=1">
+        Register your garden
+      </a>
+      <a href="mailto:hello@gardenerandson.com?subject=New ecological garden"
+        style="border:1px solid rgba(255,240,220,.25);padding:.875rem 2rem;font-size:.875rem;display:inline-block;color:var(--bg);transition:all .2s"
+        onmouseover="this.style.borderColor='rgba(255,240,220,.6)'" onmouseout="this.style.borderColor='rgba(255,240,220,.25)'">
+        Install a new garden
+      </a>
+    </div>
+    <div class="mt-10 text-xs" style="opacity:.4">
+      Ecological Registry -- Gardener & Son -- Melbourne, Australia
+      <a href="/designer-invite.html" style="display:block;margin-top:.75rem;text-decoration:underline">For designers</a>
+      <a href="/developers.html" style="display:block;margin-top:.75rem;text-decoration:underline">For developers</a>
+      <a href="/brands.html" style="display:block;margin-top:.75rem;text-decoration:underline">For brands · Yield</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  var root = document.documentElement;
+  var btn  = document.getElementById('themeToggle');
+
+  function setMode(mode) {
+    if (mode === 'dark') {
+      root.classList.add('dark');
+      btn.textContent = 'Canopy';
+      try { localStorage.setItem('reg_mode', 'dark'); } catch(e) {}
+    } else {
+      root.classList.remove('dark');
+      btn.textContent = 'Understory';
+      try { localStorage.setItem('reg_mode', 'light'); } catch(e) {}
+    }
+  }
+
+  var saved = '';
+  try { saved = localStorage.getItem('reg_mode') || ''; } catch(e) {}
+  // Default to Understory (dark); honour an explicit saved Canopy preference.
+  setMode(saved === 'light' ? 'light' : 'dark');
+
+  btn.onclick = function() {
+    setMode(root.classList.contains('dark') ? 'light' : 'dark');
+  };
+</script>
+
+<!-- Register Garden Modal -->
+<div id="registerModal" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(61,69,53,.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:var(--bg);border:1px solid var(--hair);max-width:480px;width:100%;position:relative;max-height:90vh;overflow-y:auto">
+    <button onclick="closeRegisterModal()" style="position:absolute;top:.75rem;right:.75rem;background:none;border:none;color:var(--fg);opacity:.4;font-size:1.25rem;cursor:pointer;line-height:1;padding:.25rem .4rem">&times;</button>
+    <div style="padding:2rem 2rem 1.5rem">
+      <div style="font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.5;margin-bottom:.75rem">Ecological Registry</div>
+      <h2 style="font-family:'Abril Fatface',serif;font-size:2rem;line-height:1.1;margin-bottom:.75rem">Register your garden</h2>
+      <p style="font-size:.875rem;opacity:.7;line-height:1.6;margin-bottom:1.75rem">Tell us about your garden and we will be in touch to discuss your registration and baseline score.</p>
+
+      <form id="registerForm" onsubmit="submitRegisterForm(event)" style="display:grid;gap:1rem">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div>
+            <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">First name</label>
+            <input name="firstName" required placeholder="Natasha" style="width:100%;background:var(--wash);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none" />
+          </div>
+          <div>
+            <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">Last name</label>
+            <input name="lastName" required placeholder="Smith" style="width:100%;background:var(--wash);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none" />
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">Phone</label>
+          <input name="phone" type="tel" required placeholder="0400 000 000" style="width:100%;background:var(--wash);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none" />
+        </div>
+
+        <div>
+          <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">Email</label>
+          <input name="email" type="email" required placeholder="hello@example.com" style="width:100%;background:var(--wash);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none" />
+        </div>
+
+        <div>
+          <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">Garden address</label>
+          <input name="address" required placeholder="12 Example Street, Surrey Hills VIC" style="width:100%;background:var(--wash);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div>
+            <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">Garden size (approx)</label>
+            <select name="size" style="width:100%;background:var(--bg);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none">
+              <option value="">Select...</option>
+              <option>Under 25m2</option>
+              <option>25-100m2</option>
+              <option>100-300m2</option>
+              <option>300-600m2</option>
+              <option>Over 600m2</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">Garden status</label>
+            <select name="gardenStatus" style="width:100%;background:var(--bg);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none">
+              <option value="">Select...</option>
+              <option>Existing garden</option>
+              <option>Recently planted</option>
+              <option>Design stage</option>
+              <option>Bare site</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:.4rem">Anything else we should know? (optional)</label>
+          <textarea name="notes" rows="3" placeholder="Native plants, existing trees, design goals..." style="width:100%;background:var(--wash);border:1px solid var(--hair);color:var(--fg);padding:.6rem .75rem;font-size:.875rem;font-family:'IBM Plex Sans',sans-serif;outline:none;resize:vertical"></textarea>
+        </div>
+
+        <div style="padding-top:.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem">
+          <p style="font-size:.7rem;opacity:.45;line-height:1.5">We will be in touch within 2 business days to discuss your garden.</p>
+          <button type="submit" id="registerSubmitBtn" class="btn-primary" style="white-space:nowrap;flex-shrink:0">Register &rarr;</button>
+        </div>
+      </form>
+
+      <!-- Success state -->
+      <div id="registerSuccess" style="display:none;text-align:center;padding:2rem 0">
+        <div style="font-size:2rem;margin-bottom:1rem">&#127807;</div>
+        <h3 style="font-family:'Abril Fatface',serif;font-size:1.5rem;margin-bottom:.75rem">Thank you</h3>
+        <p style="font-size:.875rem;opacity:.7;line-height:1.6">We will be in touch within 2 business days to talk through your garden and get your registration started.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---- Register modal ---- */
+  function openRegisterModal() {
+    var m = document.getElementById('registerModal');
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeRegisterModal() {
+    var m = document.getElementById('registerModal');
+    m.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('registerModal').addEventListener('click', function(e) {
+    if (e.target === this) closeRegisterModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeRegisterModal();
+  });
+  function submitRegisterForm(e) {
+    e.preventDefault();
+    var form = document.getElementById('registerForm');
+    var btn  = document.getElementById('registerSubmitBtn');
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+    var data = new FormData(form);
+    fetch('https://formspree.io/f/mdabzgaw', {
+      method: 'POST',
+      body: data,
+      headers: { 'Accept': 'application/json' }
+    }).then(function(res) {
+      if (res.ok) {
+        form.style.display = 'none';
+        document.getElementById('registerSuccess').style.display = 'block';
+      } else {
+        btn.textContent = 'Register ?';
+        btn.disabled = false;
+        alert('Something went wrong -- please email hello@gardenerandson.com directly.');
+      }
+    }).catch(function() {
+      btn.textContent = 'Register ?';
+      btn.disabled = false;
+      alert('Something went wrong -- please email hello@gardenerandson.com directly.');
+    });
+  }
+</script>
+<script src="/js/badge-engine.js"></script>
+<script defer src="/js/home-badge-dialogs.js"></script>
+<script>
+/* ------------------------------------------------------------------
+   Homepage registry surfaces -- single source of truth.
+   Hero preview + Registered-gardens strip both render from
+   /data/registry.json through the canonical fields. Demo gardens are
+   never shown. The ecological function card retains a ledger-derived static fallback
+   if the initial request fails; its verification date remains visible.
+   ------------------------------------------------------------------ */
+(function () {
+  function scoreOf(g) { return (g && typeof g.score === 'number') ? g.score : 0; }
+
+  var HOME_TIERS = ['Foundation Garden','Habitat Garden','Ecological Garden','Rich Habitat Garden','Ecosystem Garden','Urban Biodiversity Node'];
+  var HOME_TIER_MIN = [0, 21, 41, 61, 81, 91];
+  // Derive the tier from the numeric score so the card never depends on a stored
+  // rating string (which can be stale after a tier rename / from a live fetch).
+  function tierIdxFromScore(s) { for (var i = HOME_TIER_MIN.length - 1; i >= 0; i--) { if (s >= HOME_TIER_MIN[i]) return i; } return 0; }
+  function renderHero(g) {
+    if (!g) return;
+    var setText = function (id, value) { document.getElementById(id).textContent = value; };
+    var provisional = /provisional|self.reported/i.test(g.status || '') ||
+      !/^(gardener_and_son_verified|site_visit|photo_verified)$/.test(g.verification_level || '');
+    setText('heroScore', scoreOf(g));
+    setText('heroTier', (provisional ? 'Provisional · ' : '') + HOME_TIERS[tierIdxFromScore(scoreOf(g))]);
+    setText('heroIdentity', g.garden_name || 'Registered garden');
+    setText('heroVerification', provisional ? 'Provisional / unverified' : (g.verification_label || 'Verified'));
+    setText('heroDateLabel', provisional ? 'Verification' : 'Last verified');
+    setText('heroVerifiedDate', provisional ? 'Pending' : (g.last_verified || 'Not recorded'));
+    setText('heroGardenId', g.garden_id || '');
+    document.querySelector('.home-eco-card').classList.toggle('is-provisional', provisional);
+    document.getElementById('homeScoreHero').classList.toggle('provisional', provisional);
+    var level = tierIdxFromScore(scoreOf(g));
+    var track = document.getElementById('homeLevelTrack');
+    track.replaceChildren();
+    HOME_TIERS.forEach(function (name, i) {
+      if (i) { var seg = document.createElement('span'); seg.className = 'seg' + (i <= level ? ' done' : ''); track.appendChild(seg); }
+      var dot = document.createElement('span'); dot.className = 'dot ' + (i === level ? 'here' : i < level ? 'done' : ''); dot.title = name; dot.dataset.tier = name; dot.tabIndex = 0; dot.setAttribute('aria-label', name); track.appendChild(dot);
+    });
+    track.setAttribute('aria-label', 'Level ' + (level + 1) + ' of ' + HOME_TIERS.length + ', ' + HOME_TIERS[level]);
+    setText('homeNextLevel', provisional ? 'Book a site visit to confirm this score.' : level < HOME_TIERS.length - 1 ? (HOME_TIER_MIN[level + 1] - scoreOf(g)) + ' points to ' + HOME_TIERS[level + 1] + '.' : 'Top level reached — ' + HOME_TIERS[level] + '.');
+    var verificationBadges = ['gs_verified', 'site_visit_badge'];
+    var earned = (g.badges || []).filter(function (id) { return verificationBadges.indexOf(id) === -1; });
+    var catalogue = Object.keys(BADGE_DEFINITIONS).filter(function (id) { return verificationBadges.indexOf(id) === -1; }).length;
+    setText('homeBadgeCount', provisional ? 'Withheld' : earned.length + ' of ' + catalogue);
+    var grid = document.getElementById('homeBadges'); grid.replaceChildren();
+    if (provisional) { grid.textContent = 'Awarded on verification only.'; }
+    else earned.forEach(function (id) { var badge = document.createElement('span'); badge.className = 'badge'; var definition = BADGE_DEFINITIONS[id] || {}; badge.textContent = definition.name || id; badge.dataset.description = definition.description || ''; badge.tabIndex = 0; badge.setAttribute('aria-label', badge.textContent + (definition.description ? ': ' + definition.description : '')); grid.appendChild(badge); });
+    document.getElementById('heroProfileLink').setAttribute('href', g.profile_url || '/registry.html');
+  }
+
+  function stripCard(g) {
+    var registered = scoreOf(g) > 0 && (g.status || '').toLowerCase().indexOf('design') === -1;
+    var scoreBlock = registered
+      ? '<div class="flex items-center gap-2 mb-3"><div class="font-serif text-3xl">' + scoreOf(g) + '</div><div class="text-xs muted">pts</div></div>'
+        + '<div class="bar-track mb-3"><div class="bar-fill" style="width:' + Math.max(0, Math.min(100, scoreOf(g))) + '%"></div></div>'
+      : '<div class="flex items-center gap-2 mb-3"><div class="font-serif text-3xl">--</div><div class="text-xs muted">design stage</div></div>'
+        + '<div class="bar-track mb-3"><div class="bar-fill" style="width:0%"></div></div>';
+    return '<div class="border p-4 garden-card" style="border-color:var(--hair)">'
+      + '<div class="text-xs muted mb-1" style="font-family:\'IBM Plex Mono\',monospace">' + (g.garden_id || '') + '</div>'
+      + '<div class="font-serif text-xl mb-1">' + (g.garden_name || '') + '</div>'
+      + '<div class="text-xs muted mb-3">' + (g.suburb || '') + ', ' + (g.state || '') + '</div>'
+      + scoreBlock
+      + '<a href="' + (g.profile_url || '/registry.html') + '" class="text-xs muted hover:text-current transition-colors">View profile --&gt;</a>'
+      + '</div>';
+  }
+
+  function renderStrip(gardens, heroGarden) {
+    var strip = document.getElementById('gardenStrip');
+    if (!strip) return;
+    var real = gardens.filter(function (g) { return !g.demo; });
+
+    var registered = real
+      .filter(function (g) { return scoreOf(g) > 0 && (g.status || '').toLowerCase().indexOf('design') === -1; })
+      .filter(function (g) { return !heroGarden || g.garden_id !== heroGarden.garden_id; })
+      .sort(function (a, b) { return scoreOf(b) - scoreOf(a); });
+
+    var designStage = real.filter(function (g) {
+      return (g.status || '').toLowerCase().indexOf('design') !== -1;
+    });
+
+    var cards = registered.slice(0, 3);
+    if (designStage.length) cards.push(designStage[0]);
+
+    strip.innerHTML = cards.map(stripCard).join('');
+  }
+
+  var _ER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGIau58khBRKYgq5SYwu0QjCWPa5h2dKyz4nPoeU9YMKlPN5BRXUz0LmzF7jZrqrRC/exec';
+  var _gardenMap = {};   /* garden_id -> registry entry, kept in sync */
+
+  function _rerender() {
+    var all = Object.values ? Object.values(_gardenMap) : Object.keys(_gardenMap).map(function(k){ return _gardenMap[k]; });
+    var hero = all
+      .filter(function (g) { return scoreOf(g) > 0; })
+      .sort(function (a, b) { return scoreOf(b) - scoreOf(a); })[0];
+    renderHero(hero);
+    renderStrip(all, hero);
+  }
+
+  /* Merge live Apps Script record into the garden map entry */
+  function _mergeLive(existing, live) {
+    return {
+      garden_id:          existing.garden_id,
+      garden_name:        live.garden_name        || existing.garden_name,
+      suburb:             live.suburb              || existing.suburb,
+      state:              live.state               || existing.state || 'VIC',
+      score:              (live.score && live.score.total != null) ? live.score.total : existing.score,
+      rating:             live.rating              || existing.rating,
+      primary_evc:        (live.evc && live.evc.name) ? (live.evc.code ? live.evc.name + ' (' + live.evc.code + ')' : live.evc.name) : existing.primary_evc,
+      bioregion:          (live.evc && live.evc.bioregion) || existing.bioregion,
+      status:             live.status              || existing.status,
+      verification_level: (live.evidence && live.evidence.verification_level) || existing.verification_level,
+      verification_label: (live.evidence && live.evidence.verification_label) || existing.verification_label,
+      last_verified:      live.assessment_date || existing.last_verified,
+      typology:           live.typology            || existing.typology,
+      registry_role:      live.registry_role       || existing.registry_role,
+      trajectory:         live.trajectory          || existing.trajectory,
+      badge_count:        existing.badge_count,
+      badges:             existing.badges,
+      profile_url:        existing.profile_url,
+      points_available:   live.points_available    != null ? live.points_available : existing.points_available,
+      cluster:            live.cluster             || existing.cluster,
+      council:            live.council             || existing.council,
+      ward:               live.ward                || existing.ward,
+      lga:                live.lga                 || existing.lga
+    };
+  }
+
+  /* Static load — renders immediately */
+  fetch('/data/registry.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) {
+      var gardens = (data.gardens || []).filter(function (g) { return !g.demo; });
+      gardens.forEach(function(g) { _gardenMap[g.garden_id] = g; });
+      _rerender();
+
+      /* Live upgrade — fetch each garden's record from Apps Script in parallel */
+      gardens.forEach(function(g) {
+        if (!g.garden_id) return;
+        fetch(_ER_ENDPOINT + '?action=get_garden_record&garden_id=' + encodeURIComponent(g.garden_id))
+          .then(function(r) { return r.json(); })
+          .then(function(d) {
+            if (d && d.ok && d.data) {
+              _gardenMap[g.garden_id] = _mergeLive(g, d.data);
+              _rerender();
+            }
+          })
+          .catch(function() {});
+      });
+    })
+    .catch(function (err) { console.error('Registry surfaces failed to load:', err); });
+})();
+</script>
+<script defer src="/js/reg-scorecard-layout.js?v=20261105-refine"></script>
+</body>
+</html>
