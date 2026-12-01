@@ -883,11 +883,13 @@ const CONSENT = [
   {req:false, b:"Include this garden in aggregate, de-identified statistics", s:"Optional. Helps councils and partners see neighbourhood biodiversity."}
 ];
 
-/* ---- Designer-attested enrolment (?designer=<slug>&practice=<name>) ----
+/* ---- Designer-attested enrolment (/designers/add/?designer=<slug>&practice=<name>) ----
    A designer or builder adds a garden they made. They attest to the design,
    planting or construction (provenance, not verification); the owner is
    emailed to confirm before anything is published. */
-const DESIGNER_MODE = _p.has('designer');
+// Only the separate designer page (/designers/add/, built from this file by
+// scripts/build_designer_form.py) runs in designer mode; /enrol/ never does.
+const DESIGNER_MODE = window.ER_DESIGNER_PAGE === true;
 const DESIGNER_SLUG = /^[a-z0-9-]{2,60}$/.test(_p.get('designer') || '') ? _p.get('designer') : '';
 const DESIGNER_PRACTICE = (_p.get('practice') || '').slice(0, 120);
 if (DESIGNER_MODE) {
@@ -1518,17 +1520,7 @@ function designerAttestBlock() {
 (function designerScreens() {
   const s0 = document.getElementById('s0');
   if (!s0) return;
-  if (!DESIGNER_MODE) {
-    const row = s0.querySelector('.btn-row');
-    if (row) row.insertAdjacentHTML('afterend',
-      '<p class="fieldnote" style="margin-top:18px">Designed or built a garden for someone else? <a href="?designer=1" style="text-decoration:underline">Add it as the designer</a>.</p>');
-    return;
-  }
-  const eb = s0.querySelector('.eyebrow'); if (eb) eb.textContent = 'Ecological Registry · designers and builders';
-  const h1 = s0.querySelector('h1'); if (h1) h1.innerHTML = 'Add a garden you&nbsp;made.';
-  const lede = s0.querySelector('.lede');
-  if (lede) lede.textContent = 'Record a garden your practice designed, planted or built. It is credited to you as Designer-attested, and starts as a provisional record. We email the owner to confirm before anything is published; verification follows from photographs of the garden as it is today.';
-  const b = s0.querySelector('.btn.primary'); if (b) b.textContent = 'ADD A GARDEN';
+  if (!DESIGNER_MODE) return;
   const s3 = document.getElementById('s3');
   if (s3) {
     const h2 = s3.querySelector('h2'); if (h2) h2.textContent = 'Thank you. We have asked the owner to confirm.';
