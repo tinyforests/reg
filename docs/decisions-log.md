@@ -1332,3 +1332,10 @@ studio/signals.html.
 - **Why:** Tyson wants a warmer, more human front door for stewards and the public, while keeping the serious register for councils, methods and scores.
 - **Rules:** registers never mixed on one surface; the drawing carries no Registry figures; Nanum Pen Script is approved as a fourth family only inside the hand-drawn register. Drawing code is canonical in tinyforests/gardenerandson `assets/hand-drawn/`; this repo carries a copy.
 - **Files affected:** `index.html`, `assets/hand-drawn/garden.js`, `assets/hand-drawn/garden.css`, `docs/design-system.md`, `docs/decisions-log.md`.
+
+## 2026-12-01 — Cover at `/`, Registry home at `/home/`
+
+- **Decision:** Separate the hand-drawn cover from the informative homepage (Tyson, 1 Dec). `/` is the cover alone (REG with "Ecological Registry" beneath, "Enter the Registry →" at the top and at the end after "A living garden. A lasting record.", no site navigation). The existing homepage moved, unchanged apart from removing the cover, to `/home/`.
+- **Why:** The site navigation told people they were already inside while the drawing asked them to enter; the name was repeated; the floating Enter button sat over the scorecard. Separating them lets the drawing keep its pace and gives the practical homepage its own clear beginning.
+- **Links:** every in-Registry `href="/"` (nav wordmarks, back links across pages, garden profiles and field notes, including the profile template `gardens/g-95a9948e6de3/index.html`) now points to `/home/`, so navigation stays inside the Registry. Links to gardens, designers and other pages are unchanged.
+- **Files affected:** `index.html` (cover), `home/index.html` (new location of the homepage), every page with a home link, `docs/design-system.md`, `docs/decisions-log.md`.

@@ -106,7 +106,7 @@ There is a duplicate, older notification system (`#badgeNotification`, `BADGE_DE
 
 ## Landing page
 
-The landing page is also the public registry entry point. It carries:
+The landing page (`/home/`, `home/index.html`, since 1 Dec 2026; `/` is the hand-drawn cover) is also the public registry entry point. It carries:
 
 - Hero with the registry value proposition
 - The current demo garden (currently Rupert, marked as `status: "Demo garden"`)
@@ -151,4 +151,4 @@ The Registry speaks in two registers. Both are ours; they are never mixed on one
 
 **Hand-drawn rules.** Paper is Nostalgic Beige `#fff0dc`; sheets are sage `#e3e6cf` and blush `#f1dfd2` with ragged edges; ink `#2a2620` through a light displacement filter; the thread is Dry Grass Brass `#B49A63`; colour only on subjects (everlasting gold `#c49a3a`, correa `#b0614a`, wren blue `#4f7aa6`, Signal Green for living accents); night ends at `#1c2017`. Handwriting is **Nanum Pen Script** (Google Fonts), the one exception to the three-family limit, used only inside the hand-drawn register. Drawn from a fixed seed so it is identical everywhere. Full guide: `docs/HAND-DRAWN.md` in tinyforests/gardenerandson, where the drawing code (`assets/hand-drawn/`) is canonical; this repo carries a copy.
 
-**Homepage cover.** The homepage opens with *a garden, by itself* (the hand-drawn scroll), then a short gradient from night into the page background, then the existing hero. The cover carries the REG mark with "Ecological Registry" beneath it, an "Enter the Registry" button that stays in view through the whole cover, and ends on "A living garden. A lasting record." with "Explore the Registry →". Everything from the hero down is the institutional register, unchanged.
+**Cover and Registry home (1 Dec 2026, revised).** `/` (`index.html`) is the cover only: *a garden, by itself*, REG with "Ecological Registry" beneath, a quiet "Enter the Registry →" link at the top and the same link after "A living garden. A lasting record." at the end. No site navigation on the cover. The informative homepage, with its full navigation, records and registration pathways, is `/home/` (`home/index.html`). Inside the Registry every "home" link (nav wordmark, back links) goes to `/home/`, never to the cover.
