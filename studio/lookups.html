@@ -85,6 +85,8 @@
   h1{font-family:"Abril Fatface",serif;font-weight:400;font-size:3vw;line-height:.98;margin:0;letter-spacing:-.01em}
 
   .current{margin-top:1.4vw;padding-top:1.3vw;border-top:1px solid var(--line);flex:1;min-height:0;overflow:hidden}
+  /* the changing card sits in a translucent square, like the garden sign, so it reads first */
+  .current>.swap{background:rgba(255,240,220,.07);border:1px solid rgba(255,240,220,.2);padding:1.3vw 1.6vw 1.5vw}
   .cur-meta{font:500 .9vw "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);display:flex;gap:1.2vw;align-items:center}
   .cur-meta .flag{background:var(--signal);color:var(--deep);padding:.25vw .6vw;letter-spacing:.14em}
   .cur-name{font-family:"Abril Fatface",serif;font-size:2.5vw;line-height:1.02;margin:.7vw 0 .4vw}
