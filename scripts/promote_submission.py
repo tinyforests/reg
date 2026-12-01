@@ -65,6 +65,10 @@ C = {  # column indices, mirror Code.gs appendRow
     # Additive AQ/AR (29 Nov 2026): needs the Apps Script change in
     # docs/establishment-and-measurement.md. Blank on older rows.
     'planting_stage': 42, 'planted_month': 43,
+    # Additive AU..BD (1 Dec 2026): designer-attested enrolment. Blank on older rows.
+    'enroller_role': 46, 'designer_practice': 47, 'designer_slug': 48,
+    'designer_attested': 51, 'works_completed': 52, 'owner_consent': 53,
+    'owner_consent_at': 54,
 }
 
 # From this date the ramp asks soil and water as counts of five field checks
@@ -564,6 +568,10 @@ def main():
     if status != 'verified' and not allow_prov:
         sys.exit('review_status is %r, not verified. Use --allow-provisional to '
                  'register a self-reported provisional entry.' % (status or '(blank)'))
+    designer_row = cell(row, 'enroller_role') == 'designer'
+    if designer_row and cell(row, 'owner_consent') != 'given':
+        sys.exit('Added by a designer and the owner has not confirmed (owner_consent=%r). '
+                 'Nothing is published until the owner says yes.' % (cell(row, 'owner_consent') or 'requested'))
     if cell(row, 'consent_record').upper() != 'TRUE':
         sys.exit('consent_record is not TRUE — cannot record this garden.')
     public_score = cell(row, 'consent_public_score').upper() == 'TRUE'
@@ -679,6 +687,34 @@ def main():
                   'upgrades': []},
         'council': '', 'ward': '', 'lga': '',
     }
+
+    if designer_row:
+        practice = cell(row, 'designer_practice')
+        slug_d = cell(row, 'designer_slug')
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from designer_registry import load_designers
+            known = load_designers(REPO_ROOT)
+        except Exception:
+            known = {}
+        record['designer'] = practice
+        record['designer_id'] = slug_d if slug_d in known else None
+        record['enroller'] = '%s (designer)' % practice
+        record['description'] = ('A garden by %s in %s, added by the designer and confirmed by its owner; '
+                                 'provisional until reviewed from photographs.' % (practice, suburb))
+        record['designer_attestation'] = {
+            'practice': practice,
+            'designer_id': record['designer_id'],
+            'attested': [a for a in cell(row, 'designer_attested').split(',') if a],
+            'works_completed': cell(row, 'works_completed') or None,
+            'attested_on': cell(row, 'timestamp')[:10],
+            'owner_confirmed_on': cell(row, 'owner_consent_at')[:10],
+            'note': 'Designer-attested: the practice confirms what it designed, planted or built. '
+                    'This is provenance, not ecological verification.',
+        }
+        if not record['designer_id'] and slug_d:
+            print('NOTE: designer slug %r is not in data/designers.json; credited by name only. '
+                  'Add the practice there to link its portfolio.' % slug_d)
 
     if stage:
         record['establishment'] = build_establishment(

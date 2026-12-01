@@ -883,6 +883,32 @@ const CONSENT = [
   {req:false, b:"Include this garden in aggregate, de-identified statistics", s:"Optional. Helps councils and partners see neighbourhood biodiversity."}
 ];
 
+/* ---- Designer-attested enrolment (?designer=<slug>&practice=<name>) ----
+   A designer or builder adds a garden they made. They attest to the design,
+   planting or construction (provenance, not verification); the owner is
+   emailed to confirm before anything is published. */
+const DESIGNER_MODE = _p.has('designer');
+const DESIGNER_SLUG = /^[a-z0-9-]{2,60}$/.test(_p.get('designer') || '') ? _p.get('designer') : '';
+const DESIGNER_PRACTICE = (_p.get('practice') || '').slice(0, 120);
+if (DESIGNER_MODE) {
+  const sn = IDENTITY_FIELDS.find(f => f.id === 'steward_name');
+  const se = IDENTITY_FIELDS.find(f => f.id === 'steward_email');
+  sn.label = "Garden owner's name";  sn.placeholder = "The owner's full name";
+  se.label = "Garden owner's email"; se.placeholder = 'owner@email.com';
+  IDENTITY_FIELDS.unshift(
+    {id:'designer_practice', label:'Your practice', type:'text',  placeholder:'e.g. Bunya Gardens', required:true},
+    {id:'designer_name',     label:'Your name',     type:'text',  placeholder:'Your full name',     required:true},
+    {id:'designer_email',    label:'Your email',    type:'email', placeholder:'you@practice.com',   required:true}
+  );
+  CONSENT.length = 0;
+  CONSENT.push(
+    {req:true,  b:"I designed, planted or built this garden", s:"Recorded as Designer-attested. It credits the work; it is not ecological verification, which reviews what is growing and living there now."},
+    {req:true,  b:"The owner knows I am adding it", s:"We email the owner to confirm. Nothing is published until they say yes, and their name and street address are never shown."},
+    {req:false, b:"Contact me about photographs or a verification visit", s:"Optional. Photographs of the garden today are what move a record to verified."},
+    {req:false, b:"Include this garden in aggregate, de-identified statistics", s:"Optional, and only once the owner has agreed."}
+  );
+}
+
 /* ---- state ---- */
 const answers = {};   // pillarKey -> points
 let consentState = new Array(CONSENT.length).fill(null);
@@ -946,6 +972,10 @@ const FORM_STEP_FIELDS = [
   ['garden_address']
 ];
 const FORM_STEP_TITLES = ['You & Your Garden', 'Your location', 'Your garden size & age'];
+if (DESIGNER_MODE) {
+  FORM_STEP_FIELDS[0] = ['garden_name', 'designer_practice', 'designer_name', 'designer_email', 'steward_name', 'steward_email'];
+  FORM_STEP_TITLES[0] = 'You, the garden and its owner';
+}
 
 function buildFormSteps() {
   const wrap = document.getElementById('fstepWrap');
@@ -968,7 +998,7 @@ function buildFormSteps() {
       inp.id = fid;
       inp.placeholder = f.placeholder;
       inp.required = !!f.required;
-      inp.autocomplete = fid === 'steward_email' ? 'email' : 'street-address';
+      inp.autocomplete = /email/.test(fid) ? 'email' : fid === 'garden_address' ? 'street-address' : (fid === 'designer_practice' ? 'organization' : 'off');
       inp.addEventListener('input', updateStepNext);
       if (fid === 'garden_address') {
         inp.addEventListener('input', () => { resetLocation(); _hideAddrDrop(); _addressStatus('Start typing your street address, then choose a suggestion.'); updateStepNext(); _fetchAddrSuggestions(inp.value); });
@@ -1001,7 +1031,7 @@ function buildFormSteps() {
         inp.addEventListener('input', () => { echo.style.display = 'none'; });
         idfWrap.appendChild(echo);
       }
-      if (fid === 'steward_name') {
+      if (fid === 'steward_name' && !DESIGNER_MODE) {
         const echo = document.createElement('p');
         echo.style.cssText = 'display:none;margin:8px 0 0;font-family:"Fraunces",serif;font-style:italic;font-size:14px;color:var(--signal-deep);line-height:1.5';
         const _stewardPhrases = [
@@ -1035,6 +1065,7 @@ function buildFormSteps() {
         idfWrap.appendChild(err);
       }
     });
+    if (si === 0 && DESIGNER_MODE) idfWrap.appendChild(designerAttestBlock());
     // Location step: subtitle + geo-results card
     if (si === 1) {
       const hint = document.createElement('p');
@@ -1137,6 +1168,12 @@ function updateStepUI() {
 }
 
 function formStepValid(step) {
+  if (step === 0 && DESIGNER_MODE) {
+    if (!document.querySelector('input[name="attest"]:checked')) return false;
+    const de = (document.getElementById('designer_email') || {}).value || '';
+    const oe = (document.getElementById('steward_email') || {}).value || '';
+    if (de.trim() && oe.trim() && de.trim().toLowerCase() === oe.trim().toLowerCase()) return false;
+  }
   if (step === 2) return Number.isFinite(gardenAreaSqm) && gardenAreaSqm > 0 && gardenAreaSqm <= 999999 && !!plantingStage;
   return (FORM_STEP_FIELDS[step] || []).every(id => {
     const field = IDENTITY_FIELDS.find(f => f.id === id);
@@ -1144,7 +1181,7 @@ function formStepValid(step) {
     if (!field.required) return true;
     if (!el || !el.value.trim()) return false;
     if (id === 'garden_address') return !!selectedAddress && selectedAddress === el.value.trim() && !!gardenLat && !!gardenLng;
-    return id !== 'steward_email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+    return (id !== 'steward_email' && id !== 'designer_email') || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
   });
 }
 function updateStepNext() {
@@ -1155,7 +1192,7 @@ function updateStepNext() {
 }
 function showFormError() {
   const error = document.getElementById('formError');
-  error.textContent = formStep === 1 ? 'Select your address from the suggestions before continuing.' : formStep === 2 ? 'Choose a garden size (or enter a valid area) and when it was planted.' : 'Please complete the required fields with a valid email address and street address where requested.';
+  error.textContent = formStep === 1 ? 'Select your address from the suggestions before continuing.' : formStep === 2 ? 'Choose a garden size (or enter a valid area) and when it was planted.' : DESIGNER_MODE ? "Please complete the required fields, tick what you did, and give the owner's own email (not yours)." : 'Please complete the required fields with a valid email address and street address where requested.';
   error.hidden = false;
 }
 function baselineMissing() {
@@ -1306,6 +1343,10 @@ function openConsent() {
   formStep = 0;
   gardenAreaSqm = null;
   buildFormSteps();
+  if (DESIGNER_MODE && DESIGNER_PRACTICE) {
+    const dp = document.getElementById('designer_practice');
+    if (dp && !dp.value) dp.value = DESIGNER_PRACTICE;
+  }
   document.getElementById('overlay').classList.add('open');
 }
 function closeConsent(){ document.getElementById('overlay').classList.remove('open'); }
@@ -1428,6 +1469,13 @@ async function confirmConsent(){
     planted_month:               ((document.getElementById('planted_month') || {}).value || ''),
     effective_ecological_area_ha: gardenAreaSqm ? Math.round(gardenAreaSqm / 10000 * 1000) / 1000 : '',
     enrol_src:                   ENROL_SRC,
+    enroller_role:               DESIGNER_MODE ? 'designer' : 'steward',
+    designer_practice:           DESIGNER_MODE ? ((document.getElementById('designer_practice') || {}).value || '') : '',
+    designer_name:               DESIGNER_MODE ? ((document.getElementById('designer_name') || {}).value || '') : '',
+    designer_email:              DESIGNER_MODE ? ((document.getElementById('designer_email') || {}).value || '') : '',
+    designer_slug:               DESIGNER_SLUG,
+    designer_attested:           DESIGNER_MODE ? [...document.querySelectorAll('input[name="attest"]:checked')].map(i => i.value) : [],
+    works_completed:             DESIGNER_MODE ? ((document.getElementById('works_completed') || {}).value || '') : '',
     photos:                      enrolPhotos.map(p => ({name: p.name, data: p.data}))
   };
 
@@ -1444,13 +1492,52 @@ async function confirmConsent(){
       go(3);
     } else {
       showConsentError('Submission failed: ' + (json.error || 'unknown error'));
-      if (btn) { btn.textContent = 'Register my garden'; btn.disabled = false; }
+      if (btn) { btn.textContent = DESIGNER_MODE ? 'Add this garden' : 'Register my garden'; btn.disabled = false; }
     }
   } catch(err){
     showConsentError('Could not reach the server — please try again.');
-    if (btn) { btn.textContent = 'Register my garden'; btn.disabled = false; }
+    if (btn) { btn.textContent = DESIGNER_MODE ? 'Add this garden' : 'Register my garden'; btn.disabled = false; }
   }
 }
+function designerAttestBlock() {
+  const box = document.createElement('div');
+  box.style.cssText = 'margin-top:18px';
+  box.innerHTML =
+    '<label style="display:block;margin-bottom:6px">What did your practice do here?</label>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:14px">' +
+      [['design','Designed it'],['planting','Planted it'],['construction','Built it']].map(a =>
+        '<label style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-family:inherit">' +
+        '<input type="checkbox" name="attest" value="' + a[0] + '"> ' + a[1] + '</label>').join('') +
+    '</div>' +
+    '<label for="works_completed" style="display:block;margin-top:14px">When were the works completed? (optional)</label>' +
+    '<input type="month" id="works_completed">' +
+    '<p class="geo-step-hint" style="margin-top:10px">The garden\'s owner gets an email to confirm. Nothing is published until they say yes.</p>';
+  box.querySelectorAll('input').forEach(i => i.addEventListener('change', updateStepNext));
+  return box;
+}
+(function designerScreens() {
+  const s0 = document.getElementById('s0');
+  if (!s0) return;
+  if (!DESIGNER_MODE) {
+    const row = s0.querySelector('.btn-row');
+    if (row) row.insertAdjacentHTML('afterend',
+      '<p class="fieldnote" style="margin-top:18px">Designed or built a garden for someone else? <a href="?designer=1" style="text-decoration:underline">Add it as the designer</a>.</p>');
+    return;
+  }
+  const eb = s0.querySelector('.eyebrow'); if (eb) eb.textContent = 'Ecological Registry · designers and builders';
+  const h1 = s0.querySelector('h1'); if (h1) h1.innerHTML = 'Add a garden you&nbsp;made.';
+  const lede = s0.querySelector('.lede');
+  if (lede) lede.textContent = 'Record a garden your practice designed, planted or built. It is credited to you as Designer-attested, and starts as a provisional record. We email the owner to confirm before anything is published; verification follows from photographs of the garden as it is today.';
+  const b = s0.querySelector('.btn.primary'); if (b) b.textContent = 'ADD A GARDEN';
+  const s3 = document.getElementById('s3');
+  if (s3) {
+    const h2 = s3.querySelector('h2'); if (h2) h2.textContent = 'Thank you. We have asked the owner to confirm.';
+    const l = s3.querySelector('.lede');
+    if (l) l.textContent = 'The garden\'s owner has an email from us asking them to confirm. Once they agree, the provisional record appears on the Registry, credited to your practice. You have a confirmation email too; reply to it with any photographs or planting list.';
+    const fn = s3.querySelector('.fieldnote'); if (fn) fn.textContent = 'Questions? hello@ecologicalregistry.org';
+  }
+  const rb = document.getElementById('registerBtn'); if (rb) rb.textContent = 'Add this garden';
+})();
 function showConsentError(msg){
   let el = document.getElementById('consentError');
   if(!el){

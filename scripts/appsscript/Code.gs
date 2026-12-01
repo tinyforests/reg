@@ -93,6 +93,7 @@ function doGet(e) {
   if (params.action === 'add_species')         return handleAddSpecies(params);
   if (params.action === 'suggest_garden_link') return handleSuggestGardenLink(params);
   if (params.action === 'order_sign') return handleOrderSign(params);
+  if (params.action === 'owner_consent') return handleOwnerConsent(params);
   if (params.action === 'save_garden_coords')    return handleSaveGardenCoords(params);
   if (params.action === 'get_all_coords')        return handleGetAllCoords(params);
   if (params.action === 'get_garden_admin_data') return handleGetGardenAdminData(params);
@@ -526,6 +527,28 @@ function handleEnrolment(payload, cache) {
   if (!name)    return jsonResp({ok: false, error: 'steward_name is required.'});
   if (!address) return jsonResp({ok: false, error: 'garden_address is required.'});
 
+  // Designer-attested enrolment: a designer or builder adds a garden they made.
+  // steward_* is the garden's owner; the owner must confirm before anything is
+  // published (owner_consent), so the steward consents (T..W) start false.
+  var isDesigner = payload.enroller_role === 'designer';
+  var designer = null;
+  if (isDesigner) {
+    designer = {
+      practice: safeStr(payload.designer_practice || '', 120),
+      name:     safeStr(payload.designer_name || '', 120),
+      email:    safeStr((payload.designer_email || '').toLowerCase(), 254),
+      slug:     /^[a-z0-9-]{2,60}$/.test(String(payload.designer_slug || '')) ? payload.designer_slug : '',
+      attested: (Array.isArray(payload.designer_attested) ? payload.designer_attested : [])
+                  .filter(function (a) { return ['design', 'planting', 'construction'].indexOf(a) !== -1; }),
+      completed: /^\d{4}-\d{2}$/.test(String(payload.works_completed || '')) ? payload.works_completed : '',
+      token:    Utilities.getUuid().replace(/-/g, '')
+    };
+    if (!designer.practice) return jsonResp({ok: false, error: 'Your practice name is required.'});
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(designer.email)) return jsonResp({ok: false, error: 'Your email is required.'});
+    if (!designer.attested.length) return jsonResp({ok: false, error: 'Say what you designed, planted or built.'});
+    if (designer.email === email) return jsonResp({ok: false, error: "Please give the garden owner's own email, so they can confirm."});
+  }
+
   // Accept client score only if it is a reasonable integer in range; discard otherwise.
   var rawScore = parseInt(payload.provisional_score_total, 10);
   var score    = (isNaN(rawScore) || rawScore < 0 || rawScore > 100) ? 0 : rawScore;
@@ -576,10 +599,10 @@ function handleEnrolment(payload, cache) {
     parseInt(payload.evidence_q1_records,        10) || 0,  // Q  evidence_q1_records
     score,                                         // R  provisional_score_total
     tier,                                          // S  provisional_tier
-    payload.consent_record,                        // T  consent_record (boolean)
-    payload.consent_public_score,                  // U  consent_public_score (boolean)
-    payload.consent_contact_about_visit,           // V  consent_contact_about_visit (boolean)
-    payload.consent_aggregate_stats,               // W  consent_aggregate_stats (boolean)
+    isDesigner ? false : payload.consent_record,                        // T  consent_record (boolean)
+    isDesigner ? false : payload.consent_public_score,                  // U  consent_public_score (boolean)
+    isDesigner ? false : payload.consent_contact_about_visit,           // V  consent_contact_about_visit (boolean)
+    isDesigner ? false : payload.consent_aggregate_stats,               // W  consent_aggregate_stats (boolean)
     'pending',                                     // X  review_status
     '',                                            // Y  review_notes
     '',                                            // Z  published_garden_id
@@ -612,6 +635,20 @@ function handleEnrolment(payload, cache) {
   var photoResult = saveEnrolmentPhotos_(payload.photos, submissionId, gardenName || address);
   sheet.getRange(photoRow, 45, 1, 2).setValues([[photoResult.count, photoResult.folderUrl]]);
 
+  // Additive AU..BC: designer attestation and owner consent.
+  if (sheet.getMaxColumns() < DESIGNER_COLS_END) sheet.insertColumnsAfter(sheet.getMaxColumns(), DESIGNER_COLS_END - sheet.getMaxColumns());
+  DESIGNER_HEADERS.forEach(function (h, i) {
+    if (!sheet.getRange(1, DESIGNER_COL0 + i).getValue()) sheet.getRange(1, DESIGNER_COL0 + i).setValue(h);
+  });
+  if (isDesigner) {
+    sheet.getRange(photoRow, DESIGNER_COL0, 1, DESIGNER_HEADERS.length).setValues([[
+      'designer', designer.practice, designer.slug, designer.name, designer.email,
+      designer.attested.join(','), designer.completed, 'requested', '', designer.token
+    ]]);
+  } else {
+    sheet.getRange(photoRow, DESIGNER_COL0).setValue('steward');
+  }
+
   cache.put(globalKey, String(globalCount + 1), RATE_CACHE_TTL);
   if (email) {
     cache.put('email_' + bucket + '_' + email, '1', RATE_CACHE_TTL);
@@ -639,6 +676,9 @@ function handleEnrolment(payload, cache) {
       'Score:           ' + score + '/100',
       'Tier:            ' + tier,
       'Source:          ' + (enrolSrc || '(direct)'),
+      'Added by:        ' + (isDesigner ? 'DESIGNER ' + designer.practice + ' (' + designer.name + ', ' + designer.email + '), attests ' +
+                            designer.attested.join(', ') + (designer.completed ? ', completed ' + designer.completed : '') +
+                            '. Owner consent requested; do not publish until given.' : 'steward'),
       'Photos:          ' + (photoResult.count ? photoResult.count + ' (private) ' + photoResult.folderUrl : 'none') +
                             (photoResult.rejected ? ' · ' + photoResult.rejected + ' rejected' : ''),
       'Submission ID:   ' + submissionId,
@@ -656,6 +696,11 @@ function handleEnrolment(payload, cache) {
       var dbg = ss.getSheetByName('Debug log') || ss.insertSheet('Debug log');
       dbg.appendRow([new Date().toISOString(), 'enrolment notification email', mailErr.message]);
     } catch (e2) {}
+  }
+
+  if (isDesigner) {
+    sendDesignerEnrolmentEmails_(ss, submissionId, designer, name, email, gardenName || suburb || 'the garden', score);
+    return jsonResp({ok: true, designer: true});
   }
 
   // Confirmation to steward
@@ -1055,6 +1100,136 @@ function handleSuggestGardenLink(params) {
         : 'Private. Import sightings with: python3 scripts/inat_sightings.py ' + gardenId + ' --user=' + value + ' --check'));
   } catch (e) {}
   return jsonResp({ ok: true, value: value });
+}
+
+/* ---- Designer-attested enrolment ------------------------------------------
+ * A designer or builder adds a garden they made. They attest to what they did
+ * (design, planting, construction); that is provenance, not ecological
+ * verification. The garden's owner is emailed a link to ecologicalregistry.org
+ * /consent/ and must confirm before the record can be published.
+ */
+var DESIGNER_COL0 = 47;   // AU
+var DESIGNER_HEADERS = ['enroller_role', 'designer_practice', 'designer_slug', 'designer_name', 'designer_email',
+                        'designer_attested', 'works_completed', 'owner_consent', 'owner_consent_at', 'owner_consent_token'];
+var DESIGNER_COLS_END = DESIGNER_COL0 + DESIGNER_HEADERS.length - 1;
+var CONSENT_PAGE = 'https://ecologicalregistry.org/consent/';
+
+function attestedPhrase_(list) {
+  var words = { design: 'designed', planting: 'planted', construction: 'built' };
+  var w = (list || []).map(function (a) { return words[a] || a; });
+  return w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : (w[0] || 'worked on');
+}
+
+function sendDesignerEnrolmentEmails_(ss, submissionId, d, ownerName, ownerEmail, gardenLabel, score) {
+  var link = CONSENT_PAGE + '?sub=' + encodeURIComponent(submissionId) + '&t=' + encodeURIComponent(d.token);
+  var first = String(ownerName || '').split(' ')[0] || 'there';
+  try {
+    sendRegistrySignupEmail_({
+      to: ownerEmail,
+      subject: d.practice + ' would like to add your garden to the Ecological Registry',
+      body: [
+        'Hi ' + first + ',',
+        '',
+        d.practice + ' has asked to add ' + gardenLabel + ', a garden they ' + attestedPhrase_(d.attested) +
+          ', to the Ecological Registry, a permanent record of what gardens become.',
+        '',
+        'Nothing is published until you say yes. If you agree, the garden gets a public profile with its ecological score, ' +
+          'its suburb and species, credited to ' + d.practice + '. Your name and street address are never shown publicly, ' +
+          'and the record starts as provisional until we review photographs.',
+        '',
+        'To confirm or decline, open this link:',
+        link,
+        '',
+        'If you were not expecting this, you can simply ignore it and nothing will be published.',
+        '',
+        'Talk soon,',
+        'Tyson & Natasha',
+        'Ecological Registry',
+        'ecologicalregistry.org'
+      ].join('\n')
+    });
+  } catch (e) { logDebug_(ss, 'designer owner email', e); }
+  try {
+    sendRegistrySignupEmail_({
+      to: d.email,
+      subject: 'Garden received: ' + gardenLabel,
+      body: [
+        'Hi ' + (String(d.name || '').split(' ')[0] || 'there') + ',',
+        '',
+        'Thank you for adding ' + gardenLabel + ' to the Ecological Registry. Its provisional score came through at ' + score + '/100.',
+        '',
+        'We have emailed the garden\'s owner to confirm they are happy for it to be published. Once they agree, it will appear ' +
+          'as a provisional record credited to ' + d.practice + ', marked Designer-attested for the ' +
+          d.attested.join(', ') + '.',
+        '',
+        'Designer-attested records who made the garden. Verification is separate: it reviews what is growing and living there now, ' +
+          'which we do from photographs. If you have photographs or a planting list for this garden, reply to this email with them.',
+        '',
+        'Reference: ' + submissionId,
+        '',
+        'Talk soon,',
+        'Tyson & Natasha',
+        'Ecological Registry'
+      ].join('\n')
+    });
+  } catch (e) { logDebug_(ss, 'designer confirmation email', e); }
+}
+
+function logDebug_(ss, what, err) {
+  try {
+    var dbg = ss.getSheetByName('Debug log') || ss.insertSheet('Debug log');
+    dbg.appendRow([new Date().toISOString(), what, err && err.message ? err.message : String(err)]);
+  } catch (e2) {}
+}
+
+/* GET ?action=owner_consent&sub=SUB-…&t=token[&decision=yes|no]
+ * Without decision: returns what is being asked (for the consent page).
+ * With decision: records it once. The token is single-purpose and per row. */
+function handleOwnerConsent(params) {
+  var sub = safeStr(params.sub || '', 60), tok = safeStr(params.t || '', 80);
+  var decision = params.decision === 'yes' ? 'given' : params.decision === 'no' ? 'declined' : '';
+  if (!sub || !tok) return jsonResp({ ok: false, error: 'This link is incomplete.' });
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Submissions');
+  if (!sheet || sheet.getLastColumn() < DESIGNER_COLS_END) return jsonResp({ ok: false, error: 'This link is not valid.' });
+  var ids = sheet.getRange(2, 2, Math.max(sheet.getLastRow() - 1, 1), 1).getValues();
+  var row = -1;
+  for (var i = 0; i < ids.length; i++) if (ids[i][0] === sub) { row = i + 2; break; }
+  if (row < 0) return jsonResp({ ok: false, error: 'This link is not valid.' });
+  var vals = sheet.getRange(row, DESIGNER_COL0, 1, DESIGNER_HEADERS.length).getValues()[0];
+  var rec = {}; DESIGNER_HEADERS.forEach(function (h, k) { rec[h] = vals[k]; });
+  if (rec.enroller_role !== 'designer' || !rec.owner_consent_token || String(rec.owner_consent_token) !== tok) {
+    return jsonResp({ ok: false, error: 'This link is not valid.' });
+  }
+  var base = sheet.getRange(row, 1, 1, 32).getValues()[0];
+  var info = { ok: true, garden_name: base[30] || '', suburb: base[31] || '', practice: rec.designer_practice,
+               attested: String(rec.designer_attested || '').split(',').filter(String), status: rec.owner_consent };
+  if (!decision) return jsonResp(info);
+  if (rec.owner_consent === 'given' || rec.owner_consent === 'declined') {
+    info.already = true; return jsonResp(info);
+  }
+  var at = new Date().toISOString();
+  sheet.getRange(row, DESIGNER_COL0 + 7, 1, 2).setValues([[decision, at]]);
+  if (decision === 'given') sheet.getRange(row, 20, 1, 2).setValues([[true, true]]);   // T, U
+  else sheet.getRange(row, 24).setValue('owner_declined');                             // X review_status
+  info.status = decision;
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'Owner ' + (decision === 'given' ? 'CONFIRMED' : 'declined') + ': ' + (info.garden_name || sub),
+      'The garden owner has ' + (decision === 'given' ? 'agreed to' : 'declined') + ' publication of ' + (info.garden_name || sub) +
+      ', added by ' + rec.designer_practice + '.\nSubmission: ' + sub +
+      (decision === 'given' ? '\n\nReady to review and promote (provisional, Designer-attested).' : '\n\nDo not publish.'));
+  } catch (e) {}
+  if (decision === 'given') {
+    try {
+      sendRegistrySignupEmail_({
+        to: rec.designer_email,
+        subject: 'Owner confirmed: ' + (info.garden_name || 'your garden'),
+        body: 'Good news: the owner of ' + (info.garden_name || 'the garden') + ' has agreed to it being on the Ecological Registry. ' +
+              'We will review it and publish the provisional record, credited to ' + rec.designer_practice + '.\n\nTalk soon,\nTyson & Natasha\nEcological Registry'
+      });
+    } catch (e) {}
+  }
+  return jsonResp(info);
 }
 
 /* ---- Printed garden sign orders -----------------------------------------

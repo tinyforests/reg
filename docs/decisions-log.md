@@ -1315,3 +1315,12 @@ studio/signals.html.
 
 - "I've done this", "Get help with this upgrade" and "Invite a neighbour" on Biggest Opportunities now show only to a signed-in steward of that garden, or to admin as a preview (Tyson, 30 Nov). Public visitors see the opportunities without actions.
 - In admin preview the forms open but do not send.
+
+## 2026-12-01 — Designer-attested gardens
+
+- A designer or builder can add a garden they made: `/enrol/?designer=<slug>&practice=<name>` (or "Add it as the designer" on the enrolment page). They give their practice, name and email, tick what they did (designed, planted, built), the completion month, and the owner's name and email.
+- Designer-attested is **provenance, not verification** (Tyson, 1 Dec). It records who made the garden; it never raises the verification level or the score. The record starts Provisional like any other and is verified from photographs of the garden as it is today.
+- **Owner consent comes first.** Designer rows are written with the steward consents (T..W) false and `owner_consent=requested`. The owner is emailed a link to `/consent/`, which calls `owner_consent` on the profile service; yes sets T and U true and `owner_consent=given`, no sets `review_status=owner_declined`. Recorded once per token. The designer never receives the owner's link.
+- `promote_submission.py` refuses a designer row until `owner_consent=given`, then writes `designer`, `designer_id` (only if the slug is in `data/designers.json`), `enroller` and a `designer_attestation` block (practice, attested, works_completed, attested_on, owner_confirmed_on).
+- Profiles show "Designer-attested · <practice>" as a hero tag beside the verification label, with a tooltip saying what was attested and that verification is separate.
+- Submissions sheet columns AU..BD: enroller_role, designer_practice, designer_slug, designer_name, designer_email, designer_attested, works_completed, owner_consent, owner_consent_at, owner_consent_token.

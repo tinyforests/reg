@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Confirm your garden · Ecological Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--signal:#7A9E5F;--signal-deep:#5C7A45;--understory:#F7F5EF;--ink:#1A1F17;--ink-soft:#4A5142;--hairline:rgba(26,31,23,.16)}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--understory);color:var(--ink);line-height:1.6}
+.wrap{max-width:620px;margin:0 auto;padding:56px 24px 80px}
+.label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+h1{font-family:"Fraunces",serif;font-weight:500;font-size:34px;line-height:1.15;margin:10px 0 18px}
+p{margin:0 0 14px;font-size:16px}
+.card{border:1px solid var(--hairline);background:#fff;padding:22px;margin:24px 0}
+.card dt{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.card dd{margin:2px 0 12px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+button{font:inherit;font-size:14px;padding:12px 20px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:var(--signal-deep);border-color:var(--signal-deep);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--ink-soft)}
+a{color:var(--signal-deep)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="label">Ecological Registry · owner confirmation</div>
+  <h1 id="title">Confirming your garden…</h1>
+  <div id="body"><p class="note">One moment.</p></div>
+</main>
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwGIau58khBRKYgq5SYwu0QjCWPa5h2dKyz4nPoeU9YMKlPN5BRXUz0LmzF7jZrqrRC/exec';
+  var q = new URLSearchParams(location.search);
+  var sub = q.get('sub') || '', t = q.get('t') || '';
+  var title = document.getElementById('title'), body = document.getElementById('body');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function words(list) {
+    var w = { design: 'designed', planting: 'planted', construction: 'built' };
+    var a = (list || []).map(function (x) { return w[x] || x; });
+    return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : (a[0] || 'worked on');
+  }
+  function call(extra) {
+    return fetch(ENDPOINT + '?action=owner_consent&sub=' + encodeURIComponent(sub) + '&t=' + encodeURIComponent(t) + (extra || ''))
+      .then(function (r) { return r.json(); });
+  }
+  function done(d) {
+    if (d.status === 'given') {
+      title.textContent = 'Thank you. Your garden will join the Registry.';
+      body.innerHTML = '<p>We will review it and publish a provisional record, credited to ' + esc(d.practice) + '. ' +
+        'Your name and street address are never shown publicly.</p>' +
+        '<p>Once it is up, you can claim the profile as its steward from the foot of the garden\'s page, using this email address. ' +
+        'From there you can add field notes and species, and send us photographs to have it verified.</p>' +
+        '<p class="note">Questions, or a change of mind: <a href="mailto:hello@ecologicalregistry.org">hello@ecologicalregistry.org</a></p>';
+    } else {
+      title.textContent = 'Understood. Nothing will be published.';
+      body.innerHTML = '<p>We have recorded that you would rather the garden was not added. ' + esc(d.practice) + ' will not be able to publish it.</p>' +
+        '<p class="note">If you change your mind: <a href="mailto:hello@ecologicalregistry.org">hello@ecologicalregistry.org</a></p>';
+    }
+  }
+  if (!sub || !t) { title.textContent = 'This link is incomplete.'; body.innerHTML = '<p>Please open the link from your email again.</p>'; return; }
+  call().then(function (d) {
+    if (!d || !d.ok) { title.textContent = 'This link is not valid.'; body.innerHTML = '<p>' + esc((d && d.error) || 'Please open the link from your email again.') + '</p>'; return; }
+    if (d.status === 'given' || d.status === 'declined') { d.already = true; done(d); return; }
+    title.textContent = d.practice ? d.practice + ' would like to add your garden.' : 'Would you like your garden added?';
+    body.innerHTML =
+      '<p>' + esc(d.practice) + ' has asked to add a garden they ' + esc(words(d.attested)) + ' to the Ecological Registry, a permanent record of what gardens become.</p>' +
+      '<dl class="card">' +
+        (d.garden_name ? '<dt>Garden</dt><dd>' + esc(d.garden_name) + '</dd>' : '') +
+        (d.suburb ? '<dt>Suburb</dt><dd>' + esc(d.suburb) + '</dd>' : '') +
+        '<dt>Credited to</dt><dd>' + esc(d.practice) + ' · Designer-attested</dd>' +
+        '<dt>What is shown publicly</dt><dd>The garden\'s name, suburb, species, habitat and ecological score. Never your name or street address.</dd>' +
+      '</dl>' +
+      '<p>The record starts as provisional. It becomes verified when we have reviewed photographs of the garden as it is today.</p>' +
+      '<div class="row"><button class="primary" id="yes">Yes, add my garden</button><button id="no">No thank you</button></div>';
+    function decide(v) {
+      document.getElementById('yes').disabled = document.getElementById('no').disabled = true;
+      call('&decision=' + v).then(function (r) {
+        if (r && r.ok) done(r); else { title.textContent = 'Something went wrong.'; body.innerHTML = '<p>' + esc((r && r.error) || 'Please try again.') + '</p>'; }
+      }).catch(function () { title.textContent = 'Could not reach the Registry.'; body.innerHTML = '<p>Please try the link again shortly.</p>'; });
+    }
+    document.getElementById('yes').onclick = function () { decide('yes'); };
+    document.getElementById('no').onclick = function () { decide('no'); };
+  }).catch(function () { title.textContent = 'Could not reach the Registry.'; body.innerHTML = '<p>Please try the link again shortly.</p>'; });
+})();
+</script>
+</body>
+</html>

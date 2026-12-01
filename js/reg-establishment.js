@@ -320,11 +320,34 @@
     if (document.addEventListener) document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
 
+  /* ---- 6. Designer-attested credential ----------------------------
+   * A practice confirmed what it designed, planted or built, and the owner
+   * agreed to publication. Shown beside the verification label, never in
+   * place of it: provenance, not ecological verification. No score effect. */
+  function renderAttestation(R) {
+    var d = R.designer_attestation;
+    var tags = el('heroTags');
+    if (!d || !d.practice || !tags || el('designerAttested')) return;
+    var words = { design: 'designed', planting: 'planted', construction: 'built' };
+    var did = (d.attested || []).map(function (a) { return words[a] || a; });
+    var what = did.length > 1 ? did.slice(0, -1).join(', ') + ' and ' + did[did.length - 1] : (did[0] || 'made');
+    var span = document.createElement('span');
+    span.id = 'designerAttested';
+    span.className = 'text-xs border border-rl dark:border-rdl px-3 py-1.5';
+    span.textContent = 'Designer-attested · ' + d.practice;
+    span.title = d.practice + ' confirms it ' + what + ' this garden' +
+      (d.works_completed ? ' (completed ' + d.works_completed + ')' : '') +
+      '. This records who made the garden; verification of what grows and lives here is separate.';
+    tags.appendChild(document.createTextNode(' '));
+    tags.appendChild(span);
+  }
+
   function renderEstablishment(R) {
     renderNewlyPlanted(R);
     renderWildlife(R);
     renderLinks(R);
     renderGardenPhotos(R);
+    renderAttestation(R);
     var E = R.establishment;
     if (!E || el('establishment')) return;
     var species = el('species');
