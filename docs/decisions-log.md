@@ -1325,3 +1325,10 @@ studio/signals.html.
 - Profiles show "Designer-attested · <practice>" as a hero tag beside the verification label, with a tooltip saying what was attested and that verification is separate.
 - Submissions sheet columns AU..BD: enroller_role, designer_practice, designer_slug, designer_name, designer_email, designer_attested, works_completed, owner_consent, owner_consent_at, owner_consent_token.
 - **Separate designer page (1 Dec, Tyson):** the designer form lives at `/designers/add/` (link: `/designers/add/?designer=<slug>&practice=<name>`) so home gardeners on `/enrol/` never see the designer path. `/enrol/` no longer switches mode or links to it. The page is generated from `enrol/index.html` by `scripts/build_designer_form.py`; run it after any change to the enrolment page (`--check` fails if it is stale).
+
+## 2026-12-01 — Hand-drawn cover and a second (marketing) register
+
+- **Decision:** The homepage opens with the hand-drawn piece *a garden, by itself* (same drawing as gardenerandson.com/garden-by-itself/), then fades from night into the existing hero, which is unchanged. The hand-drawn style becomes the Registry's marketing register; the existing Canopy/Understory system stays as the institutional (serious) register (Tyson, 1 Dec).
+- **Why:** Tyson wants a warmer, more human front door for stewards and the public, while keeping the serious register for councils, methods and scores.
+- **Rules:** registers never mixed on one surface; the drawing carries no Registry figures; Nanum Pen Script is approved as a fourth family only inside the hand-drawn register. Drawing code is canonical in tinyforests/gardenerandson `assets/hand-drawn/`; this repo carries a copy.
+- **Files affected:** `index.html`, `assets/hand-drawn/garden.js`, `assets/hand-drawn/garden.css`, `docs/design-system.md`, `docs/decisions-log.md`.

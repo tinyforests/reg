@@ -103,6 +103,24 @@
   <link rel="stylesheet" href="/assets/css/registry-home.css?v=20261104-flat" />
   <link rel="stylesheet" href="/assets/css/home-profile-card.css?v=20261104-hover">
 <link rel="stylesheet" href="/assets/css/reg-scorecard-layout.css?v=20261116-abril">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=1" />
+<style>
+  /* Hand-drawn cover: the Registry's marketing register. Rules in docs/design-system.md. */
+  .hd-cover{position:relative;background:#1c2017}
+  .hd-top{position:sticky;top:5.5rem;z-index:5;height:0;pointer-events:none}
+  .hd-top>*{pointer-events:auto}
+  .hd-mark{position:absolute;z-index:4;left:clamp(1.25rem,4vw,3.5rem);top:clamp(1.5rem,3vw,2.5rem);color:#3d4535;text-decoration:none;line-height:1}
+  .hd-mark b{display:block;font:400 clamp(3rem,7vw,6rem)/.9 'Abril Fatface',serif;letter-spacing:.01em}
+  .hd-mark span{display:block;margin-top:.6rem;font:500 .7rem/1 'IBM Plex Mono',monospace;letter-spacing:.2em;text-transform:uppercase}
+  .hd-enter{position:absolute;right:clamp(1.25rem,4vw,3.5rem);top:1.5rem;font:500 .72rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff0dc;background:#3d4535;border:1px solid #3d4535;padding:.9rem 1.1rem;text-decoration:none}
+  .hd-enter:hover,.hd-enter:focus-visible{background:#fff0dc;color:#3d4535}
+  .hd-end{display:flex;flex-direction:column;align-items:center;gap:1.75rem;padding:clamp(3rem,8vw,6rem) 1.5rem 0;background:#1c2017;color:#fff0dc;text-align:center}
+  .hd-end p{margin:0;font:400 clamp(2rem,4.5vw,3.75rem)/1.12 'Abril Fatface',serif}
+  .hd-end a{font:500 .78rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#1c2017;background:#fff0dc;border:1px solid #fff0dc;padding:1rem 1.25rem;text-decoration:none}
+  .hd-end a:hover,.hd-end a:focus-visible{background:#1c2017;color:#fff0dc}
+  .hd-bridge{height:clamp(120px,14vw,220px);background:linear-gradient(#1c2017,var(--bg))}
+</style>
 </head>
 <body>
 
@@ -126,8 +144,25 @@
   </div>
 </nav>
 
+<!-- HAND-DRAWN COVER: a garden, by itself -->
+<section class="hd-cover" aria-label="A garden, by itself">
+  <a class="hd-mark" href="/" aria-label="REG, Ecological Registry"><b>REG</b><span>Ecological Registry</span></a>
+  <div class="hd-top">
+    <a class="hd-enter" href="#registry-start">Enter the Registry</a>
+  </div>
+  <h2 class="sr-only">A garden, by itself</h2>
+  <div id="hdGarden" role="img" aria-label="A long hand-drawn scroll: a house with old eucalypts drawn through it, a wall of indigenous plant names, grasses and everlastings on torn sage paper, bees, butterflies and a blue wren, a sampler grid of patterns labelled how we are measured, a mown lawn, then roots and rings in the dark soil ending in a seed head, all joined by one brass thread."></div>
+  <div class="hd-end">
+    <p>A living garden.<br>A lasting record.</p>
+    <a href="#registry-start">Explore the Registry →</a>
+  </div>
+  <div class="hd-bridge" aria-hidden="true"></div>
+</section>
+<script src="/assets/hand-drawn/garden.js?v=1"></script>
+<script>GardenDrawing.mount(document.getElementById('hdGarden'));</script>
+
 <!-- HERO -->
-<section class="registry-hero min-h-screen flex items-center border-b" style="border-color:var(--hair)">
+<section id="registry-start" class="registry-hero min-h-screen flex items-center border-b" style="border-color:var(--hair)">
   <div class="max-w-7xl mx-auto px-6 py-20 w-full">
     <div class="grid lg:grid-cols-12 gap-10 items-center">
 

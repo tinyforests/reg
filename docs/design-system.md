@@ -137,3 +137,18 @@ The existing highest-score selection and live record refresh remain; a static
 fallback is generated from the ledger. Provisional records are explicitly labelled
 and use a muted brass signal. The light represents the recorded ecological score,
 not sensor connectivity. Detailed badges and progression remain on profiles.
+
+## Two registers — institutional and hand-drawn (1 Dec 2026)
+
+The Registry speaks in two registers. Both are ours; they are never mixed on one surface.
+
+| | Institutional (serious) | Hand-drawn (marketing) |
+|---|---|---|
+| For | councils, planners, ecologists, developers, scores, profiles, methods, decks to institutions | stewards and the public: the homepage cover, campaigns, social, film, the studio window, gifts at handover |
+| Look | everything above: Canopy/Understory, Abril, Plex, Signal Green, square cards | one long ink drawing read sky to soil, torn sage and blush paper, small lowercase handwritten notes, one brass thread through everything, falling into night |
+| Voice | Institutional Voice | the garden speaking for itself, first person, lowercase, no full stops |
+| Numbers | yes, from the ledger, tagged measured / derived / modelled | never. No scores, counts or claims in the drawing |
+
+**Hand-drawn rules.** Paper is Nostalgic Beige `#fff0dc`; sheets are sage `#e3e6cf` and blush `#f1dfd2` with ragged edges; ink `#2a2620` through a light displacement filter; the thread is Dry Grass Brass `#B49A63`; colour only on subjects (everlasting gold `#c49a3a`, correa `#b0614a`, wren blue `#4f7aa6`, Signal Green for living accents); night ends at `#1c2017`. Handwriting is **Nanum Pen Script** (Google Fonts), the one exception to the three-family limit, used only inside the hand-drawn register. Drawn from a fixed seed so it is identical everywhere. Full guide: `docs/HAND-DRAWN.md` in tinyforests/gardenerandson, where the drawing code (`assets/hand-drawn/`) is canonical; this repo carries a copy.
+
+**Homepage cover.** The homepage opens with *a garden, by itself* (the hand-drawn scroll), then a short gradient from night into the page background, then the existing hero. The cover carries the REG mark with "Ecological Registry" beneath it, an "Enter the Registry" button that stays in view through the whole cover, and ends on "A living garden. A lasting record." with "Explore the Registry →". Everything from the hero down is the institutional register, unchanged.
