@@ -3,25 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REG · Ecological Registry</title>
+  <title>a garden, by itself · Ecological Registry</title>
   <meta name="description" content="A garden drawing itself, from the sky above the house down into the soil. The Ecological Registry keeps a lasting record of living gardens." />
   <link rel="canonical" href="https://ecologicalregistry.org/" />
   <meta name="theme-color" content="#1c2017" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=1" />
   <style>
     /* The Registry's cover: the hand-drawn (marketing) register. The Registry home is /home/. Rules: docs/design-system.md */
     *{border-radius:0 !important}
     html,body{margin:0;background:#1c2017}
     .cover{position:relative}
-    .mark{margin:0;position:absolute;z-index:4;left:clamp(1.25rem,4vw,3.5rem);top:clamp(1.5rem,3.5vw,3rem);color:#3d4535;text-decoration:none;line-height:1}
-    .mark b{display:block;font:400 clamp(3.25rem,8vw,7rem)/.88 'Abril Fatface',serif;letter-spacing:.01em}
-    .mark span{display:block;margin-top:.7rem;font:500 clamp(.62rem,.9vw,.75rem)/1 'IBM Plex Mono',monospace;letter-spacing:.2em;text-transform:uppercase}
+    .notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;padding:16px 20px;background:#fff0dc;color:#1c2017;border-bottom:2px solid #1c2017;font:400 17px/1.5 'IBM Plex Sans',Arial,sans-serif}
+    .notice p{margin:0;max-width:80ch}
+    .notice-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid #1c2017;background:#1c2017;color:#fff0dc;font:400 17px 'IBM Plex Sans',Arial,sans-serif;text-decoration:none}
+    .notice-btn:hover,.notice-btn:focus-visible{background:#fff0dc;color:#1c2017}
     .enter{font:500 .74rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-    .enter-top{position:absolute;z-index:4;right:clamp(1.25rem,4vw,3.5rem);top:clamp(1.5rem,3.5vw,3rem);color:#3d4535;border-bottom:1px solid rgba(61,69,53,.45)}
-    .enter-top:hover,.enter-top:focus-visible{border-bottom-color:#3d4535}
     .end{display:flex;flex-direction:column;align-items:center;gap:2rem;padding:clamp(3rem,8vw,6rem) 1.5rem clamp(4rem,10vw,8rem);background:#1c2017;color:#fff0dc;text-align:center}
     .end p{margin:0;font:400 clamp(2rem,4.5vw,3.75rem)/1.12 'Abril Fatface',serif}
     .end .enter{color:#fff0dc;border-bottom:1px solid rgba(255,240,220,.45)}
@@ -32,8 +31,11 @@
 </head>
 <body>
 <main class="cover">
-  <h1 class="mark"><a href="/home/" style="color:inherit;text-decoration:none" aria-label="REG, Ecological Registry"><b>REG</b><span>Ecological Registry</span></a></h1>
-  <a class="enter enter-top" href="/home/">Enter the Registry →</a>
+  <div class="notice">
+    <p>This page is a garden drawing itself, made for the Ecological Registry. Nothing here is for sale.</p>
+    <a class="notice-btn" href="/home/">Enter the Registry</a>
+  </div>
+  <h1 class="sr-only">A garden, by itself — Ecological Registry</h1>
   <div id="garden" role="img" aria-label="A long hand-drawn scroll: a house with old eucalypts drawn through it, a wall of indigenous plant names, grasses and everlastings on torn sage paper, bees, butterflies and a blue wren, a sampler grid of patterns labelled how we are measured, a mown lawn, then roots and rings in the dark soil ending in a seed head, all joined by one brass thread."></div>
   <div class="end">
     <p>A living garden.<br>A lasting record.</p>
