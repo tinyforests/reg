@@ -12,8 +12,12 @@
   Why here: the Sheets key is referrer-restricted to ecologicalregistry.org, so the log can
   only be read from this origin.
 
+  It also watches the Find My Ecological Garden gate's read-only unlock feed
+  (Apps Script ?feed=unlocks: time and vegetation class only) for plant-list unlocks.
+
   What it sends (window.postMessage, only to the studio screen's origins):
     {type:'gs-evc-lookup', council:'Boroondara'|null, evc_name:'…', evc_code:'…'}
+    {type:'gs-plant-unlock', evc_name:'…', evc_code:'…'}
   Never an address or coordinates. The first read only sets the starting point, so loading
   the screen never replays old lookups. Rows marked "test" are ignored.
 -->
@@ -56,7 +60,23 @@ async function poll(){
   }catch(e){ /* try again next round */ }
 }
 
-(async()=>{ await loadCouncils(); await poll(); setInterval(poll,POLL_MS); })();
+/* ---------- plant-list unlocks (Find My Ecological Garden gate) ---------- */
+const UNLOCK_FEED = 'https://script.google.com/macros/s/AKfycbxuOBcTHXM8yjnmLVRGcHCPAzFdbnmTcR34v-J3LLLk3Z4LIuL_xWtUD4i2HIhxqq0h/exec?feed=unlocks';
+const UNLOCK_MS = 60000;
+let unlockSince = null;     // newest unlock time already seen (ISO); first read only sets it
+async function pollUnlocks(){
+  try{
+    const r=await fetch(UNLOCK_FEED,{cache:'no-store'}); if(!r.ok)throw Error(r.status);
+    const d=await r.json(); if(!d||!Array.isArray(d.recent))return;   // feed not deployed yet: stay quiet
+    const rows=d.recent.filter(x=>x&&typeof x.ts==='string').sort((a,b)=>a.ts.localeCompare(b.ts));
+    const newest=rows.length?rows[rows.length-1].ts:'';
+    if(unlockSince===null){ unlockSince=newest; return; }
+    rows.filter(x=>x.ts>unlockSince).forEach(x=>tell({type:'gs-plant-unlock',evc_name:String(x.evc_name||'').trim(),evc_code:String(x.evc_code||'').trim()}));
+    if(newest>unlockSince)unlockSince=newest;
+  }catch(e){ /* try again next round */ }
+}
+
+(async()=>{ await loadCouncils(); await Promise.all([poll(),pollUnlocks()]); setInterval(poll,POLL_MS); setInterval(pollUnlocks,UNLOCK_MS); })();
 </script>
 </body>
 </html>
