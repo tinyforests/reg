@@ -20,10 +20,10 @@
 <style>
   .photo{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease}
   .photo.on{opacity:1}
-  .credit{position:absolute;right:1.4vw;bottom:1.2vw;z-index:5;font:.62vw "IBM Plex Mono",monospace;color:rgba(255,240,220,.75);background:rgba(44,51,38,.7);padding:.35vw .6vw;max-width:40vw}
-  .botanical{font:500 1.05vw "IBM Plex Mono",monospace;color:var(--signal);letter-spacing:.02em}
-  .facts{display:grid;grid-template-columns:auto 1fr;gap:.45vw 1.4vw;margin-top:1.2vw;font-size:1vw}
-  .facts dt{font:500 .72vw "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding-top:.2vw}
+  .credit{position:absolute;right:calc(1.4*var(--u));bottom:calc(1.2*var(--u));z-index:5;font:calc(.62*var(--u)) "IBM Plex Mono",monospace;color:rgba(255,240,220,.75);background:rgba(44,51,38,.7);padding:calc(.35*var(--u)) calc(.6*var(--u));max-width:calc(40*var(--u))}
+  .botanical{font:500 calc(1.05*var(--u)) "IBM Plex Mono",monospace;color:var(--signal);letter-spacing:.02em}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:calc(.45*var(--u)) calc(1.4*var(--u));margin-top:calc(1.2*var(--u));font-size:calc(1*var(--u))}
+  .facts dt{font:500 calc(.72*var(--u)) "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding-top:calc(.2*var(--u))}
   .facts dd{color:var(--beige)}
 </style>
 </head>

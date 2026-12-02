@@ -65,3 +65,24 @@ const SCREEN = (() => {
 
   return {duration, esc, fmt, sleep, isPublicGarden, isProvisional, json, pace, ready, fail, map, frame, ripple, rings};
 })();
+
+/* Safety net: if a changing card is ever taller than its space (a very long name or note),
+   shrink it just enough to fit instead of cutting it off. */
+(() => {
+  function fit(box){
+    const el = box.firstElementChild; if (!el) return;
+    el.style.zoom = '';
+    const room = box.getBoundingClientRect().bottom - el.getBoundingClientRect().top;
+    const need = el.getBoundingClientRect().height;
+    if (need > room && room > 0) el.style.zoom = String(Math.max(.6, Math.floor(room / need * 100) / 100));
+  }
+  function watch(){
+    ['current', 'card'].forEach(id => {
+      const box = document.getElementById(id); if (!box) return;
+      new MutationObserver(() => requestAnimationFrame(() => fit(box))).observe(box, {childList:true});
+      addEventListener('resize', () => fit(box));
+      document.fonts?.ready.then(() => fit(box));
+    });
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', watch) : watch();
+})();
