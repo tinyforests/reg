@@ -20,13 +20,13 @@
 <link rel="stylesheet" href="screen.css">
 <script src="screen.js"></script>
 <style>
-  .score-big{font:500 4.6vw "IBM Plex Mono",monospace;line-height:1;color:var(--signal);letter-spacing:-.03em}
-  .score-big small{font-size:1.1vw;color:var(--soft);letter-spacing:.08em;margin-left:.4vw}
-  .rating{font:500 1vw "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:.5vw}
-  .bar{height:.5vw;background:rgba(124,154,82,.18);margin-top:1vw;position:relative;max-width:30vw}
+  .score-big{font:500 calc(4.6*var(--u)) "IBM Plex Mono",monospace;line-height:1;color:var(--signal);letter-spacing:-.03em}
+  .score-big small{font-size:calc(1.1*var(--u));color:var(--soft);letter-spacing:.08em;margin-left:calc(.4*var(--u))}
+  .rating{font:500 calc(1*var(--u)) "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:calc(.5*var(--u))}
+  .bar{height:calc(.5*var(--u));background:rgba(124,154,82,.18);margin-top:calc(1*var(--u));position:relative;max-width:calc(30*var(--u))}
   .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--signal);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
   .provisional .score-big{color:var(--soft)}
-  .provisional .bar i{background:repeating-linear-gradient(90deg,var(--soft) 0 .5vw,transparent .5vw 1vw)}
+  .provisional .bar i{background:repeating-linear-gradient(90deg,var(--soft) 0 calc(.5*var(--u)),transparent calc(.5*var(--u)) calc(1*var(--u)))}
 </style>
 </head>
 <body>

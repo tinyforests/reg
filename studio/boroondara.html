@@ -30,13 +30,13 @@
 <link rel="stylesheet" href="screen.css">
 <script src="screen.js"></script>
 <style>
-  h1{font-size:2.8vw}
+  h1{font-size:calc(2.8*var(--u))}
   .stats.two{grid-template-columns:repeat(2,1fr);margin-top:0;border-top:none}
-  .stat .sub{font:.72vw "IBM Plex Mono",monospace;color:rgba(255,240,220,.45);margin-top:.3vw;letter-spacing:.04em}
-  .score{font:500 3.4vw "IBM Plex Mono",monospace;color:var(--signal);line-height:1;letter-spacing:-.03em;margin-top:.4vw}
-  .score small{font-size:1vw;color:var(--soft);margin-left:.4vw;letter-spacing:.06em}
-  .closing .cur-name{font-size:2.6vw}
-  .country{font:500 .66vw "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,240,220,.45);margin-top:.9vw}
+  .stat .sub{font:calc(.72*var(--u)) "IBM Plex Mono",monospace;color:rgba(255,240,220,.45);margin-top:calc(.3*var(--u));letter-spacing:.04em}
+  .score{font:500 calc(3.4*var(--u)) "IBM Plex Mono",monospace;color:var(--signal);line-height:1;letter-spacing:-.03em;margin-top:calc(.4*var(--u))}
+  .score small{font-size:calc(1*var(--u));color:var(--soft);margin-left:calc(.4*var(--u));letter-spacing:.06em}
+  .closing .cur-name{font-size:calc(2.6*var(--u))}
+  .country{font:500 calc(.66*var(--u)) "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,240,220,.45);margin-top:calc(.9*var(--u))}
 </style>
 </head>
 <body>
@@ -58,7 +58,7 @@
     </div>
     <div class="stats two">
       <div class="stat"><div class="n" id="s-l">—</div><div class="k">EVC lookups from Boroondara addresses</div></div>
-      <div class="stat"><div class="n" id="s-e" style="font-size:1.5vw;line-height:1.15">—</div><div class="k">Most looked-up here</div></div>
+      <div class="stat"><div class="n" id="s-e" style="font-size:calc(1.5*var(--u));line-height:1.15">—</div><div class="k">Most looked-up here</div></div>
     </div>
     <p class="explain">Council's <b>Backyard Biodiversity Project</b> sets out to link private gardens to the creek corridors. The Registry keeps the record of the gardens doing it: each one scored out of 100 and re-measured as it grows.</p>
     <div class="country">On Wurundjeri Woi Wurrung Country</div>
