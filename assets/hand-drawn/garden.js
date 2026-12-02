@@ -8,7 +8,7 @@
  * Two compositions of the same drawing:
  *   wide   (1000 units across) for screens 700px and up
  *   narrow ( 500 units across) for phones: one column of names, bigger
- *          handwriting, measurement boxes two to a row, and no ink-wobble
+ *          handwriting, measurement boxes two to a row (six rows), and no ink-wobble
  *          filter (phones will not render a filter on something this tall)
  *
  * GardenDrawing.mount(element) draws into element, re-drawing if the screen
@@ -58,7 +58,7 @@
       ]
     },
     narrow: {
-      W: 500, H: 9120, night: [0.829, 0.864], ink: false,
+      W: 500, H: 8490, night: [0.8163, 0.8539], ink: false,
       trees: [[80, 760, 130, 5, 0.5], [250, 760, 160, 6, 0.45], [420, 760, 120, 5, 0.5]],
       house: 'M155 700L155 535L250 452L345 535L345 700M155 535L345 535M232 700L232 640L268 640L268 700M180 560h40v34h-40z',
       ground: [30, 470, 702],
@@ -71,26 +71,26 @@
       bees: [[120, 4020], [360, 3990], [230, 4300], [400, 4560], [140, 4780]],
       butterflies: [[310, 4140], [110, 4480], [300, 4700]],
       wren: [360, 4880],
-      grid: { gx: 50, gy: 5160, cs: 190, gap: 20, cols: 2, rows: 9 },
-      lawn: [50, 7260, 240, 240], concrete: [330, 7262, 90], blower: [372, 7462, 34],
-      roots: { at: [[70, 7700], [190, 7690], [310, 7710], [430, 7695]], len: [90, 130] },
-      rings: [[140, 8350, 8], [360, 8430, 7]],
-      specks: [7780, 9100, 200],
-      seed: [250, 8850, 110],
-      thread: { x: 250, bodyEnd: 8550, spread: 110 },
+      grid: { gx: 50, gy: 5160, cs: 190, gap: 20, cols: 2, rows: 6 },
+      lawn: [50, 6630, 240, 240], concrete: [330, 6632, 90], blower: [372, 6832, 34],
+      roots: { at: [[70, 7070], [190, 7060], [310, 7080], [430, 7065]], len: [90, 130] },
+      rings: [[140, 7720, 8], [360, 7800, 7]],
+      specks: [7150, 8470, 200],
+      seed: [250, 8220, 110],
+      thread: { x: 250, bodyEnd: 7920, spread: 110 },
       notes: [
         ['i was here before the house', 860, 8],
         ['what the ground remembers', 2165, 6],
         ['what came back', 2270, 8],
         ['who visits', 3880, 12],
         ['how we are measured', 5085, 8],
-        ['a record, kept year after year', 7070, 8, 'small'],
-        ['what i fear', 7190, 8],
-        ['being tidied', 7530, 10, 'small'],
-        ['concrete', 7366, 66, 'small'],
-        ['the blower', 7514, 64, 'small'],
-        ['what holds me together', 8230, 30, '', '#fff0dc'],
-        ['and then it starts again', 9045, 0, 'centre', '#fff0dc']
+        ['a record, kept year after year', 6440, 8, 'small'],
+        ['what i fear', 6560, 8],
+        ['being tidied', 6900, 10, 'small'],
+        ['concrete', 6736, 66, 'small'],
+        ['the blower', 6884, 64, 'small'],
+        ['what holds me together', 7600, 30, '', '#fff0dc'],
+        ['and then it starts again', 8415, 0, 'centre', '#fff0dc']
       ]
     }
   };
