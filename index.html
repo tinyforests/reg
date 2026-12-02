@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=2" />
+  <link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=3" />
   <style>
     /* The Registry's cover: the hand-drawn (marketing) register. The Registry home is /home/. Rules: docs/design-system.md */
     *{border-radius:0 !important}
@@ -46,13 +46,15 @@
     <a class="enter" href="/home/">Enter the Registry →</a>
   </div>
 </main>
-<script src="/assets/hand-drawn/garden.js?v=2"></script>
+<script src="/assets/hand-drawn/garden.js?v=3"></script>
 <script>GardenDrawing.mount(document.getElementById('garden'));</script>
 <script>
-/* Parallax: each layer of the drawing drifts at its own depth as you scroll.
-   Positive depth = further away (moves less), negative = nearer (moves more).
-   The house, ground and thread stay put; they anchor the drawing.
-   Re-reads the layers whenever the drawing is redrawn (wide <-> phone). */
+/* Motion for the cover.
+   Desktop: parallax, each layer drifting at its own depth (house, ground and
+   thread stay put as anchors).
+   Phones: the drawing draws itself as you scroll, like the film: branches grow,
+   boxes fill one by one, notes write themselves, and the thread follows you down.
+   Once drawn, things stay drawn. Reduced-motion users get the finished drawing. */
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var el = document.getElementById('garden');
@@ -60,27 +62,66 @@
     blush: .04, flights: -.16, bees: -.16, beeBodies: -.16, butterflies: -.2, wren: -.1, wrenHead: -.1,
     gridFrame: .03, gridOuter: .03, gridInk: .03, gridGreen: .03, gridX: .03,
     roots: .06, rings: .16, specks: .3, seedHead: -.05 };
-  var layers = [], notes = [], units = 1000, ticking = false;
+  var FADE = { sage: 1, blush: 1, beeBodies: 1, centres: 1, correa: 1, wrenHead: 1, specks: 1, ground: 1, flights: 1, gridOuter: 1 };
+  var intro = 1, introStart = 0, mode, layers = [], notes = [], lines = [], thread, threadLen = 0, samples = [], units = 1000, ticking = false;
+
   function init() {
     var svg = el.querySelector('svg');
     units = svg.viewBox.baseVal.width;
-    layers = [].slice.call(svg.querySelectorAll('path[data-layer]')).map(function (p) {
-      var b = p.getBBox(); return { el: p, k: DEPTH[p.getAttribute('data-layer')] || 0, y: b.y + b.height / 2 };
-    }).filter(function (l) { return l.k; });
+    mode = el.getAttribute('data-layout') === 'narrow' ? 'draw' : 'parallax';
     notes = [].slice.call(el.querySelectorAll('.gd-note'));
+    var paths = [].slice.call(svg.querySelectorAll('path[data-layer]'));
+    if (mode === 'parallax') {
+      layers = paths.map(function (p) { var b = p.getBBox(); return { el: p, k: DEPTH[p.getAttribute('data-layer')] || 0, y: b.y + b.height / 2 }; })
+        .filter(function (l) { return l.k; });
+    } else {
+      layers = paths.map(function (p) {
+        var b = p.getBBox(), fade = !!FADE[p.getAttribute('data-layer')];
+        if (fade) p.style.opacity = 0; else { p.setAttribute('pathLength', 1); p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = 1; }
+        return { el: p, fade: fade, top: b.y, bottom: b.y + b.height, base: +(p.getAttribute('opacity') || 1), done: 0 };
+      });
+      notes.forEach(function (n) { n.style.clipPath = 'inset(-20% 100% -20% 0)'; n.done = 0; });
+      lines = [].slice.call(el.querySelectorAll('.gd-wall > div'));
+      lines.forEach(function (l) { l.style.clipPath = 'inset(-20% 100% -20% 0)'; l.done = 0; });
+      thread = svg.querySelector('.gd-thread');
+      threadLen = thread.getTotalLength();
+      thread.style.strokeDasharray = threadLen + ' ' + threadLen; thread.style.strokeDashoffset = threadLen;
+      samples = []; for (var l = 0; l <= threadLen; l += 6) samples.push([l, thread.getPointAtLength(l).y]);
+      thread.done = 0;
+      intro = 0; introStart = performance.now();
+    }
     update();
   }
+  function lenAt(y) { for (var i = 0; i < samples.length; i++) if (samples[i][1] >= y) return samples[i][0]; return threadLen; }
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function reveal(n, p) { if (p > n.done) { n.done = p; n.style.clipPath = 'inset(-20% ' + ((1 - p) * 100).toFixed(1) + '% -20% 0)'; } }
   function update() {
     ticking = false;
-    var r = el.getBoundingClientRect(), scale = r.width / units, mid = innerHeight / 2;
+    var r = el.getBoundingClientRect(), scale = r.width / units, vh = innerHeight;
+    if (mode === 'parallax') {
+      layers.forEach(function (l) {
+        var dist = (r.top + l.y * scale) - vh / 2;
+        l.el.setAttribute('transform', 'translate(0 ' + (-l.k * dist / scale).toFixed(1) + ')');
+      });
+      notes.forEach(function (n) {
+        var dist = (r.top + n.offsetTop + n.offsetHeight / 2) - vh / 2;
+        n.style.transform = 'translateY(' + (0.08 * dist).toFixed(1) + 'px)';
+      });
+      return;
+    }
+    // Phones: draw what has come into view. "line" is the drawing-unit y at 80% down the screen.
+    var line = (vh * 0.8 - r.top) / scale, now = performance.now();
+    if (intro < 1) { intro = clamp((now - introStart) / 3200); line = Math.min(line, line * intro); ticking = true; requestAnimationFrame(update); }
     layers.forEach(function (l) {
-      var dist = (r.top + l.y * scale) - mid;
-      l.el.setAttribute('transform', 'translate(0 ' + (-l.k * dist / scale).toFixed(1) + ')');
+      var p = clamp((line - l.top) / Math.max(l.bottom - l.top, 1));
+      if (p <= l.done) return; l.done = p;
+      if (l.fade) l.el.style.opacity = (p * l.base).toFixed(3); else l.el.style.strokeDashoffset = (1 - p).toFixed(4);
     });
-    notes.forEach(function (n) {
-      var dist = (r.top + n.offsetTop + n.offsetHeight / 2) - mid;
-      n.style.transform = 'translateY(' + (0.08 * dist).toFixed(1) + 'px)';
-    });
+    var lim = line * scale + r.top; // screen y the drawing has reached
+    notes.forEach(function (n) { reveal(n, clamp((lim - (r.top + n.offsetTop)) / (vh * 0.18))); });
+    lines.forEach(function (n) { var top = n.getBoundingClientRect().top; reveal(n, clamp((lim - top) / (vh * 0.12))); });
+    var tl = lenAt(line - 0.1 * vh / scale);
+    if (tl > thread.done) { thread.done = tl; thread.style.strokeDashoffset = (threadLen - tl).toFixed(1); }
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   el.addEventListener('gardendrawing:mount', init);

@@ -8,7 +8,8 @@
  * Two compositions of the same drawing:
  *   wide   (1000 units across) for screens 700px and up
  *   narrow ( 500 units across) for phones: one column of names, bigger
- *          handwriting, measurement boxes two to a row
+ *          handwriting, measurement boxes two to a row, and no ink-wobble
+ *          filter (phones will not render a filter on something this tall)
  *
  * GardenDrawing.mount(element) draws into element, re-drawing if the screen
  * crosses 700px, and fires "gardendrawing:mount" on the element each time.
@@ -57,7 +58,7 @@
       ]
     },
     narrow: {
-      W: 500, H: 9120, night: [0.829, 0.864],
+      W: 500, H: 9120, night: [0.829, 0.864], ink: false,
       trees: [[80, 760, 130, 5, 0.5], [250, 760, 160, 6, 0.45], [420, 760, 120, 5, 0.5]],
       house: 'M155 700L155 535L250 452L345 535L345 700M155 535L345 535M232 700L232 640L268 640L268 700M180 560h40v34h-40z',
       ground: [30, 470, 702],
@@ -284,7 +285,7 @@
       '<stop offset="0" stop-color="#fff0dc"/><stop offset="' + L.night[0] + '" stop-color="#fff0dc"/><stop offset="' + L.night[1] + '" stop-color="#2b3024"/><stop offset="1" stop-color="#1c2017"/></linearGradient>' +
       '<filter id="gd-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#gd-sky)"/>' +
-      '<g filter="url(#gd-ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">';
+      '<g' + (L.ink === false ? '' : ' filter="url(#gd-ink)"') + ' class="gd-layers" fill="none" stroke-linecap="round" stroke-linejoin="round">';
     LAYERS.forEach(function (Ly) {
       svg += '<path data-layer="' + Ly[0] + '" d="' + d[Ly[0]] + '" fill="' + Ly[1] + '" stroke="' + Ly[2] + '" stroke-width="' + Ly[3] + '" ' + (Ly[4] || '') + '/>';
     });
