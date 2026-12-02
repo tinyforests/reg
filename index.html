@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=3" />
+  <link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=4" />
   <style>
     /* The Registry's cover: the hand-drawn (marketing) register. The Registry home is /home/. Rules: docs/design-system.md */
     *{border-radius:0 !important}
@@ -23,6 +23,9 @@
     .enter{font:500 .74rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
     .stage{position:relative}
     .title{position:absolute;z-index:3;left:0;right:0;top:min(calc(50vh - 60px),34vw);transform:translateY(-50%);margin:0;padding:0 1rem;text-align:center;font:400 clamp(2.25rem,6vw,5.5rem)/1 'Nanum Pen Script',cursive;color:#2a2620;text-shadow:0 0 14px #fff0dc,0 0 4px #fff0dc;pointer-events:none}
+    .gd-popping .gd-green{color:inherit;display:inline-block;position:relative;transform-origin:50% 60%;transition:color .5s ease,transform .7s cubic-bezier(.2,1.7,.35,1),background-color .7s ease,box-shadow .7s ease}
+    .gd-popping .gd-green.pop{z-index:2;color:#4f6b2e;transform:scale(1.2) translateY(-2px);background-color:#fff0dc;box-shadow:0 0 0 4px #fff0dc,0 6px 14px rgba(42,38,32,.12)}
+    .gd-popping .gd-green.popped{color:#5f7a3c;transform:none;background-color:transparent;box-shadow:none}
     .end{display:flex;flex-direction:column;align-items:center;gap:2rem;padding:clamp(3rem,8vw,6rem) 1.5rem clamp(4rem,10vw,8rem);background:#1c2017;color:#fff0dc;text-align:center}
     .end p{margin:0;font:400 clamp(2rem,4.5vw,3.75rem)/1.12 'Abril Fatface',serif}
     .end .enter{color:#fff0dc;border-bottom:1px solid rgba(255,240,220,.45)}
@@ -46,7 +49,7 @@
     <a class="enter" href="/home/">Enter the Registry →</a>
   </div>
 </main>
-<script src="/assets/hand-drawn/garden.js?v=3"></script>
+<script src="/assets/hand-drawn/garden.js?v=4"></script>
 <script>GardenDrawing.mount(document.getElementById('garden'));</script>
 <script>
 /* Motion for the cover.
@@ -63,13 +66,15 @@
     gridFrame: .03, gridOuter: .03, gridInk: .03, gridGreen: .03, gridX: .03,
     roots: .06, rings: .16, specks: .3, seedHead: -.05 };
   var FADE = { sage: 1, blush: 1, beeBodies: 1, centres: 1, correa: 1, wrenHead: 1, specks: 1, ground: 1, flights: 1, gridOuter: 1 };
-  var intro = 1, introStart = 0, mode, layers = [], notes = [], lines = [], thread, threadLen = 0, samples = [], units = 1000, ticking = false;
+  var pops = [], intro = 1, introStart = 0, mode, layers = [], notes = [], lines = [], thread, threadLen = 0, samples = [], units = 1000, ticking = false;
 
   function init() {
     var svg = el.querySelector('svg');
     units = svg.viewBox.baseVal.width;
     mode = el.getAttribute('data-layout') === 'narrow' ? 'draw' : 'parallax';
     notes = [].slice.call(el.querySelectorAll('.gd-note'));
+    el.classList.add('gd-popping');
+    pops = [].slice.call(el.querySelectorAll('.gd-green'));
     var paths = [].slice.call(svg.querySelectorAll('path[data-layer]'));
     if (mode === 'parallax') {
       layers = paths.map(function (p) { var b = p.getBBox(); return { el: p, k: DEPTH[p.getAttribute('data-layer')] || 0, y: b.y + b.height / 2 }; })
@@ -95,9 +100,19 @@
   function lenAt(y) { for (var i = 0; i < samples.length; i++) if (samples[i][1] >= y) return samples[i][0]; return threadLen; }
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function reveal(n, p) { if (p > n.done) { n.done = p; n.style.clipPath = 'inset(-20% ' + ((1 - p) * 100).toFixed(1) + '% -20% 0)'; } }
+  function popSpecies(vh) {
+    // Species names bloom green as they pass the middle of the screen, then settle.
+    pops = pops.filter(function (w) {
+      if (w.getBoundingClientRect().top > vh * 0.55) return true;
+      w.classList.add('pop');
+      setTimeout(function () { w.classList.remove('pop'); w.classList.add('popped'); }, 750);
+      return false;
+    });
+  }
   function update() {
     ticking = false;
     var r = el.getBoundingClientRect(), scale = r.width / units, vh = innerHeight;
+    popSpecies(vh);
     if (mode === 'parallax') {
       layers.forEach(function (l) {
         var dist = (r.top + l.y * scale) - vh / 2;
