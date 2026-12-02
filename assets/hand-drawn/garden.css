@@ -6,3 +6,7 @@
 .gd-centre{width:100%;text-align:center}
 .gd-wall{position:absolute;overflow:hidden;font-family:'Nanum Pen Script',cursive;font-size:max(1.25vw,6px);line-height:1.72;color:rgba(42,38,32,.5);white-space:nowrap}
 .gd-green{color:#5f7a3c}
+/* Phone composition (500 units across): bigger handwriting, one column of names */
+.gd-narrow .gd-note{font-size:max(5.6vw,18px)}
+.gd-narrow .gd-small{font-size:max(4.4vw,15px)}
+.gd-narrow .gd-wall{font-size:max(3.6vw,13px);line-height:1.7}
