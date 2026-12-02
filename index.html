@@ -48,5 +48,39 @@
 </main>
 <script src="/assets/hand-drawn/garden.js?v=1"></script>
 <script>GardenDrawing.mount(document.getElementById('garden'));</script>
+<script>
+/* Parallax: each layer of the drawing drifts at its own depth as you scroll.
+   Positive depth = further away (moves less), negative = nearer (moves more).
+   The house, ground and thread stay put; they anchor the drawing. */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var el = document.getElementById('garden'), svg = el.querySelector('svg');
+  var DEPTH = { oldTrees: .14, sage: .04, tussocks: -.05, stems: -.05, petals: -.05, centres: -.05, correa: -.05,
+    blush: .04, flights: -.16, bees: -.16, beeBodies: -.16, butterflies: -.2, wren: -.1, wrenHead: -.1,
+    gridFrame: .03, gridOuter: .03, gridInk: .03, gridGreen: .03, gridX: .03,
+    roots: .06, rings: .16, specks: .3, seedHead: -.05 };
+  var paths = svg.querySelectorAll('g[filter] > path'), layers = [];
+  [].forEach.call(paths, function (p) { layers.push({ el: p }); });
+  var KEYS = ['oldTrees','house','ground','sage','tussocks','stems','petals','centres','correa','blush','flights','bees','beeBodies','butterflies','wren','wrenHead','gridFrame','gridOuter','gridInk','gridGreen','gridX','lawn','concrete','blower','roots','rings','specks','seedHead'];
+  layers = layers.map(function (l, i) { var b = l.el.getBBox(); return { el: l.el, k: DEPTH[KEYS[i]] || 0, y: b.y + b.height / 2 }; }).filter(function (l) { return l.k; });
+  var notes = [].slice.call(el.querySelectorAll('.gd-note')), ticking = false;
+  function update() {
+    ticking = false;
+    var r = el.getBoundingClientRect(), scale = r.width / 1000, mid = innerHeight / 2;
+    layers.forEach(function (l) {
+      var dist = (r.top + l.y * scale) - mid;
+      l.el.setAttribute('transform', 'translate(0 ' + (-l.k * dist / scale).toFixed(1) + ')');
+    });
+    notes.forEach(function (n) {
+      var nr = n.offsetTop + n.offsetHeight / 2, dist = (r.top + nr) - mid;
+      n.style.transform = 'translateY(' + (0.08 * dist).toFixed(1) + 'px)';
+    });
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  update();
+})();
+</script>
 </body>
 </html>
