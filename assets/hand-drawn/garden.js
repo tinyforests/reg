@@ -11,6 +11,9 @@
  *          handwriting, measurement boxes two to a row (six rows), and no ink-wobble
  *          filter (phones will not render a filter on something this tall)
  *
+ * The fear section's bulldozer drives across as you scroll, with the city
+ * skyline appearing behind it.
+ *
  * GardenDrawing.mount(element) draws into element, re-drawing if the screen
  * crosses 700px, and fires "gardendrawing:mount" on the element each time.
  */
@@ -36,23 +39,23 @@
       butterflies: [[560, 3820], [820, 3760], [210, 4060]],
       wren: [640, 4300],
       grid: { gx: 115, gy: 4600, cs: 120, gap: 10, cols: 6, rows: 3 },
-      lawn: [200, 5205, 320, 320], concrete: [620, 5300, 100], blower: [835, 5350, 42],
+      fear: { ground: 5560, x0: 50, x1: 950, w: [34, 82], h: [70, 300], dozer: 1.1 },
       roots: { at: [[180, 6180], [420, 6170], [610, 6190], [860, 6175]], len: [120, 170] },
       rings: [[290, 6900, 9], [700, 6980, 8]],
       specks: [6250, 7580, 260],
       seed: [500, 7300, 150],
       thread: { x: 500, bodyEnd: 7000, spread: 170 },
       notes: [
-        ['i was here before the house', 860, 18],
-        ['what the ground remembers', 2052, 6],
+        ['i was here', 140, 6, 'seq', '', 1.2],
+        ['i was here', 40, 47, 'seq', '', 2.0],
+        ['i was here', 238, 78, 'seq', '', 2.8],
+        ['before the house', 728, 0, 'centre seq', '', 3.6],
+        ['what the ground remembers', 1078, 6],
         ['what came back', 2234, 11],
         ['who visits', 3534, 15],
         ['how we are measured', 4545, 11.5],
         ['a record, kept year after year', 5016, 11.5, 'small'],
-        ['what i fear', 5153, 20],
-        ['being tidied', 5556, 20, 'small'],
-        ['concrete', 5426, 62, 'small'],
-        ['the blower', 5426, 78.5, 'small'],
+        ['what i fear', 5153, 8],
         ['what holds me together', 6560, 57, '', '#fff0dc'],
         ['and then it starts again', 7478, 0, 'centre', '#fff0dc']
       ]
@@ -72,23 +75,23 @@
       butterflies: [[310, 4140], [110, 4480], [300, 4700]],
       wren: [360, 4880],
       grid: { gx: 50, gy: 5160, cs: 190, gap: 20, cols: 2, rows: 6 },
-      lawn: [50, 6630, 240, 240], concrete: [330, 6632, 90], blower: [372, 6832, 34],
+      fear: { ground: 6930, x0: 20, x1: 480, w: [22, 52], h: [60, 280], dozer: 0.8 },
       roots: { at: [[70, 7070], [190, 7060], [310, 7080], [430, 7065]], len: [90, 130] },
       rings: [[140, 7720, 8], [360, 7800, 7]],
       specks: [7150, 8470, 200],
       seed: [250, 8220, 110],
       thread: { x: 250, bodyEnd: 7920, spread: 110 },
       notes: [
-        ['i was here before the house', 860, 8],
-        ['what the ground remembers', 2165, 6],
+        ['i was here', 318, 2, 'seq', '', 1.2],
+        ['i was here', 228, 37, 'seq', '', 2.0],
+        ['i was here', 380, 73, 'seq', '', 2.8],
+        ['before the house', 728, 0, 'centre seq', '', 3.6],
+        ['what the ground remembers', 1080, 6],
         ['what came back', 2270, 8],
         ['who visits', 3880, 12],
         ['how we are measured', 5085, 8],
         ['a record, kept year after year', 6440, 8, 'small'],
         ['what i fear', 6560, 8],
-        ['being tidied', 6900, 10, 'small'],
-        ['concrete', 6736, 66, 'small'],
-        ['the blower', 6884, 64, 'small'],
         ['what holds me together', 7600, 30, '', '#fff0dc'],
         ['and then it starts again', 8415, 0, 'centre', '#fff0dc']
       ]
@@ -207,15 +210,21 @@
     d.gridFrame = gridFrame.join(''); d.gridInk = gridInk.join(''); d.gridGreen = gridGreen.join(''); d.gridX = gridX.join('');
     d.gridOuter = 'M' + (gx - 18) + ' ' + (gy - 18) + 'h' + (gw + 36) + 'v' + (gh + 36) + 'h' + -(gw + 36) + 'z';
 
-    // What i fear
-    var lw = L.lawn;
-    d.lawn = 'M' + lw[0] + ' ' + lw[1] + 'h' + lw[2] + 'v' + lw[3] + 'h-' + lw[2] + 'z';
-    for (var ly = lw[1] + 20; ly < lw[1] + lw[3]; ly += 20) d.lawn += 'M' + lw[0] + ' ' + ly + 'h' + lw[2];
-    var cx0 = L.concrete[0], cy0 = L.concrete[1], cs0 = L.concrete[2];
-    d.concrete = 'M' + cx0 + ' ' + cy0 + 'h' + cs0 + 'v' + cs0 + 'h-' + cs0 + 'z';
-    for (var ck = 10; ck < 2 * cs0; ck += 12) d.concrete += 'M' + Math.max(cx0, cx0 + ck - cs0) + ' ' + Math.min(cy0 + cs0, cy0 + ck) + 'L' + Math.min(cx0 + cs0, cx0 + ck) + ' ' + Math.max(cy0, cy0 + ck - cs0);
-    var bl = L.blower;
-    d.blower = C(bl[0], bl[1], bl[2]) + 'M' + (bl[0] + bl[2]) + ' ' + bl[1] + 'h40M' + (bl[0] + 70) + ' ' + (bl[1] - 14) + 'l18 -12M' + (bl[0] + 70) + ' ' + (bl[1] + 14) + 'l18 12';
+    // What i fear: a city skyline (own seed, so the rest of the drawing is unchanged)
+    var F = L.fear, ss = 7719, srnd = function () { ss = (ss * 16807) % 2147483647; return (ss - 1) / 2147483646; };
+    var SR = function (a, b) { return a + (b - a) * srnd(); };
+    var sky = [], bx = F.x0;
+    while (bx < F.x1 - F.w[0]) {
+      var bw = Math.min(SR(F.w[0], F.w[1]), F.x1 - bx), bh = SR(F.h[0], F.h[1]), top = F.ground - bh;
+      sky.push('M' + f(bx) + ' ' + F.ground + 'V' + f(top) + 'H' + f(bx + bw) + 'V' + F.ground);
+      if (srnd() < 0.25) sky.push('M' + f(bx + bw / 2) + ' ' + f(top) + 'v' + f(-SR(12, 34)));
+      for (var wy = top + 12; wy < F.ground - 10; wy += 16) for (var wx = bx + 7; wx < bx + bw - 8; wx += 11) if (srnd() < 0.45) sky.push('M' + f(wx) + ' ' + f(wy) + 'h4');
+      bx += bw + SR(0, 6);
+    }
+    d.skyline = sky.join('');
+    // A bulldozer, drawn facing right with its tracks on the ground at (0,0); moved by scroll
+    d.dozer = 'M0 -2H130C150 -2 150 -36 130 -36H0C-20 -36 -20 -2 0 -2Z' + C(8, -19, 11) + C(45, -19, 11) + C(85, -19, 11) + C(122, -19, 11) +
+      'M5 -36V-70H125V-36M20 -70V-118H78V-70M30 -110H70V-80H30ZM100 -70V-100M95 -100H105M125 -50L170 -30M125 -66L170 -46M170 -92C186 -70 186 -20 168 0L178 0M170 -92L178 -92';
 
     // Underneath
     var roots = [], rings = [], specks = [], seed = [];
@@ -228,7 +237,7 @@
       seed.push('M' + f(sx + Math.cos(ang) * rr) + ' ' + f(sy + Math.sin(ang) * rr) + 'l' + f(Math.cos(ang) * ln) + ' ' + f(Math.sin(ang) * ln));
     }
     d.roots = roots.join(''); d.rings = rings.join(''); d.specks = specks.join(''); d.seedHead = seed.join('');
-    d.star = 'M' + (sx - 4) + ' ' + (sy - 4) + 'l8 8M' + (sx + 4) + ' ' + (sy - 4) + 'l-8 8M' + sx + ' ' + (sy - 8) + 'v16M' + (sx - 8) + ' ' + sy + 'h16';
+    d.star = 'M' + (sx - 8) + ' ' + (sy - 8) + 'l16 16M' + (sx + 8) + ' ' + (sy - 8) + 'l-16 16M' + sx + ' ' + (sy - 15) + 'v30M' + (sx - 15) + ' ' + sy + 'h30';
 
     // One thread, from the door to the seed
     var T = L.thread, pts = [[T.x, 700], [T.x, 900]], ty;
@@ -266,13 +275,12 @@
     ['gridInk', 'none', '#2a2620', 0.8, 'opacity="0.8"'],
     ['gridGreen', 'none', '#7C9A52', 1],
     ['gridX', 'none', '#9A6A4F', 1.2],
-    ['lawn', 'none', '#2a2620', 1],
-    ['concrete', 'none', '#2a2620', 0.9, 'opacity="0.8"'],
-    ['blower', 'none', '#9A6A4F', 1.6],
+    ['skyline', 'none', '#2a2620', 1, 'clip-path="url(#gd-skyclip)"'],
+    ['dozer', 'none', '#2a2620', 1.6, 'class="gd-dozer"'],
     ['roots', 'none', '#B49A63', 1.1, 'opacity="0.75"'],
     ['rings', 'none', '#fff0dc', 0.8, 'opacity="0.22"'],
     ['specks', '#fff0dc', 'none', 0, 'opacity="0.35"'],
-    ['seedHead', 'none', '#fff0dc', 1, 'opacity="0.6"']
+    ['seedHead', 'none', '#f6e7c1', 1.7, 'opacity="0.95"']
   ];
 
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -283,6 +291,8 @@
     var svg = '<svg class="gd-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">' +
       '<defs><linearGradient id="gd-sky" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0" stop-color="#fff0dc"/><stop offset="' + L.night[0] + '" stop-color="#fff0dc"/><stop offset="' + L.night[1] + '" stop-color="#2b3024"/><stop offset="1" stop-color="#1c2017"/></linearGradient>' +
+      '<radialGradient id="gd-glow"><stop offset="0" stop-color="#f6e7c1" stop-opacity=".28"/><stop offset="1" stop-color="#f6e7c1" stop-opacity="0"/></radialGradient>' +
+      '<clipPath id="gd-skyclip"><rect class="gd-skyrect" x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath>' +
       '<filter id="gd-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#gd-sky)"/>' +
       '<g' + (L.ink === false ? '' : ' filter="url(#gd-ink)"') + ' class="gd-layers" fill="none" stroke-linecap="round" stroke-linejoin="round">';
@@ -290,7 +300,8 @@
       svg += '<path data-layer="' + Ly[0] + '" d="' + d[Ly[0]] + '" fill="' + Ly[1] + '" stroke="' + Ly[2] + '" stroke-width="' + Ly[3] + '" ' + (Ly[4] || '') + '/>';
     });
     svg += '</g><path class="gd-thread" d="' + d.thread + '" fill="none" stroke="#B49A63" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>' +
-      '<path d="' + d.star + '" stroke="#b0614a" stroke-width="1.6"/></svg>';
+      '<circle cx="' + L.seed[0] + '" cy="' + L.seed[1] + '" r="' + (L.seed[2] + 40) + '" fill="url(#gd-glow)"/>' +
+      '<path d="' + d.star + '" stroke="#c9573d" stroke-width="2.6" stroke-linecap="round"/><circle cx="' + L.seed[0] + '" cy="' + L.seed[1] + '" r="4" fill="#c9573d"/></svg>';
 
     var walls = L.wall.cols.map(function (c, i) {
       return '<div class="gd-wall" aria-hidden="true" style="top:' + pct(L.wall.top) + ';left:' + c[0] + '%;width:' + c[1] + '%;height:' + pct(L.wall.height) + '">' +
@@ -298,7 +309,8 @@
     }).join('');
     var notes = L.notes.map(function (n) {
       var cls = 'gd-note' + (n[3] ? ' gd-' + n[3] : '');
-      return '<p class="' + cls + '" style="top:' + pct(n[1]) + ';left:' + n[2] + '%' + (n[4] ? ';color:' + n[4] : '') + '">' + esc(n[0]) + '</p>';
+      cls = 'gd-note' + (n[3] ? ' ' + n[3].split(' ').map(function (c) { return 'gd-' + c; }).join(' ') : '');
+      return '<p class="' + cls + '" style="top:' + pct(n[1]) + ';left:' + n[2] + '%' + (n[4] ? ';color:' + n[4] : '') + (n[5] ? ';--d:' + n[5] + 's' : '') + '">' + esc(n[0]) + '</p>';
     }).join('');
 
     el.classList.add('gd');
@@ -306,7 +318,25 @@
     el.style.aspectRatio = W + ' / ' + H;
     el.innerHTML = svg + walls + notes;
     el.setAttribute('data-layout', name);
+    dozerRefs = { el: el, L: L, dozer: el.querySelector('.gd-dozer'), rect: el.querySelector('.gd-skyrect') };
+    moveDozer();
     el.dispatchEvent(new CustomEvent('gardendrawing:mount', { detail: { layout: name, width: W, height: H } }));
+  }
+
+  // The bulldozer drives across as its part of the drawing scrolls past; the city follows behind it.
+  var dozerRefs = null, dozerTick = false, still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function moveDozer() {
+    dozerTick = false;
+    var R = dozerRefs; if (!R || !R.dozer) return;
+    var F = R.L.fear, r = R.el.getBoundingClientRect(), scale = r.width / R.L.W, vh = innerHeight;
+    var p = still ? 1 : Math.max(0, Math.min(1, (vh * 0.9 - (r.top + F.ground * scale)) / (vh * 0.65)));
+    var from = F.x0 - 210 * F.dozer, to = F.x1 + 30, x = from + (to - from) * p;
+    R.dozer.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + F.ground + ') scale(' + F.dozer + ')');
+    R.rect.setAttribute('width', Math.max(0, x).toFixed(1));
+  }
+  if (typeof addEventListener === 'function') {
+    addEventListener('scroll', function () { if (!dozerTick) { dozerTick = true; requestAnimationFrame(moveDozer); } }, { passive: true });
+    addEventListener('resize', function () { requestAnimationFrame(moveDozer); });
   }
 
   function pick(el) { return (el.clientWidth || innerWidth) < BREAK ? 'narrow' : 'wide'; }
