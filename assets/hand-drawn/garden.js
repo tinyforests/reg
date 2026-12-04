@@ -35,6 +35,7 @@
       tussocks: { bases: [140, 250, 330, 640, 760, 860, 420, 700], by: 3200, h: [140, 230] },
       flowers: [[200, 2560], [300, 2470], [520, 2640], [600, 2520], [810, 2600], [880, 2700]],
       correa: { dx: 0 },
+      lilies: [[478, 3222, 225], [568, 3214, 195]], violets: [[192, 3214], [600, 3218], [795, 3210]],
       blush: [100, 3450, 900, 4450],
       bees: [[260, 3720], [640, 3660], [430, 3980], [770, 4120], [320, 4260]],
       butterflies: [[560, 3820], [820, 3760], [210, 4060]],
@@ -71,6 +72,7 @@
       tussocks: { bases: [70, 170, 270, 370, 450, 120, 330], by: 3560, h: [110, 170] },
       flowers: [[90, 2560], [190, 2470], [300, 2620], [410, 2520]],
       correa: { dx: -200 },
+      lilies: [[222, 3580, 200], [415, 3572, 175]], violets: [[60, 3592], [302, 3598]],
       blush: [30, 3820, 470, 4960],
       bees: [[120, 4020], [360, 3990], [230, 4300], [400, 4560], [140, 4780]],
       butterflies: [[310, 4140], [110, 4480], [300, 4700]],
@@ -180,6 +182,42 @@
       }
     });
     d.tussocks = tus.join('');
+
+    // Chocolate lilies (Arthropodium strictum) standing out of the grass, and native violets (Viola hederacea) low in it.
+    // Their own seed, so the rest of the drawing is unchanged.
+    var ls = 3131, lr = function () { ls = (ls * 16807) % 2147483647; return (ls - 1) / 2147483646; };
+    var LR = function (a, b) { return a + (b - a) * lr(); };
+    var lilyStems = [], lilyFlowers = [], vLeaves = [], vFlowers = [], vEyes = [];
+    function petal(out, x, y, a, l, w) {
+      var dx = Math.cos(a) * l, dy = Math.sin(a) * l, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+      out.push('M' + f(x) + ' ' + f(y) + 'Q' + f(x + dx * 0.5 - nx) + ' ' + f(y + dy * 0.5 - ny) + ' ' + f(x + dx) + ' ' + f(y + dy) + 'Q' + f(x + dx * 0.5 + nx) + ' ' + f(y + dy * 0.5 + ny) + ' ' + f(x) + ' ' + f(y) + 'Z');
+    }
+    (L.lilies || []).forEach(function (li) {
+      var x = li[0], by = li[1], h = li[2], tx = x + LR(-14, 14), ty = by - h;
+      lilyStems.push('M' + f(x) + ' ' + f(by) + 'Q' + f(x + LR(-10, 10)) + ' ' + f(by - h * 0.55) + ' ' + f(tx) + ' ' + f(ty));
+      for (var k = 0; k < 4; k++) { // a few grassy leaves at the base
+        var la = -Math.PI / 2 + LR(-0.7, 0.7), ll = LR(30, 60);
+        lilyStems.push('M' + f(x) + ' ' + f(by) + 'Q' + f(x + Math.cos(la) * ll * 0.4) + ' ' + f(by - ll * 0.7) + ' ' + f(x + Math.cos(la) * ll) + ' ' + f(by + Math.sin(la) * ll * 0.8));
+      }
+      var n = 4 + Math.floor(lr() * 2);
+      for (var i = 0; i < n; i++) {
+        var t = 0.62 + i * 0.09, sx = x + (tx - x) * t, sy = by - h * t, side = i % 2 ? 1 : -1;
+        var fx = sx + side * LR(9, 14), fy = sy + LR(4, 9);
+        lilyStems.push('M' + f(sx) + ' ' + f(sy) + 'Q' + f(sx + side * 8) + ' ' + f(sy - 6) + ' ' + f(fx) + ' ' + f(fy - 5));
+        for (var j = 0; j < 6; j++) petal(lilyFlowers, fx, fy - 5, Math.PI / 2 + (j - 2.5) * 0.42 + LR(-0.08, 0.08), LR(9, 12), 2.6);
+      }
+    });
+    (L.violets || []).forEach(function (v) {
+      var vx = v[0], vy = v[1];
+      for (var k = 0; k < 8; k++) { var lx = vx + LR(-24, 24), ly = vy + LR(-2, 4); petal(vLeaves, lx, ly, -Math.PI / 2 + LR(-0.9, 0.9), LR(8, 12), LR(4.5, 6)); }
+      for (var m = 0; m < 3; m++) {
+        var fx = vx + LR(-18, 18), fy = vy - LR(8, 16);
+        lilyStems.push('M' + f(fx) + ' ' + f(fy) + 'Q' + f(fx + LR(-4, 4)) + ' ' + f(fy + 6) + ' ' + f(vx + LR(-8, 8)) + ' ' + f(vy));
+        [-1.95, -1.2, 2.75, 0.4, 1.57].forEach(function (a, j) { petal(vFlowers, fx, fy, a + LR(-0.1, 0.1), j === 4 ? 7.5 : 6, 2.6); });
+        vEyes.push(C(fx, fy, 1.6));
+      }
+    });
+    d.lilyStems = lilyStems.join(''); d.lilyFlowers = lilyFlowers.join(''); d.violetLeaves = vLeaves.join(''); d.violetFlowers = vFlowers.join(''); d.violetEyes = vEyes.join('');
     var stems = [], petals = [], centres = [], correa = [];
     L.flowers.forEach(function (p) {
       var cx = p[0], cy = p[1];
@@ -289,6 +327,11 @@
     ['ground', 'none', '#2a2620', 1, 'stroke-dasharray="2 7" opacity="0.6"'],
     ['sage', '#e3e6cf', '#c9ccb2', 1],
     ['tussocks', 'none', '#55603f', 1, 'opacity="0.85"'],
+    ['violetLeaves', '#6f7f55', 'none', 0, 'opacity="0.85"'],
+    ['lilyStems', 'none', '#55603f', 1],
+    ['lilyFlowers', '#8e6aa6', '#5e4473', 0.5],
+    ['violetFlowers', '#7a63b8', '#56468a', 0.4],
+    ['violetEyes', '#fff0dc', 'none', 0],
     ['stems', 'none', '#55603f', 1.1],
     ['petals', 'none', '#c49a3a', 1.6],
     ['centres', '#c49a3a', '#8a6a24', 0.8],
