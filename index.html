@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=6" />
+  <link rel="stylesheet" href="/assets/hand-drawn/garden.css?v=7" />
   <style>
     /* The Registry's cover: the hand-drawn (marketing) register. The Registry home is /home/. Rules: docs/design-system.md */
     *{border-radius:0 !important}
@@ -49,7 +49,7 @@
     <a class="enter" href="/home/">Enter the Registry →</a>
   </div>
 </main>
-<script src="/assets/hand-drawn/garden.js?v=6"></script>
+<script src="/assets/hand-drawn/garden.js?v=7"></script>
 <script>GardenDrawing.mount(document.getElementById('garden'));</script>
 <script>
 /* Motion for the cover.
@@ -61,11 +61,11 @@
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var el = document.getElementById('garden');
-  var DEPTH = { oldTrees: .14, sage: .04, tussocks: -.05, stems: -.05, petals: -.05, centres: -.05, correa: -.05,
+  var DEPTH = { treeTrunk: .14, treeLimbs: .14, treeBranches: .14, treeLeaves: .14, oldTrees: .14, sage: .04, tussocks: -.05, stems: -.05, petals: -.05, centres: -.05, correa: -.05,
     blush: .04, flights: -.16, bees: -.16, beeBodies: -.16, butterflies: -.2, wren: -.1, wrenHead: -.1,
     gridFrame: .03, gridOuter: .03, gridInk: .03, gridGreen: .03, gridX: .03,
     roots: .06, rings: .16, specks: .3, seedHead: -.05 };
-  var FADE = { sage: 1, blush: 1, beeBodies: 1, centres: 1, correa: 1, wrenHead: 1, specks: 1, ground: 1, flights: 1, gridOuter: 1 };
+  var FADE = { treeLeaves: 1, sage: 1, blush: 1, beeBodies: 1, centres: 1, correa: 1, wrenHead: 1, specks: 1, ground: 1, flights: 1, gridOuter: 1 };
   var pops = [], intro = 1, introStart = 0, mode, layers = [], notes = [], lines = [], thread, threadLen = 0, samples = [], units = 1000, ticking = false;
 
   function init() {
