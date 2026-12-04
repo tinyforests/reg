@@ -12,7 +12,8 @@
  *          filter (phones will not render a filter on something this tall)
  *
  * The fear section's bulldozer drives across as you scroll, with the city
- * skyline appearing behind it.
+ * skyline appearing behind it; seeds blow off the everlastings, out of the
+ * frame, and back in at the bottom to settle in the seed head.
  *
  * GardenDrawing.mount(element) draws into element, re-drawing if the screen
  * crosses 700px, and fires "gardendrawing:mount" on the element each time.
@@ -47,7 +48,7 @@
       thread: { x: 500, bodyEnd: 7000, spread: 170 },
       notes: [
         ['i was here', 140, 6, 'seq', '', 1.2],
-        ['i was here', 40, 47, 'seq', '', 2.0],
+        ['i was here', 52, 33, 'seq', '', 2.0],
         ['i was here', 238, 78, 'seq', '', 2.8],
         ['before the house', 728, 0, 'centre seq', '', 3.6],
         ['what the ground remembers', 1078, 6],
@@ -56,7 +57,7 @@
         ['how we are measured', 4545, 11.5],
         ['a record, kept year after year', 5016, 11.5, 'small'],
         ['what i fear', 5153, 8],
-        ['what holds me together', 6560, 57, '', '#fff0dc'],
+        ['what holds me together', 6800, 55, '', '#fff0dc'],
         ['and then it starts again', 7478, 0, 'centre', '#fff0dc']
       ]
     },
@@ -126,7 +127,32 @@
     // The house, and the woodland that was there first
     var old = [];
     L.trees.forEach(function (t) { branch(old, t[0], t[1], t[2], -Math.PI / 2 + R(-0.1, 0.1), t[3], t[4]); });
-    d.oldTrees = old.join('');
+    // (the calls above only keep the main random sequence steady; the eucalypts below have their own seed)
+    var ts = 4242, trnd = function () { ts = (ts * 16807) % 2147483647; return (ts - 1) / 2147483646; };
+    var TR = function (a, b) { return a + (b - a) * trnd(); };
+    var lv = [[], [], [], []], leaves = [], leafScale = L.W < 800 ? 0.8 : 1;
+    function leafAt(x, y, dir) {
+      var a = dir + TR(-0.7, 0.7), l = TR(13, 24) * leafScale, w = l * 0.17, dx = Math.cos(a) * l, dy = Math.sin(a) * l, nx = -Math.sin(a), ny = Math.cos(a);
+      leaves.push('M' + f(x) + ' ' + f(y) + 'Q' + f(x + dx * 0.5 - nx * w) + ' ' + f(y + dy * 0.5 - ny * w) + ' ' + f(x + dx) + ' ' + f(y + dy) + 'Q' + f(x + dx * 0.5 + nx * w) + ' ' + f(y + dy * 0.5 + ny * w) + ' ' + f(x) + ' ' + f(y) + 'Z');
+    }
+    function grow(x, y, len, ang, dep, maxDep, spread) {
+      var x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len, bend = TR(-0.16, 0.16) * len;
+      lv[Math.min(dep, 3)].push('M' + f(x) + ' ' + f(y) + 'Q' + f((x + x2) / 2 - Math.sin(ang) * bend) + ' ' + f((y + y2) / 2 + Math.cos(ang) * bend) + ' ' + f(x2) + ' ' + f(y2));
+      if (dep >= maxDep || len < 10) {
+        var n = 4 + Math.floor(trnd() * 4);
+        for (var k = 0; k < n; k++) leafAt(x2 + TR(-4, 4), y2 + TR(-3, 3), Math.PI / 2 + TR(-1.1, 1.1));
+        return;
+      }
+      var kids = dep === 0 ? 2 : (trnd() < 0.35 ? 3 : 2);
+      for (var i = 0; i < kids; i++) {
+        var na = ang + TR(-spread, spread) * (dep === 0 ? 1.3 : 1);
+        na = -Math.PI / 2 + (na + Math.PI / 2) * 0.9; // keep the crown reaching up
+        grow(x2, y2, len * TR(0.62, 0.8), na, dep + 1, maxDep, spread);
+      }
+      if (dep >= 2 && trnd() < 0.5) leafAt(x2, y2, Math.PI / 2 + TR(-1.2, 1.2));
+    }
+    L.trees.forEach(function (t) { grow(t[0], t[1], t[2] * 0.95, -Math.PI / 2 + TR(-0.08, 0.08), 0, t[3], t[4]); });
+    d.treeTrunk = lv[0].join(''); d.treeLimbs = lv[1].join(''); d.treeBranches = lv[2].join(''); d.oldTrees = lv[3].join(''); d.treeLeaves = leaves.join('');
     d.house = L.house;
     d.ground = 'M' + L.ground[0] + ' ' + L.ground[2];
     for (var gx0 = L.ground[0] + 20; gx0 <= L.ground[1]; gx0 += 20) d.ground += 'L' + gx0 + ' ' + f(L.ground[2] + R(-3, 3));
@@ -254,7 +280,11 @@
 
   // [key, fill, stroke, width, extra attributes]
   var LAYERS = [
-    ['oldTrees', 'none', '#B49A63', 1.3, 'opacity="0.55"'],
+    ['treeTrunk', 'none', '#5d5347', 5, 'opacity="0.85"'],
+    ['treeLimbs', 'none', '#5d5347', 3, 'opacity="0.85"'],
+    ['treeBranches', 'none', '#665c4f', 1.8, 'opacity="0.8"'],
+    ['oldTrees', 'none', '#6f6556', 1, 'opacity="0.75"'],
+    ['treeLeaves', '#8a9873', 'none', 0, 'opacity="0.72"'],
     ['house', 'none', '#2a2620', 2.4],
     ['ground', 'none', '#2a2620', 1, 'stroke-dasharray="2 7" opacity="0.6"'],
     ['sage', '#e3e6cf', '#c9ccb2', 1],
@@ -277,7 +307,7 @@
     ['gridX', 'none', '#9A6A4F', 1.2],
     ['skyline', 'none', '#2a2620', 1, 'clip-path="url(#gd-skyclip)"'],
     ['dozer', 'none', '#2a2620', 1.6, 'class="gd-dozer"'],
-    ['roots', 'none', '#B49A63', 1.1, 'opacity="0.75"'],
+    ['roots', 'none', '#fff0dc', 1.2, 'opacity="0.5"'],
     ['rings', 'none', '#fff0dc', 0.8, 'opacity="0.22"'],
     ['specks', '#fff0dc', 'none', 0, 'opacity="0.35"'],
     ['seedHead', 'none', '#f6e7c1', 1.7, 'opacity="0.95"']
@@ -296,10 +326,16 @@
       '<filter id="gd-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#gd-sky)"/>' +
       '<g' + (L.ink === false ? '' : ' filter="url(#gd-ink)"') + ' class="gd-layers" fill="none" stroke-linecap="round" stroke-linejoin="round">';
-    LAYERS.forEach(function (Ly) {
-      svg += '<path data-layer="' + Ly[0] + '" d="' + d[Ly[0]] + '" fill="' + Ly[1] + '" stroke="' + Ly[2] + '" stroke-width="' + Ly[3] + '" ' + (Ly[4] || '') + '/>';
-    });
-    svg += '</g><path class="gd-thread" d="' + d.thread + '" fill="none" stroke="#B49A63" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>' +
+    // The eucalypts sit outside the ink filter: their thick lines tear under it, and they are already hand-curved.
+    var TREES = { treeTrunk: 1, treeLimbs: 1, treeBranches: 1, oldTrees: 1, treeLeaves: 1 };
+    var pathOf = function (Ly) { return '<path data-layer="' + Ly[0] + '" d="' + d[Ly[0]] + '" fill="' + Ly[1] + '" stroke="' + Ly[2] + '" stroke-width="' + Ly[3] + '" ' + (Ly[4] || '') + '/>'; };
+    LAYERS.forEach(function (Ly) { if (!TREES[Ly[0]]) svg += pathOf(Ly); });
+    svg += '</g><g class="gd-trees" fill="none" stroke-linecap="round" stroke-linejoin="round">';
+    LAYERS.forEach(function (Ly) { if (TREES[Ly[0]]) svg += pathOf(Ly); });
+    var seedGlyph = '<path d="M0 0V-10M0 -10L-5 -15M0 -10V-17M0 -10L5 -15M0 -10L-6 -11M0 -10L6 -11" stroke="#d2b065" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="0" cy="1" r="2" fill="#c49a3a"/>';
+    var seeds = '';
+    for (var si = 0; si < L.flowers.length * 2; si++) seeds += '<g class="gd-seedfly" opacity="0">' + seedGlyph + '</g>';
+    svg += '</g><g class="gd-seeds">' + seeds + '</g><path class="gd-thread" d="' + d.thread + '" fill="none" stroke="#B49A63" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>' +
       '<circle cx="' + L.seed[0] + '" cy="' + L.seed[1] + '" r="' + (L.seed[2] + 40) + '" fill="url(#gd-glow)"/>' +
       '<path d="' + d.star + '" stroke="#c9573d" stroke-width="2.6" stroke-linecap="round"/><circle cx="' + L.seed[0] + '" cy="' + L.seed[1] + '" r="4" fill="#c9573d"/></svg>';
 
@@ -318,7 +354,13 @@
     el.style.aspectRatio = W + ' / ' + H;
     el.innerHTML = svg + walls + notes;
     el.setAttribute('data-layout', name);
-    dozerRefs = { el: el, L: L, dozer: el.querySelector('.gd-dozer'), rect: el.querySelector('.gd-skyrect') };
+    var srn = 99, sr = function () { srn = (srn * 16807) % 2147483647; return (srn - 1) / 2147483646; };
+    var seedList = [].slice.call(el.querySelectorAll('.gd-seedfly')).map(function (g, i) {
+      var fl = L.flowers[i % L.flowers.length], a = sr() * Math.PI * 2, rr = L.seed[2] * (0.35 + sr() * 0.75);
+      return { g: g, i: i, fx: fl[0] + (sr() - 0.5) * 20, fy: fl[1] - 6, out: fl[1] - 120 - sr() * 220,
+        tx: L.seed[0] + Math.cos(a) * rr, ty: L.seed[1] + Math.sin(a) * rr, iny: L.seed[1] - 380 + sr() * 260, ph: sr() * 6 };
+    });
+    dozerRefs = { el: el, L: L, dozer: el.querySelector('.gd-dozer'), rect: el.querySelector('.gd-skyrect'), seeds: seedList };
     moveDozer();
     el.dispatchEvent(new CustomEvent('gardendrawing:mount', { detail: { layout: name, width: W, height: H } }));
   }
@@ -333,6 +375,26 @@
     var from = F.x0 - 210 * F.dozer, to = F.x1 + 30, x = from + (to - from) * p;
     R.dozer.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + F.ground + ') scale(' + F.dozer + ')');
     R.rect.setAttribute('width', Math.max(0, x).toFixed(1));
+
+    // Seeds blow off the everlastings and out of the frame, then blow back in at the bottom and settle in the seed head.
+    var L = R.L, W = L.W, clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, ease = function (v) { return v * v * (3 - 2 * v); };
+    var flowerY = L.flowers.reduce(function (m, f) { return Math.min(m, f[1]); }, 1e9);
+    var pOut = still ? 1 : clamp((vh * 0.62 - (r.top + flowerY * scale)) / (vh * 0.55));
+    var pIn = still ? 1 : clamp((vh * 1.05 - (r.top + L.seed[1] * scale)) / (vh * 0.5));
+    R.seeds.forEach(function (s, i) {
+      var po = clamp(pOut * 1.5 - i * 0.04), pi = clamp(pIn * 1.5 - (R.seeds.length - i) * 0.03), x, y, rot, show;
+      if (pi > 0) {
+        var e = ease(pi);
+        x = -40 + (s.tx + 40) * e; y = s.iny + (s.ty - s.iny) * e + Math.sin(pi * 7 + s.ph) * 22 * (1 - e);
+        rot = Math.sin(pi * 9 + s.ph) * 40 * (1 - e); show = 1;
+      } else if (po > 0 && po < 1) {
+        var e2 = ease(po);
+        x = s.fx + (W + 60 - s.fx) * e2; y = s.fy + (s.out - s.fy) * e2 + Math.sin(po * 8 + s.ph) * 18;
+        rot = Math.sin(po * 10 + s.ph) * 45; show = 1;
+      } else { x = s.fx; y = s.fy; rot = 0; show = 0; }
+      s.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(' + (W < 800 ? 1.1 : 1.3) + ')');
+      s.g.setAttribute('opacity', show);
+    });
   }
   if (typeof addEventListener === 'function') {
     addEventListener('scroll', function () { if (!dozerTick) { dozerTick = true; requestAnimationFrame(moveDozer); } }, { passive: true });
