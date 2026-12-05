@@ -76,4 +76,7 @@ assert.deepEqual([pub.notes.length, pub.species.length], [0, 0]);
 assert.equal(get({ ...base, admin_token: 'admin-secret', action: 'add_species', species: 'Poa labillardierei' }).ok, true);
 assert.equal(get({ action: 'save_garden_coords', garden_id: GID, lat: '-37.8', lng: '145.0', admin_token: 'admin-secret' }).ok, true);
 
-console.log('PASS steward endpoints refuse missing, wrong-garden and forged sessions; accept steward and admin');
+// No steward upload may be shared by link.
+for (const f of ['Code.gs','FieldRecords.gs','Plants.gs']) assert.ok(!/ANYONE_WITH_LINK|Access\.ANYONE\b/.test(fs.readFileSync('scripts/appsscript/'+f,'utf8')), f+' shares files publicly');
+
+console.log('PASS steward endpoints refuse missing, wrong-garden and forged sessions; accept steward and admin; no public photo links');

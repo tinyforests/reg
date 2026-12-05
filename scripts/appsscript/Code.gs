@@ -787,7 +787,8 @@ function saveClaimPhoto(dataUrl, gardenId, oppId) {
     var folders = DriveApp.getFoldersByName(CLAIM_PHOTO_FOLDER);
     var folder  = folders.hasNext() ? folders.next() : DriveApp.createFolder(CLAIM_PHOTO_FOLDER);
     var file    = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    // Private: the link in the Claims sheet and notification email opens only
+    // for the script owner. Never share steward photos by link.
     return file.getUrl();
   } catch (e) {
     return '';
