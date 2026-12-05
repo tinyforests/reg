@@ -366,6 +366,17 @@ function _validStewardSession(gardenId, sessionToken, ss) {
   return false;
 }
 
+/* Who is calling a steward endpoint for this garden: the steward's email
+   (valid session), 'admin' (ADMIN_TOKEN), or null. Never trusts a client
+   email param -- the email comes from the session record. */
+function _stewardOrAdmin_(gardenId, params, ss) {
+  var stored = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || '';
+  if (stored && String(params.admin_token || '') === stored) return 'admin';
+  var token = safeStr((params.session_token || '').trim(), 160);
+  if (!gardenId || !token) return null;
+  return _routingSteward(gardenId, token, ss);
+}
+
 /* Load a stored record blob (with its precise coords) from the Records sheet. */
 function _recordBlob(gardenId, ss) {
   var sh = ss.getSheetByName('Records');
@@ -1003,6 +1014,9 @@ function handleGetStewardData(params) {
   var gardenId = safeStr((params.garden_id || '').trim(), 40);
   if (!gardenId) return jsonResp({ ok: false, error: 'garden_id required' });
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Steward-added notes and unconfirmed species are the steward's own until
+  // G&S confirms them into the record: public callers get nothing back.
+  if (!_stewardOrAdmin_(gardenId, params, ss)) return jsonResp({ ok: true, notes: [], species: [] });
 
   var notes = [];
   var ns = ss.getSheetByName(STEWARD_NOTES_SHEET);
@@ -1038,6 +1052,9 @@ function handleAddFieldNote(params) {
   if (!gardenId || !title || !notes) return jsonResp({ ok: false, error: 'garden_id, title and notes required' });
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var who = _stewardOrAdmin_(gardenId, params, ss);
+  if (!who) return jsonResp({ ok: false, error: 'Not authorised', reauth: true });
+  if (who !== 'admin') email = who;
   var sheet = ss.getSheetByName(STEWARD_NOTES_SHEET);
   if (!sheet) {
     sheet = ss.insertSheet(STEWARD_NOTES_SHEET);
@@ -1299,6 +1316,9 @@ function handleAddSpecies(params) {
   if (!gardenId || !species) return jsonResp({ ok: false, error: 'garden_id and species required' });
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var who = _stewardOrAdmin_(gardenId, params, ss);
+  if (!who) return jsonResp({ ok: false, error: 'Not authorised', reauth: true });
+  if (who !== 'admin') email = who;
   var sheet = ss.getSheetByName(STEWARD_SPECIES_SHEET);
   if (!sheet) {
     sheet = ss.insertSheet(STEWARD_SPECIES_SHEET);
@@ -1432,6 +1452,9 @@ function handleSetLogVisibility(params) {
   if (!gardenId || isNaN(idx)) return jsonResp({ ok: false, error: 'garden_id and entry_index required' });
 
   var ss    = SpreadsheetApp.getActiveSpreadsheet();
+  var who   = _stewardOrAdmin_(gardenId, params, ss);
+  if (!who) return jsonResp({ ok: false, error: 'Not authorised', reauth: true });
+  if (who !== 'admin') email = who;
   var sheet = ss.getSheetByName(LOG_VIS_SHEET);
   if (!sheet) {
     sheet = ss.insertSheet(LOG_VIS_SHEET);
@@ -1468,6 +1491,8 @@ function handleSaveGardenCoords(params) {
   var address  = safeStr(params.address  || '', 200);
 
   if (!gardenId)          return jsonResp({ok: false, error: 'garden_id is required'});
+  var stored = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || '';
+  if (!stored || String(params.admin_token || '') !== stored) return jsonResp({ok: false, error: 'Not authorised'});
   if (isNaN(lat) || isNaN(lng)) return jsonResp({ok: false, error: 'lat and lng must be numbers'});
   if (lat < -44 || lat > -10 || lng < 112 || lng > 155)
     return jsonResp({ok: false, error: 'Coordinates outside Australia'});

@@ -1343,7 +1343,8 @@ function saveCoords(key, lat, lng) {
            + '&garden_id=' + encodeURIComponent(_loadedRecord.garden_id)
            + '&lat='       + lat.toFixed(6)
            + '&lng='       + lng.toFixed(6)
-           + '&address='   + encodeURIComponent(address);
+           + '&address='   + encodeURIComponent(address)
+           + '&admin_token=' + encodeURIComponent(_erAdminToken);
     fetch(ER_APPS_ENDPOINT + '?' + qs)
       .then(function(r) { return r.json(); })
       .then(function(d) { if (disp && d.ok) disp.textContent += ' — saved to sheet'; })

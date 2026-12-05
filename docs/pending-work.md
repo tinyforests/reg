@@ -4,6 +4,17 @@ Known unfinished items. Move items out of this file as they complete (and into t
 
 ## High priority
 
+### Backend hardening — rollout and follow-ups (5 Dec 2026)
+
+See [backend-operations.md](backend-operations.md). To finish the rollout: set the three deploy secrets, run the workflow in `check` mode, reconcile any drift, then deploy. Then run `installBackupTrigger()` once in the editor. Until the deploy runs, the steward-endpoint auth exists only in the repo.
+
+Follow-ups found in the same audit:
+- Claim photos (`saveClaimPhoto`) are shared `ANYONE_WITH_LINK`. Anyone holding a link sees a steward's garden photo. Move them to private, served through the session-gated backend.
+- The admin token travels in GET query strings (`assess.html`, `reg-private-details.js`), so it lands in browser history and Google request logs. It is also one static token that never expires and has no attempt limit. Move admin calls to POST, add a failed-attempt limit, and rotate the token.
+- `scripts/test_enrolment_flow.cjs` fails on main: it slices `enrol/index.html` by markers that have moved. Repair it and add it back to CI.
+- Off-account backup: the nightly copies stay in the same Google account.
+- Bus factor: the script, the sheet and the deploy credentials all sit under one Google account. Add Natasha as an editor on the script and the sheet.
+
 ### Badge catalogue: duplicate fauna award
 
 Badge catalogue: `fauna_record` and `amphibian_active` fire on the same `>=1`-fauna

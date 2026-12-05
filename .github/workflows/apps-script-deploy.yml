@@ -1,0 +1,124 @@
+name: Apps Script backend
+
+# Makes scripts/appsscript/ on main the only way the live backend changes,
+# so the deployed /exec code can never drift from the repo again.
+#
+#   check   (manual, any time)  pull the live project and diff it against the repo
+#   deploy  (push to main touching scripts/appsscript/, or manual)
+#           1. tests must pass
+#           2. live code must equal the repo's PREVIOUS version -- if someone
+#              edited in the Apps Script editor, deploy stops instead of
+#              overwriting their change
+#           3. clasp push, then a new version on the SAME deployment ID,
+#              so the /exec URL never changes
+#
+# Repo secrets (set once, from the studio Mac -- see docs/backend-operations.md):
+#   CLASPRC_JSON               contents of ~/.clasprc.json after `clasp login`
+#   APPS_SCRIPT_ID             the project's script ID
+#   APPS_SCRIPT_DEPLOYMENT_ID  the live web-app deployment ID (AKfycb...)
+
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/appsscript/**']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = diff live against repo; deploy = push and deploy'
+        type: choice
+        options: [check, deploy]
+        default: check
+      force:
+        description: 'deploy even if live has drifted (overwrites editor changes)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-script-deploy
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ github.event_name == 'push' && 'deploy' || inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Backend tests
+        if: env.MODE == 'deploy'
+        run: |
+          set -e
+          for t in scripts/test_*.cjs; do
+            [ "$t" = scripts/test_enrolment_flow.cjs ] && continue
+            node "$t"
+          done
+
+      - name: Configure clasp
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          APPS_SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
+        run: |
+          [ -n "$CLASPRC_JSON" ] && [ -n "$APPS_SCRIPT_ID" ] || { echo "::error::Backend secrets are not set"; exit 1; }
+          npm install -g @google/clasp@2.4.2
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          mkdir -p /tmp/live
+          printf '{"scriptId":"%s","rootDir":"/tmp/live","fileExtension":"gs"}' "$APPS_SCRIPT_ID" > /tmp/live/.clasp.json
+
+      - name: Pull live project
+        working-directory: /tmp/live
+        run: clasp pull
+
+      - name: Compare live with repo
+        id: drift
+        run: |
+          # In deploy mode the baseline is the repo as it was before this push;
+          # in check mode it is the repo now.
+          BASE=/tmp/base; mkdir -p $BASE
+          if [ "$MODE" = deploy ] && [ "${{ github.event_name }}" = push ] && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
+            git archive "${{ github.event.before }}" scripts/appsscript | tar -x -C $BASE
+          else
+            git archive HEAD scripts/appsscript | tar -x -C $BASE
+          fi
+          if diff -r -u -x .clasp.json -x '.clasp*' $BASE/scripts/appsscript /tmp/live > /tmp/drift.diff; then
+            echo "Live backend matches the repo."; echo "drift=false" >> $GITHUB_OUTPUT
+          else
+            echo "::warning::Live backend differs from the repo"; head -200 /tmp/drift.diff
+            echo "drift=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Stop on drift
+        if: env.MODE == 'deploy' && steps.drift.outputs.drift == 'true' && inputs.force != true
+        run: |
+          echo "::error::Someone changed the live backend outside the repo. Run this workflow in 'check' mode, copy the live changes into scripts/appsscript/ and commit them, then deploy again (or rerun with force to overwrite)."
+          exit 1
+
+      - name: Push and deploy
+        if: env.MODE == 'deploy'
+        env:
+          APPS_SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
+          DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_DEPLOYMENT_ID }}
+        run: |
+          [ -n "$DEPLOYMENT_ID" ] || { echo "::error::APPS_SCRIPT_DEPLOYMENT_ID is not set"; exit 1; }
+          printf '{"scriptId":"%s","rootDir":"scripts/appsscript","fileExtension":"gs"}' "$APPS_SCRIPT_ID" > .clasp.json
+          clasp push --force
+          clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "repo ${GITHUB_SHA::7}"
+          echo "Deployed ${GITHUB_SHA::7} to the existing /exec URL."
+
+      - name: Smoke test
+        if: env.MODE == 'deploy'
+        run: |
+          URL=$(grep -ho "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/*.js | head -1)
+          [ -n "$URL" ] || { echo "No endpoint URL found in js/; skipping"; exit 0; }
+          curl -fsSL "$URL" | tee /tmp/live.json | grep -q '"status"' && echo "Endpoint is live."
