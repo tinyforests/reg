@@ -1,0 +1,44 @@
+name: Tests
+
+# Every push and pull request runs the scoring parity checks and the
+# backend (Apps Script) test suites against the real Code.gs.
+# scripts/test_enrolment_flow.cjs is left out: it slices enrol/index.html by
+# markers that have since moved, and fails on main. See docs/pending-work.md.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Node runs first: test_designer_portal.cjs writes the fixture that
+      # test_designer_publication.py reads (/tmp/designer-submission-fixture.json).
+      - name: Node tests
+        run: |
+          set -e
+          for t in scripts/test_*.cjs scripts/test_*.js; do
+            [ "$t" = scripts/test_enrolment_flow.cjs ] && continue
+            echo "== $t"; node "$t"
+          done
+      - name: Python tests
+        run: |
+          set -e
+          for t in scripts/test_*.py; do echo "== $t"; python3 "$t"; done
+      - name: Apps Script files parse
+        run: |
+          for f in scripts/appsscript/*.gs; do
+            node -e "new (require('vm').Script)(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"
+          done

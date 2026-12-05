@@ -98,6 +98,7 @@ If there is no test or precedent to confirm intent, surface the conflict before 
 | Field note conventions and documentary methodology | `/docs/field-notes-method.md` |
 | Yield calculation, eligibility, revenue language rules | `/docs/revenue-and-yield-rules.md` |
 | Current registry state — gardens, species, councils | `/docs/current-state.md` |
+| Backend deploys, backups, endpoint access | `/docs/backend-operations.md` |
 | Known unfinished work | `/docs/pending-work.md` |
 | Establishment, field checks, self-verification disclosure | `/docs/establishment-and-measurement.md` |
 | Decision log | `/docs/decisions-log.md` |
