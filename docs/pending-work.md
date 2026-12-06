@@ -4,6 +4,19 @@ Known unfinished items. Move items out of this file as they complete (and into t
 
 ## High priority
 
+### Demand snapshot refresh — 6 Dec 2026
+
+The lookup dashboards now read the published date/EVC snapshot. Before the next
+refresh, configure `EVC_LOOKUP_SHEET_ID` privately and provide the existing service
+account or Application Default Credentials required by `scripts/refresh_demand.py`.
+The current snapshot is retained until an authenticated refresh succeeds. Future
+exports include per-EVC and per-month counts; existing date/EVC snapshots remain
+compatible. Displays identify the snapshot date and whole-network scope.
+
+Council-level lookup demand and geographic lookup views are unavailable from this
+data contract. Do not infer them from EVC names or present network counts as council
+counts. Any future geographic aggregate needs a separately reviewed data contract.
+
 ### Badge catalogue: duplicate fauna award
 
 Badge catalogue: `fauna_record` and `amphibian_active` fire on the same `>=1`-fauna

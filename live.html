@@ -5,40 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Demand Signal · Ecological Registry</title>
 
-<!-- ============================================================
-     CONFIG  —  edit these three values, then deploy.
-     Setup (one-time):
-       1. console.cloud.google.com → enable "Google Sheets API"
-       2. Create an API key. For production, restrict it to the
-          Sheets API and add an HTTP-referrer restriction for
-          ecologicalregistry.org (leave unrestricted while testing
-          from a local file, or the preview origin will be blocked).
-       3. Open the log sheet → Share → "Anyone with the link:
-          Viewer". The key can only read a link-viewable sheet.
-     ============================================================ -->
-<script>
-  const CONFIG = {
-    SHEET_ID: '1Em5FvJhUyCIVLOFYtcmjXUFK--6QZDh452F6NcXDAiQ',
-    RANGE:    'A:G',                 // first tab, all seven columns
-    // SECURITY: this is a browser-side key — on a static (GitHub Pages) site it is
-    // ALWAYS public. Secrecy is impossible; RESTRICTION is the protection. Before
-    // pasting a key here you MUST, in Google Cloud Console, restrict it to:
-    //   (1) the Google Sheets API only, and
-    //   (2) an HTTP-referrer allowlist of ecologicalregistry.org
-    // The old key (AIzaSy…9QUc) was exposed in this public repo and has been
-    // ROTATED OUT — deleted/replaced in Cloud Console, so its history copy is dead.
-    // This replacement is restricted to the Google Sheets API + ecologicalregistry.org
-    // referrers, so its (necessarily public) value can only read this one sheet from
-    // the site's own pages.
-    API_KEY:  'AIzaSyCXkw3I7Nu30ah6QReS9PEr_8cerNE2p88',
-  };
-</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
 <style>
   :root{
@@ -50,7 +20,7 @@
     --line:rgba(180,154,99,.45);   /* brass hairline              */
     --line-dark:rgba(255,240,220,.18);
   }
-  *{box-sizing:border-box;border-radius:0}
+  *{box-sizing:border-box;border-radius:0!important}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0;background:var(--beige);color:var(--green);
@@ -93,7 +63,7 @@
   }
   .hero .meta div{font-family:"IBM Plex Mono",monospace;font-size:12px;color:rgba(255,240,220,.7)}
   .hero .meta b{display:block;font-size:19px;color:var(--beige);font-weight:500;margin-top:3px}
-  .live-dot{display:inline-block;width:7px;height:7px;background:var(--signal);margin-right:7px;vertical-align:middle;animation:pulse 2.4s infinite}
+  .snapshot-dot{display:inline-block;width:7px;height:7px;background:var(--signal);margin-right:7px;vertical-align:middle}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
   /* ---------- STAT TILES ---------- */
@@ -127,30 +97,15 @@
 
   .two-col{display:grid;grid-template-columns:1fr 1fr;gap:52px}
 
-  /* ---------- channel split ---------- */
-  .split{display:flex;height:44px;border:1px solid var(--line);margin:8px 0 18px}
-  .split .seg{display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--beige);transition:flex-basis .7s ease}
-  .seg.direct{background:var(--green)}
-  .seg.referral{background:var(--signal);color:var(--green)}
-  .legend{display:flex;gap:22px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-soft)}
-  .legend i{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:middle}
-
-  /* ---------- map ---------- */
-  #map{height:440px;width:100%;border:1px solid var(--line);background:#e9e2d3;filter:saturate(.85)}
-  .map-note{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-soft);margin-top:12px}
-  .leaflet-container{font-family:"IBM Plex Mono",monospace;background:#e9e2d3}
-  .leaflet-popup-content-wrapper,.leaflet-popup-tip{border-radius:0;background:var(--green);color:var(--beige)}
-  .leaflet-popup-content{font-family:"IBM Plex Mono",monospace;font-size:12px;margin:12px 14px}
-
-  /* ---------- controls / footer ---------- */
   .controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
-  .toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--green);user-select:none}
-  .toggle input{position:absolute;opacity:0}
-  .toggle .box{width:34px;height:18px;border:1px solid var(--green);position:relative;transition:background .2s}
-  .toggle .box::after{content:"";position:absolute;top:1px;left:1px;width:14px;height:14px;background:var(--green);transition:transform .2s}
-  .toggle input:checked + .box{background:var(--signal);border-color:var(--signal)}
-  .toggle input:checked + .box::after{transform:translateX(16px);background:var(--beige)}
-  .hidden-count{color:var(--ink-soft)}
+  .scope-note{padding:24px;border:1px solid var(--line);font-size:15px}
+  .scope-note h3{font-size:16px;margin:0 0 10px}
+  .scope-note p{margin:0 0 12px;color:var(--ink-soft)}
+  .scope-note p:last-child{margin-bottom:0}
+  .chart{overflow-x:auto;padding-top:25px}
+  .bar{min-width:42px}
+  .bar-labels span{min-width:42px}
+  .bar-row,.bar-labels{min-width:var(--chart-width,0)}
 
   footer{padding:40px 0 64px;color:var(--ink-soft);font-size:13px}
   footer .rule{height:1px;background:var(--line);margin-bottom:22px}
@@ -161,9 +116,6 @@
   .state{padding:80px 0;text-align:center}
   .state h2{font-family:"Fraunces",serif;font-weight:500;font-size:24px;margin:0 0 12px}
   .state p{color:var(--ink-soft);max-width:52ch;margin:0 auto 8px}
-  .setup{max-width:640px;margin:26px auto 0;text-align:left;border:1px solid var(--line);padding:26px}
-  .setup ol{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
-  .setup code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:rgba(122,158,95,.14);padding:2px 5px}
   .skeleton{animation:sk 1.3s infinite;background:rgba(61,69,53,.08)}
   @keyframes sk{0%,100%{opacity:.5}50%{opacity:1}}
   .err{color:#8a3a2f}
@@ -179,8 +131,6 @@
   <link rel="stylesheet" href="/assets/css/registry-pages.css" />
 </head>
 <body class="reg-ui reg-ui-live">
-
-<!-- ===================== HERO ===================== -->
 <header class="hero">
   <svg class="rings" viewBox="0 0 460 460" aria-hidden="true">
     <circle cx="230" cy="230" r="60"/><circle cx="230" cy="230" r="110"/>
@@ -188,446 +138,172 @@
   </svg>
   <div class="wrap">
     <div class="eyebrow">Ecological Registry · Public Data</div>
-    <h1>Where Melbourne<br>is looking.</h1>
-    <p class="lede">Every ecological vegetation class lookup across the Find My EVC network, mapped as it happens. A live read on where the appetite for indigenous planting is growing.</p>
-    <div class="meta">
-      <div><span class="live-dot"></span>Status<b id="m-status">Connecting…</b></div>
-      <div>Shown since<b id="m-since">—</b></div>
-      <div>Latest included lookup<b id="m-last">—</b></div>
-      <div>Feed checked<b id="m-refreshed" class="mono">—</b></div>
+    <h1>A record of<br>ecological curiosity.</h1>
+    <p class="lede">Ecological vegetation class lookups across the Find My EVC network, grouped by month and vegetation community. A dated snapshot of interest in what belongs.</p>
+    <div class="meta" aria-live="polite">
+      <div><span class="snapshot-dot"></span>Status<b id="m-status">Loading snapshot…</b></div>
+      <div>First included date<b id="m-since">—</b></div>
+      <div>Latest included date<b id="m-last">—</b></div>
+      <div>Snapshot published<b id="m-refreshed" class="mono">—</b></div>
     </div>
   </div>
 </header>
 
-<!-- ===================== APP ===================== -->
 <main id="app">
-  <div class="state" id="loading">
-    <div class="wrap">
-      <h2>Reading the registry…</h2>
-      <p>Pulling the lookup log from Google Sheets.</p>
-    </div>
-  </div>
+  <div class="state"><div class="wrap">
+    <h2>Reading the public snapshot…</h2>
+    <p>Loading lookup totals by date and vegetation community.</p>
+  </div></div>
 </main>
 
 <template id="tpl-dash">
-  <!-- tiles -->
   <div class="wrap">
     <div class="tiles">
-      <div class="tile"><div class="n mono" data-t="total">—</div><div class="k">Lookups shown</div><div class="sub" data-t="totalsub"></div></div>
-      <div class="tile"><div class="n mono" data-t="direct">—</div><div class="k">Direct searches</div><div class="sub" data-t="directsub"></div></div>
-      <div class="tile"><div class="n mono" data-t="evcs">—</div><div class="k">Distinct EVCs</div><div class="sub">of ~300 statewide</div></div>
-      <div class="tile"><div class="n mono" data-t="lgas">—</div><div class="k">LGAs reached</div><div class="sub" data-t="lgasub"></div></div>
+      <div class="tile"><div class="n mono" data-t="total">—</div><div class="k">Recorded lookups</div><div class="sub">Derived from the published snapshot</div></div>
+      <div class="tile"><div class="n mono" data-t="evcs">—</div><div class="k">Distinct EVCs</div><div class="sub">Vegetation communities recorded</div></div>
+      <div class="tile"><div class="n mono" data-t="months">—</div><div class="k">Months with lookups</div><div class="sub">Within the published period</div></div>
+      <div class="tile"><div class="n mono" data-t="days">—</div><div class="k">Days with lookups</div><div class="sub">Within the published period</div></div>
     </div>
   </div>
-
-  <!-- controls -->
   <section style="padding:22px 0;border-bottom:none">
     <div class="wrap controls">
-      <label class="toggle">
-        <input type="checkbox" id="filter-studio" checked>
-        <span class="box"></span>
-        Exclude studio calibration pings
-      </label>
-      <span class="hidden-count mono" id="hidden-count"></span>
-      <button id="refresh-now" type="button" style="border:1px solid var(--green);background:transparent;color:inherit;padding:10px 16px;cursor:pointer;font:12px 'IBM Plex Sans',sans-serif">Refresh now</button>
+      <button id="refresh-now" type="button" style="border:1px solid var(--green);background:transparent;color:inherit;padding:10px 16px;cursor:pointer;font:12px 'IBM Plex Sans',sans-serif">Check for a newer snapshot</button>
+      <span class="mono" style="font-size:12px;color:var(--ink-soft)">Snapshot totals, updated when a new export is published.</span>
     </div>
   </section>
-
-  <!-- month trend -->
   <section>
     <div class="wrap">
-      <div class="eyebrow">Volume</div>
+      <div class="eyebrow">Volume · Derived</div>
       <h2 class="section">Lookups over time</h2>
-      <p class="section-note">Monthly lookups for the selected studio filter. Explicit tests and the November–December 2025 calibration period remain excluded.</p>
-      <div class="chart">
+      <p class="section-note">Counts of published lookup records grouped by calendar month. Repeat lookups count separately.</p>
+      <div class="chart" role="img" aria-label="Monthly recorded lookup counts">
         <div class="bar-row" data-c="bars"></div>
         <div class="bar-labels" data-c="labels"></div>
       </div>
+      <p class="section-note" data-c="empty" hidden>No lookup records are included in this snapshot.</p>
     </div>
   </section>
-
-  <!-- two-col: EVC + LGA -->
   <section>
     <div class="wrap two-col">
       <div>
-        <div class="eyebrow">Habitat</div>
+        <div class="eyebrow">Habitat · Derived</div>
         <h2 class="section">Most-searched EVCs</h2>
-        <p class="section-note">Which vegetation communities people are looking up.</p>
+        <p class="section-note">The eight most frequently recorded vegetation communities.</p>
         <ul class="rank" data-c="evc"></ul>
       </div>
-      <div>
-        <div class="eyebrow">Geography</div>
-        <h2 class="section">Reach by council</h2>
-        <p class="section-note">Approximate Victorian council grouping from recorded locations. Lookups without an identified council remain unassigned.</p>
-        <ul class="rank" data-c="lga"></ul>
-      </div>
+      <aside class="scope-note">
+        <h3>What these counts describe</h3>
+        <p>Each count is a lookup record, not a distinct person, property or registered garden. The snapshot carries a date and vegetation community for each record.</p>
+        <p>Location maps, council totals and referral breakdowns are unavailable in this view. The published records do not carry the information needed to calculate them.</p>
+        <p>Studio and test activity cannot be distinguished here. Counts describe the published snapshot and should not be read as a measure of organic demand.</p>
+      </aside>
     </div>
   </section>
-
-  <!-- channel split -->
-  <section>
-    <div class="wrap">
-      <div class="eyebrow">Where they came from</div>
-      <h2 class="section">Direct vs referral</h2>
-      <p class="section-note">Direct searches versus lookups routed in from the Find My EVC and Find My Native Plants tools.</p>
-      <div class="split" data-c="split"></div>
-      <div class="legend">
-        <span><i style="background:var(--green)"></i>Direct <b class="mono" data-c="ld"></b></span>
-        <span><i style="background:var(--signal)"></i>Referral <b class="mono" data-c="lr"></b></span>
-      </div>
-      <ul class="rank" data-c="sources" style="margin-top:22px;max-width:520px"></ul>
-    </div>
-  </section>
-
-  <!-- map -->
-  <section>
-    <div class="wrap">
-      <div class="eyebrow">Demand map</div>
-      <h2 class="section">Every located lookup</h2>
-      <p class="section-note">Rings scale with lookup volume at each point — the Registry's concentric geometry, drawn from the data.</p>
-      <div id="map"></div>
-      <p class="map-note" data-c="mapnote"></p>
-    </div>
-  </section>
-
-  <footer>
-    <div class="wrap">
-      <div class="rule"></div>
-      <p class="mono" data-c="foot"></p>
-      <p class="mono">Source · Find My EVC lookup log &nbsp;|&nbsp; Ecological Registry · ecologicalregistry.org<br>
-      Explicit test rows and the November–December 2025 calibration period are always excluded. The studio toggle controls the two documented studio clusters.<br>
-      Council boundaries: <a href="https://plan-gis.mapshare.vic.gov.au/arcgis/rest/services/Planning/VicPlan_Other/MapServer/1">State of Victoria · VicPlan / Vicmap Admin</a>, snapshot 12 Oct 2026. Grouping is approximate, not a cadastral determination.</p>
-    </div>
-  </footer>
+  <footer><div class="wrap">
+    <div class="rule"></div>
+    <p class="mono" data-c="foot"></p>
+    <p class="mono">Derived totals: one count per published lookup record, grouped by date and EVC.<br>
+    Source · Find My EVC network public snapshot · Ecological Registry</p>
+    <p><a href="/home/">Explore the Ecological Registry →</a></p>
+  </div></footer>
 </template>
 
+<script src="/js/evc-demand.js"></script>
 <script>
-/* ============================================================
-   Months excluded from every figure on this page (YYYY-MM).
-   Applied at the source, before any other filtering — these
-   rows never enter the dataset, so they stay hidden whether or
-   not the studio toggle is on.
-   ============================================================ */
-const EXCLUDE_MONTHS = ['2025-11','2025-12'];
-
-/* ============================================================
-   Studio / dev clusters to exclude (organic-demand filter).
-   These two points each repeat dozens of times — calibration,
-   not organic traffic. Proximity in metres. 'test' rows always drop.
-   ============================================================ */
-const STUDIO_CLUSTERS = [
-  {lat:-37.8060, lng:145.0830, r:150},  // Balwyn Rd / Nungerner cluster
-  {lat:-37.8229, lng:145.0449, r:150},  // Auburn Rd, Hawthorn studio
-];
-
+const REFRESH_MS = 60000;
 const fmt = n => n.toLocaleString('en-AU');
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-function haversine(a,b,c,d){
-  const R=6371000,t=x=>x*Math.PI/180;
-  const dLat=t(c-a),dLng=t(d-b);
-  const s=Math.sin(dLat/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dLng/2)**2;
-  return 2*R*Math.asin(Math.sqrt(s));
-}
-function isStudio(lat,lng){
-  if(!isFinite(lat)||!isFinite(lng))return false;
-  return STUDIO_CLUSTERS.some(c=>haversine(lat,lng,c.lat,c.lng)<=c.r);
-}
-function parseDate(s){
-  const text=String(s||'').trim();
-  if(/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(text)) {
-    const date=new Date(text);return isFinite(date.getTime())?date:null;
-  }
-  // Google Forms timestamps in this source are M/D/YYYY, Melbourne wall time.
-  const m=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-  if(!m)return null;
-  const values=[+m[3],+m[1]-1,+m[2],+m[4],+m[5],+(m[6]||0)];
-  const check=new Date(Date.UTC(...values));
-  if(check.getUTCFullYear()!==values[0]||check.getUTCMonth()!==values[1]||check.getUTCDate()!==values[2]||values[3]>23||values[4]>59||values[5]>59)return null;
-  const desired=check.getTime();let utc=desired;
-  const formatter=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-  for(let i=0;i<2;i++){
-    const parts=Object.fromEntries(formatter.formatToParts(new Date(utc)).filter(p=>p.type!=='literal').map(p=>[p.type,+p.value]));
-    const actual=Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute,parts.second);
-    utc+=desired-actual;
-  }
-  return new Date(utc);
-}
-function monthKey(date){return new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit'}).format(date).replace(/^(\d{2})\/(\d{4})$/,'$2-$1');}
-
-let COUNCILS=null;
-const COUNCIL_CACHE=new Map();
-function prepareCouncils(data){
-  if(data.type!=='FeatureCollection'||!data.features?.length)throw new Error('Council boundaries unavailable');
-  return data.features.map(f=>{
-    const polygons=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];
-    const points=polygons.flat(2);
-    return {name:f.properties.name,polygons,bounds:[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]};
-  });
-}
-async function loadCouncils(signal){
-  if(COUNCILS)return;
-  const response=await fetch('/data/live-victorian-lgas.geojson',{cache:'no-cache',signal});
-  if(!response.ok)throw new Error('Council boundaries unavailable');
-  COUNCILS=prepareCouncils(await response.json());COUNCIL_CACHE.clear();
-}
-function inRing(x,y,ring){
-  let inside=false;
-  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
-    const [xi,yi]=ring[i],[xj,yj]=ring[j];
-    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
-  }
-  return inside;
-}
-function locatedCouncil(lat,lng){
-  if(!COUNCILS||!isFinite(lat)||!isFinite(lng))return null;
-  const key=lat+','+lng;if(COUNCIL_CACHE.has(key))return COUNCIL_CACHE.get(key);
-  const match=COUNCILS.find(c=>lng>=c.bounds[0]&&lat>=c.bounds[1]&&lng<=c.bounds[2]&&lat<=c.bounds[3]&&c.polygons.some(p=>inRing(lng,lat,p[0])&&!p.slice(1).some(h=>inRing(lng,lat,h))));
-  const name=match?.name||null;COUNCIL_CACHE.set(key,name);return name;
-}
-
-function parseCouncil(addr){
-  const m=String(addr).match(/(?:City|Shire|Rural City|Borough) of ([^,]+)/);
-  return m?m[1].trim():null;
-}
-function referralSource(addr){
-  const a=String(addr).toLowerCase();
-  if(a.includes('findmynativeplants'))return'Find My Native Plants';
-  if(a.includes('findmyevc'))return'Find My EVC';
-  if(a.includes('referral'))return'Other referral';
-  return null;
-}
-
-const REFRESH_MS = 60000;
-let loading = false, refreshTimer, lastSuccess = null;
-let SOURCE_ROWS=0, SOURCE_IGNORED=0;
-let RAW=[];  // cleaned base rows (test dropped, excluded months dropped, studio flagged)
+let loading = false, refreshTimer, lastSuccess = null, snapshot = null;
 
 async function load(){
-  if(CONFIG.API_KEY==='YOUR_API_KEY') return showSetup();
   if(loading || document.hidden) return;
   loading = true;
-  const refreshButton=document.getElementById('refresh-now');if(refreshButton)refreshButton.disabled=true;
+  const button=document.getElementById('refresh-now');if(button)button.disabled=true;
   clearTimeout(refreshTimer);
-  document.getElementById('m-status').textContent = lastSuccess ? 'Refreshing…' : 'Connecting…';
-  const controller = new AbortController();
-  const timeout = setTimeout(()=>controller.abort(), 20000);
-  try {
-    const url=`https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}/values/${encodeURIComponent(CONFIG.RANGE)}?key=${CONFIG.API_KEY}`;
-    const [sheet,boundaries]=await Promise.allSettled([fetch(url,{cache:'no-store',signal:controller.signal}),loadCouncils(controller.signal)]);
-    if(sheet.status==='rejected')throw sheet.reason;
-    const res=sheet.value;
-    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||('HTTP '+res.status));}
-    const json=await res.json();
-
-    const rows=(json.values||[]).slice(1); // drop header
-    SOURCE_ROWS=rows.filter(r=>String(r[0]||'').trim()).length;
-    RAW=rows.map(r=>{
-      const [ts,addr='',lat='',lng='',code='',name='',src='']=r;
-      const d=parseDate(ts);
-      const la=parseFloat(lat), ln=parseFloat(lng);
-      const isTest=String(addr).toLowerCase()==='test'||String(lat).toLowerCase()==='test';
-      const ref=referralSource(addr)||(String(src).toLowerCase().includes('referral')?referralSource(src):null);
-      return {
-        date:d, addr, lat:la, lng:ln,
-        hasGeo:isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180&&!(la===0&&ln===0),
-        code:String(code).trim(), name:String(name).trim(),
-        src:String(src).trim().toLowerCase(),
-        isTest, isReferral:!!ref, refSource:ref,
-        council:locatedCouncil(la,ln)||parseCouncil(addr),
-        month:d?monthKey(d):null,
-      };
-    }).filter(r=>r.date && !r.isTest && !EXCLUDE_MONTHS.includes(r.month) && (r.code||r.hasGeo));
-
-    SOURCE_IGNORED=SOURCE_ROWS-RAW.length;
-    RAW.forEach(r=>r.isStudio=isStudio(r.lat,r.lng));
-    if(!document.getElementById('filter-studio')) mount();
-    lastSuccess = new Date();
+  document.getElementById('m-status').textContent=lastSuccess ? 'Checking snapshot…' : 'Loading snapshot…';
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+    snapshot=await EVCDemand.load({signal:controller.signal});
+    if(!document.getElementById('refresh-now'))mount();
+    lastSuccess=new Date();
     render();
-    document.getElementById('m-status').textContent='Live · updates every minute';
-  } catch(err) {
-    if(lastSuccess) {
-      document.getElementById('m-status').textContent='Update failed · retrying';
-    } else {
-      showError(err.name === 'AbortError' ? 'The connection timed out. Retrying automatically.' : err.message);
+    document.getElementById('m-status').textContent='Published snapshot';
+  }catch(err){
+    if(lastSuccess){
+      document.getElementById('m-status').textContent='Update failed · showing saved snapshot';
+    }else{
+      showError();
     }
-  } finally {
+  }finally{
     clearTimeout(timeout);
-    loading = false;
+    loading=false;
     const button=document.getElementById('refresh-now');if(button)button.disabled=false;
-    refreshTimer = setTimeout(load, REFRESH_MS);
+    refreshTimer=setTimeout(load,REFRESH_MS);
   }
 }
 
 function render(){
-  const excludeStudio=document.getElementById('filter-studio')?.checked ?? true;
-  const rows=RAW.filter(r=>excludeStudio ? !r.isStudio : true);
-  const hidden=RAW.length-rows.length;
+  document.getElementById('m-since').textContent=snapshot.date_from ? EVCDemand.dateLabel(snapshot.date_from) : '—';
+  document.getElementById('m-last').textContent=snapshot.date_to ? EVCDemand.dateLabel(snapshot.date_to) : '—';
+  document.getElementById('m-refreshed').textContent=EVCDemand.dateLabel(snapshot.generated);
+  set('total',fmt(snapshot.total));
+  const evcCount=new Set(snapshot.lookups.filter(r=>r.evc_code!=='').map(r=>String(r.evc_code))).size;
+  set('evcs',fmt(evcCount));
+  set('months',fmt(snapshot.by_month.length));
+  set('days',fmt(new Set(snapshot.lookups.map(r=>r.date)).size));
 
-  // meta
-  const dates=rows.map(r=>r.date).sort((a,b)=>a-b);
-  document.getElementById('m-since').textContent=dates[0]?.toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',month:'short',year:'numeric'})||'—';
-  document.getElementById('m-last').textContent=dates.at(-1)?.toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})||'—';
-  document.getElementById('m-refreshed').textContent=lastSuccess?.toLocaleTimeString('en-AU',{timeZone:'Australia/Melbourne',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})||'—';
-
-  const direct=rows.filter(r=>!r.isReferral);
-  const referral=rows.filter(r=>r.isReferral);
-  const evcSet=new Set(rows.filter(r=>r.code).map(r=>r.code));
-  const lgaSet=new Set(rows.filter(r=>r.council).map(r=>r.council));
-
-  set('total',fmt(rows.length));
-  set('totalsub',excludeStudio ? (hidden?`${fmt(hidden)} studio lookups hidden`:'No studio matches hidden') : 'Studio filter off');
-  set('direct',fmt(direct.length));
-  set('directsub',`${Math.round(direct.length/rows.length*100)||0}% of volume`);
-  set('evcs',fmt(evcSet.size));
-  set('lgas',fmt(lgaSet.size));
-  set('lgasub',`${fmt(rows.filter(r=>r.council).length)} assigned · ${fmt(rows.filter(r=>!r.council).length)} unassigned`);
-
-  document.getElementById('hidden-count').textContent =
-    excludeStudio ? `— ${fmt(hidden)} studio calibration rows hidden` : '— showing all rows including studio pings';
-
-  // month trend
-  const byMonth={};
-  rows.forEach(r=>{if(r.month)byMonth[r.month]=(byMonth[r.month]||0)+1;});
-  const months=Object.keys(byMonth).sort();
-  const max=Math.max(1,...Object.values(byMonth));
-  const bars=q('[data-c="bars"]'), labels=q('[data-c="labels"]');
+  const months=snapshot.by_month;
+  const max=Math.max(1,...months.map(m=>m.count));
+  const bars=q('[data-c="bars"]'),labels=q('[data-c="labels"]');
   bars.innerHTML='';labels.innerHTML='';
+  q('.chart').style.setProperty('--chart-width',Math.max(0,months.length*48-6)+'px');
+  q('[data-c="empty"]').hidden=snapshot.total!==0;
   months.forEach(m=>{
-    const [y,mo]=m.split('-');
-    const b=document.createElement('div');b.className='bar';
-    b.style.height='2px';
-    b.innerHTML=`<span class="v">${byMonth[m]}</span>`;
-    bars.appendChild(b);
-    requestAnimationFrame(()=>b.style.height=(byMonth[m]/max*100)+'%');
-    const l=document.createElement('span');
-    l.textContent=MONTHS[+mo-1]+(mo==='01'?" '"+y.slice(2):'');
-    labels.appendChild(l);
+    const [year,month]=m.month.split('-');
+    const label=MONTHS[+month-1]+' '+year;
+    const bar=document.createElement('div');bar.className='bar';
+    bar.style.height='0';bar.setAttribute('aria-label',label+': '+fmt(m.count));
+    const value=document.createElement('span');value.className='v';value.textContent=fmt(m.count);
+    bar.appendChild(value);bars.appendChild(bar);
+    requestAnimationFrame(()=>bar.style.height=(m.count/max*100)+'%');
+    const text=document.createElement('span');text.textContent=label;labels.appendChild(text);
   });
-
-  rankList('[data-c="evc"]', tally(rows.filter(r=>r.code),r=>r.code,r=>r.name), true);
-  rankList('[data-c="lga"]', tally(rows.filter(r=>r.council),r=>r.council), false);
-
-  // channel split
-  const dc=direct.length, rc=referral.length, tot=dc+rc||1;
-  const split=q('[data-c="split"]');
-  split.innerHTML=`<div class="seg direct" style="flex-basis:${dc/tot*100}%">${Math.round(dc/tot*100)}%</div>
-                   <div class="seg referral" style="flex-basis:${rc/tot*100}%">${Math.round(rc/tot*100)}%</div>`;
-  q('[data-c="ld"]').textContent=fmt(dc);
-  q('[data-c="lr"]').textContent=fmt(rc);
-  rankList('[data-c="sources"]', tally(referral,r=>r.refSource||'Untagged'), false);
-
-  // map
-  drawMap(rows.filter(r=>r.hasGeo));
-  const noGeo=referral.filter(r=>!r.hasGeo).length;
-  q('[data-c="mapnote"]').textContent=
-    `${fmt(rows.filter(r=>r.hasGeo).length)} located lookups plotted · ${fmt(noGeo)} referral lookups carry an EVC but no coordinates, so they’re counted in the channel panel but not shown here.`;
-
-  q('[data-c="foot"]').textContent=
-    `${fmt(SOURCE_ROWS)} timestamped source rows · ${fmt(SOURCE_IGNORED)} outside this view (excluded months/tests/invalid rows) · ${fmt(RAW.length)} included before studio filter · ${fmt(rows.length)} shown · ${fmt(evcSet.size)} EVCs · ${fmt(lgaSet.size)} LGAs${COUNCILS ? '' : ' · Council boundaries unavailable; address labels only'}`;
+  rankList(snapshot.by_evc);
+  q('[data-c="foot"]').textContent='Snapshot published '+EVCDemand.dateLabel(snapshot.generated)+' · '+fmt(snapshot.total)+' lookup records · '+fmt(evcCount)+' EVCs. These are dated snapshot totals.';
 }
 
-/* helpers */
-function tally(arr,keyFn,nameFn){
-  const m={};
-  arr.forEach(r=>{const k=keyFn(r);if(!k)return;(m[k]=m[k]||{ct:0,name:nameFn?nameFn(r):''}).ct++;});
-  return Object.entries(m).map(([k,v])=>({k,ct:v.ct,name:v.name})).sort((a,b)=>b.ct-a.ct);
-}
-function escapeHTML(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function rankList(sel,data,showCode){
-  const el=q(sel);el.innerHTML='';
-  const top=data.slice(0,8), max=Math.max(1,...top.map(d=>d.ct));
+function rankList(data){
+  const list=q('[data-c="evc"]');list.innerHTML='';
+  const top=data.slice().sort((a,b)=>b.count-a.count).slice(0,8);
+  const max=Math.max(1,...top.map(d=>d.count));
   top.forEach(d=>{
-    const li=document.createElement('li');
-    li.innerHTML=`${showCode?`<span class="code">EVC ${escapeHTML(d.k)}</span>`:`<span></span>`}
-      <div class="track"><div class="fill" style="width:0"></div><span class="name">${escapeHTML(showCode?d.name:d.k)}</span></div>
-      <span class="ct">${d.ct}</span>`;
-    el.appendChild(li);
-    const fill=li.querySelector('.fill');
-    requestAnimationFrame(()=>fill.style.width=(d.ct/max*100)+'%');
+    const item=document.createElement('li');
+    item.innerHTML='<span class="code">'+(d.evc_code!==''?'EVC '+EVCDemand.escapeHTML(d.evc_code):'—')+'</span>'+
+      '<div class="track"><div class="fill" style="width:0"></div><span class="name">'+EVCDemand.escapeHTML(d.evc_name||'Name not recorded')+'</span></div>'+
+      '<span class="ct">'+fmt(d.count)+'</span>';
+    list.appendChild(item);
+    const fill=item.querySelector('.fill');requestAnimationFrame(()=>fill.style.width=(d.count/max*100)+'%');
   });
-  if(!top.length)el.innerHTML='<li style="grid-template-columns:1fr;color:var(--ink-soft)">No data in this view.</li>';
+  if(!top.length)list.innerHTML='<li style="grid-template-columns:1fr;color:var(--ink-soft)">No vegetation communities in this snapshot.</li>';
 }
-
-let MAP,LAYER;
-function drawMap(rows){
-  if(!MAP){
-    MAP=L.map('map',{scrollWheelZoom:false,attributionControl:true}).setView([-37.9,145.05],9);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{
-      attribution:'Tiles &copy; Esri',subdomains:'abcd',maxZoom:19,maxNativeZoom:16
-    }).addTo(MAP);
-  }
-  if(LAYER)MAP.removeLayer(LAYER);
-  LAYER=L.layerGroup().addTo(MAP);
-  // cluster by rounded coord
-  const cl={};
-  rows.forEach(r=>{
-    const k=r.lat.toFixed(3)+','+r.lng.toFixed(3);
-    (cl[k]=cl[k]||{lat:+r.lat.toFixed(3),lng:+r.lng.toFixed(3),ct:0,name:r.name}).ct++;
-  });
-  const pts=Object.values(cl);
-  const max=Math.max(1,...pts.map(p=>p.ct));
-  pts.forEach(p=>{
-    const base=6+Math.log(p.ct+1)/Math.log(max+1)*22;
-    [base,base*0.62,base*0.3].forEach((rad,i)=>{
-      L.circleMarker([p.lat,p.lng],{
-        radius:rad,color:'#7A9E5F',weight:1,
-        fillColor:'#7A9E5F',fillOpacity:i===2?0.5:0.06
-      }).addTo(LAYER);
-    });
-    L.circleMarker([p.lat,p.lng],{radius:base,color:'transparent',fillOpacity:0})
-      .bindPopup(`<b>${p.ct} lookup${p.ct>1?'s':''}</b><br>${escapeHTML(p.name)||'—'}<br>${p.lat}, ${p.lng}`)
-      .addTo(LAYER);
-  });
-}
-
-/* state swaps */
+function q(selector){return document.querySelector(selector);}
+function set(key,value){const element=q('[data-t="'+key+'"]');if(element)element.textContent=value;}
 function mount(){
-  const app=document.getElementById('app');
-  app.innerHTML='';
+  const app=document.getElementById('app');app.innerHTML='';
   app.appendChild(document.getElementById('tpl-dash').content.cloneNode(true));
-  document.getElementById('filter-studio').addEventListener('change',render);
   document.getElementById('refresh-now').addEventListener('click',load);
 }
-function q(s){return document.querySelector(s);}
-function set(t,v){const el=q(`[data-t="${t}"]`);if(el)el.textContent=v;}
-function showSetup(){
-  document.getElementById('m-status').textContent='Setup needed';
-  document.getElementById('app').innerHTML=`
-    <div class="state"><div class="wrap">
-      <h2>Add your API key to go live</h2>
-      <p>The dashboard is wired to the lookup sheet — it just needs read access.</p>
-      <div class="setup"><ol>
-        <li>In <code>console.cloud.google.com</code>, enable the <b>Google Sheets API</b>.</li>
-        <li>Create an API key. Restrict it to the Sheets API, and (for production) add an HTTP-referrer rule for <code>ecologicalregistry.org</code>.</li>
-        <li>Open the log sheet → <b>Share → Anyone with the link: Viewer</b>.</li>
-        <li>Paste the key into <code>CONFIG.API_KEY</code> at the top of this file and reload.</li>
-      </ol></div>
-    </div></div>`;
+function showError(){
+  document.getElementById('m-status').textContent='Snapshot unavailable';
+  document.getElementById('app').innerHTML='<div class="state"><div class="wrap">'+
+    '<h2>Snapshot temporarily unavailable</h2><p id="load-error">Lookup totals could not be loaded. No current figures are shown.</p>'+
+    '<p>This page will retry automatically when the connection returns.</p><button id="retry-now" type="button">Try again</button></div></div>';
+  document.getElementById('retry-now').addEventListener('click',load);
 }
-function showError(msg){
-  document.getElementById('m-status').textContent='Error';
-  MAP=null; LAYER=null;
-  document.getElementById('app').innerHTML=`
-    <div class="state"><div class="wrap">
-      <h2 class="err">Couldn’t read the sheet</h2>
-      <p class="err mono" id="load-error"></p>
-      <p>Check that the API key is valid, the Sheets API is enabled, and the sheet is shared as “Anyone with the link: Viewer”.</p>
-    </div></div>`;
-  document.getElementById('load-error').textContent=msg;
-}
-
-document.addEventListener('visibilitychange',()=>{if(!document.hidden) load();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 window.addEventListener('online',load);
-
-/* boot */
-(function(){
-  // build UI shell first so tiles exist, then load (unless setup/err replaces it)
-  if(CONFIG.API_KEY==='YOUR_API_KEY'){showSetup();return;}
-  mount();
-  load();
-})();
-
+load();
 </script>
 </body>
 </html>

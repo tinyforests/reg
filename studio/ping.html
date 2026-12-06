@@ -5,59 +5,42 @@
 <meta name="robots" content="noindex">
 <title>Lookup ping · Studio screen · Ecological Registry</title>
 <!--
-  STUDIO SCREEN — invisible helper. Loaded in a hidden frame by the studio window player
-  (gardenerandson.com/studio-screen/), it watches the Find My EVC lookup log and tells the
-  player about each new lookup so the studio can chime.
-
-  Why here: the Sheets key is referrer-restricted to ecologicalregistry.org, so the log can
-  only be read from this origin.
-
-  It also watches the Find My Ecological Garden gate's read-only unlock feed
-  (Apps Script ?feed=unlocks: time and vegetation class only) for plant-list unlocks.
-
-  What it sends (window.postMessage, only to the studio screen's origins):
-    {type:'gs-evc-lookup', council:'Boroondara'|null, evc_name:'…', evc_code:'…'}
-    {type:'gs-plant-unlock', evc_name:'…', evc_code:'…'}
-  Never an address or coordinates. The first read only sets the starting point, so loading
-  the screen never replays old lookups. Rows marked "test" are ignored.
+  Invisible helper for the studio window player. Lookup summaries are periodic snapshots,
+  so changes emit gs-evc-snapshot (counts and publication date), never per-lookup chimes.
+  The separate plant-list unlock feed retains its existing event behaviour.
+  The first successful read sets a baseline without replaying activity.
 -->
+<script src="/js/evc-demand.js"></script>
 </head>
 <body>
+<p id="snapshot-status" role="status">Loading lookup snapshot…</p>
 <script>
-const SHEET = {ID:'1Em5FvJhUyCIVLOFYtcmjXUFK--6QZDh452F6NcXDAiQ', RANGE:'A:G', KEY:'AIzaSyCXkw3I7Nu30ah6QReS9PEr_8cerNE2p88'};
 const PARENTS = ['https://gardenerandson.com', 'https://www.gardenerandson.com', 'https://tinyforests.github.io'];
 const POLL_MS = 30000;
 
-let seen = null;          // rows read so far; the log only ever grows
-let councils = null;
-
-function inRing(x,y,r){let i=false;for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)i=!i;}return i;}
-async function loadCouncils(){
-  try{
-    const d=await (await fetch('/data/live-victorian-lgas.geojson',{cache:'force-cache'})).json();
-    councils=d.features.map(f=>({name:f.properties.name,polys:f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates}));
-  }catch(e){councils=[];}
-}
-function councilAt(lat,lng){
-  if(!councils||!isFinite(lat)||!isFinite(lng))return null;
-  const c=councils.find(c=>c.polys.some(p=>inRing(lng,lat,p[0])&&!p.slice(1).some(h=>inRing(lng,lat,h))));
-  return c?c.name:null;
-}
+let snapshotSignature = null;
+let lastSnapshot = null;
+let lookupLoading = false;
 function tell(msg){ if(window.parent===window)return; PARENTS.forEach(o=>{try{window.parent.postMessage(msg,o);}catch(e){}}); }
 
 async function poll(){
-  try{
-    const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET.ID}/values/${encodeURIComponent(SHEET.RANGE)}?key=${SHEET.KEY}`;
-    const r=await fetch(url,{cache:'no-store'}); if(!r.ok)throw Error(r.status);
-    const rows=((await r.json()).values||[]).slice(1);
-    if(seen===null){ seen=rows.length; return; }        // starting point: no replay
-    if(rows.length<seen){ seen=rows.length; return; }   // log was trimmed; resync quietly
-    const fresh=rows.slice(seen); seen=rows.length;
-    fresh.forEach(([ts,addr='',lat='',lng='',code='',name=''])=>{
-      if(String(addr).trim().toLowerCase()==='test'||String(lat).trim().toLowerCase()==='test')return;
-      tell({type:'gs-evc-lookup',council:councilAt(parseFloat(lat),parseFloat(lng)),evc_name:String(name).trim(),evc_code:String(code).trim()});
-    });
-  }catch(e){ /* try again next round */ }
+  if (lookupLoading) return;
+  lookupLoading = true;
+  try {
+    const snapshot = await EVCDemand.load();
+    const signature = JSON.stringify([snapshot.generated, snapshot.by_evc, snapshot.by_month]);
+    if (snapshotSignature !== null && signature !== snapshotSignature) {
+      tell({type:'gs-evc-snapshot', generated:snapshot.generated, total:snapshot.total,
+        by_evc:snapshot.by_evc, by_month:snapshot.by_month});
+    }
+    snapshotSignature = signature;
+    lastSnapshot = snapshot;
+    document.getElementById('snapshot-status').textContent = `Snapshot published ${EVCDemand.dateLabel(snapshot.generated)}: ${snapshot.total.toLocaleString('en-AU')} recorded lookups across the network.`;
+  } catch (e) {
+    document.getElementById('snapshot-status').textContent = lastSnapshot
+      ? `Refresh unavailable. Last snapshot published ${EVCDemand.dateLabel(lastSnapshot.generated)}.`
+      : 'Lookup snapshot unavailable. Trying again shortly.';
+  } finally { lookupLoading = false; }
 }
 
 /* ---------- plant-list unlocks (Find My Ecological Garden gate) ---------- */
@@ -76,7 +59,10 @@ async function pollUnlocks(){
   }catch(e){ /* try again next round */ }
 }
 
-(async()=>{ await loadCouncils(); await Promise.all([poll(),pollUnlocks()]); setInterval(poll,POLL_MS); setInterval(pollUnlocks,UNLOCK_MS); })();
+poll();
+pollUnlocks();
+setInterval(poll,POLL_MS);
+setInterval(pollUnlocks,UNLOCK_MS);
 </script>
 </body>
 </html>
