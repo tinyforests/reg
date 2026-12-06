@@ -3,418 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Where Melbourne is looking · Studio screen · Ecological Registry</title>
-<!--
-  STUDIO SCREEN — full-screen, street-facing version of /live.
-  Built for the 43" studio window LED (1920×1080), runs unattended.
-  Lookups play onto the map one at a time, oldest → newest, with a
-  line of text for each. New lookups that arrive while it's playing
-  jump the queue and are marked "Just now".
-
-  URL options (all optional):
-    ?n=120     how many recent lookups to play each loop (rest shown as faint history)
-    ?s=4       seconds per lookup
-    ?studio=1  include the studio calibration clusters (excluded by default)
-
-  Privacy: this screen faces the street. No address is ever shown; locations
-  are rounded to ~1 km before plotting, and text names the council only.
-  Data source and filters match /live.html exactly (same sheet, same
-  excluded months, same studio clusters).
--->
-<script>
-  const CONFIG = {
-    SHEET_ID: '1Em5FvJhUyCIVLOFYtcmjXUFK--6QZDh452F6NcXDAiQ',
-    RANGE:    'A:G',
-    // Same referrer-restricted browser key as /live.html — only works from ecologicalregistry.org.
-    API_KEY:  'AIzaSyCXkw3I7Nu30ah6QReS9PEr_8cerNE2p88',
-  };
-  const P = new URLSearchParams(location.search);
-  const PLAY_N      = Math.max(10, +P.get('n') || 120);
-  const STEP_MS     = Math.max(1.5, +P.get('s') || 4) * 1000;
-  const INCL_STUDIO = P.get('studio') === '1';
-  const SUMMARY_MS  = 20000;
-  const REFRESH_MS  = 60000;
-</script>
-
+<title>What people are looking for · Studio screen · Ecological Registry</title>
+<!-- The studio screen shows a published lookup snapshot, grouped by vegetation class.
+     ?n=12 limits the rotating classes; ?s=6 sets seconds per class. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-
+<link rel="stylesheet" href="screen.css">
+<script src="/js/evc-demand.js"></script>
 <style>
-  :root{
-    --u:min(1vw,1.77778vh);
-    --green:#3d4535; --beige:#fff0dc; --signal:#7C9A52; --brass:#B49A63;
-    --deep:#2c3326; --soft:rgba(255,240,220,.66); --line:rgba(255,240,220,.16);
+  :root{--signal:#7a9e5f}
+  .visual{padding:calc(3*var(--u));display:flex;flex-direction:column;justify-content:center}
+  .visual h2{font:400 calc(3*var(--u))/1.1 "Abril Fatface",serif;margin:calc(1.2*var(--u)) 0}
+  .rankings{list-style:none;display:grid;gap:calc(1.1*var(--u));margin-top:calc(1*var(--u))}
+  .rankings li{display:grid;grid-template-columns:1fr auto;gap:calc(.4*var(--u)) calc(1*var(--u));font-size:calc(1.2*var(--u));line-height:1.2}
+  .rankings .count{font-family:"IBM Plex Mono",monospace}
+  .track{grid-column:1/-1;height:calc(.4*var(--u));background:var(--line)}
+  .track span{display:block;height:100%;background:var(--signal);transition:width .7s ease}
+  .snapshot{font:calc(.8*var(--u))/1.6 "IBM Plex Mono",monospace;color:var(--soft);margin-top:calc(1.4*var(--u));max-width:65ch}
+  .months{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(1*var(--u));margin-top:calc(2*var(--u));border-top:1px solid var(--line);padding-top:calc(1*var(--u))}
+  .months li{font:calc(.8*var(--u))/1.5 "IBM Plex Mono",monospace;color:var(--soft)}
+  .months strong{display:block;font-size:calc(1.5*var(--u));color:var(--beige);font-weight:500}
+  .status{min-height:2.8em}
+  @media(max-width:700px){
+    :root{--u:1.8vw}
+    html,body{height:auto;overflow:auto;cursor:auto}
+    .screen{display:block;height:auto;min-height:100vh}
+    .visual,.panel{padding:24px}
+    .panel{border-left:0;border-top:1px solid var(--line)}
+    .current{min-height:170px}
+    .rankings{gap:16px}.rankings li{font-size:14px}
+    .snapshot,.months li{font-size:11px}.state p{font-size:14px}
   }
-  *{box-sizing:border-box;border-radius:0 !important;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:var(--green);color:var(--beige);
-    font-family:"IBM Plex Sans",sans-serif;-webkit-font-smoothing:antialiased;cursor:none}
-  .mono{font-family:"IBM Plex Mono",monospace}
-
-  .screen{display:grid;grid-template-columns:61fr 39fr;height:100vh;width:100vw}
-
-  /* ---------- map ---------- */
-  .map-wrap{position:relative;background:var(--deep)}
-  #map{position:absolute;inset:0;background:var(--deep)}
-  .leaflet-tile-pane{filter:sepia(.35) hue-rotate(42deg) saturate(.55) brightness(.92) contrast(.95)}
-  .leaflet-control-attribution{background:rgba(44,51,38,.7)!important;color:rgba(255,240,220,.5)!important;font:10px "IBM Plex Mono",monospace}
-  .leaflet-control-attribution a{color:rgba(255,240,220,.6)!important}
-  .map-tag{position:absolute;left:calc(2.2*var(--u));top:calc(2.2*var(--u));z-index:500;font:500 calc(.78*var(--u)) "IBM Plex Mono",monospace;
-    letter-spacing:.18em;text-transform:uppercase;color:var(--beige);background:rgba(44,51,38,.78);padding:calc(.7*var(--u)) calc(1*var(--u))}
-  .live-dot{display:inline-block;width:calc(.55*var(--u));height:calc(.55*var(--u));background:var(--signal);margin-right:calc(.7*var(--u));vertical-align:middle;animation:pulse 2.4s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-
-  /* ripple marker */
-  .rip{position:relative;width:0;height:0}
-  .rip i{position:absolute;left:0;top:0;border:2px solid var(--signal);border-radius:50% !important;
-    transform:translate(-50%,-50%) scale(.1);width:calc(9*var(--u));height:calc(9*var(--u));opacity:0;animation:ring 2.6s cubic-bezier(.2,.7,.2,1) forwards}
-  .rip i:nth-child(2){animation-delay:.25s}
-  .rip i:nth-child(3){animation-delay:.5s}
-  .rip b{position:absolute;left:0;top:0;width:calc(1.1*var(--u));height:calc(1.1*var(--u));background:var(--signal);border:2px solid var(--beige);
-    border-radius:50% !important;transform:translate(-50%,-50%);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-  .rip.now i{border-color:var(--beige)}
-  @keyframes ring{0%{opacity:.95;transform:translate(-50%,-50%) scale(.08)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-  @keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}100%{transform:translate(-50%,-50%) scale(1)}}
-
-  /* ---------- panel ---------- */
-  .panel{display:flex;flex-direction:column;padding:calc(2.6*var(--u)) calc(3*var(--u)) calc(2.2*var(--u));border-left:1px solid var(--line);position:relative;overflow:hidden}
-  .rings{position:absolute;right:-calc(9*var(--u));top:-calc(9*var(--u));width:calc(26*var(--u));height:calc(26*var(--u));opacity:.13;pointer-events:none}
-  .rings circle{fill:none;stroke:var(--signal);stroke-width:1}
-  .eyebrow{font:500 calc(.78*var(--u)) "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
-  h1{font-family:"Abril Fatface",serif;font-weight:400;font-size:calc(3*var(--u));line-height:.98;margin:0;letter-spacing:-.01em}
-
-  .current{margin-top:calc(1.4*var(--u));padding-top:calc(1.3*var(--u));border-top:1px solid var(--line);flex:1;min-height:0;overflow:hidden}
-  /* the changing card sits in a translucent square, like the garden sign, so it reads first */
-  .current>.swap{background:rgba(255,240,220,.07);border:1px solid rgba(255,240,220,.2);padding:calc(1.3*var(--u)) calc(1.6*var(--u)) calc(1.5*var(--u))}
-  .cur-meta{font:500 calc(.9*var(--u)) "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);display:flex;gap:calc(1.2*var(--u));align-items:center}
-  .cur-meta .flag{background:var(--signal);color:var(--deep);padding:calc(.25*var(--u)) calc(.6*var(--u));letter-spacing:.14em}
-  .cur-name{font-family:"Abril Fatface",serif;font-size:calc(2.5*var(--u));line-height:1.02;margin:calc(.7*var(--u)) 0 calc(.4*var(--u))}
-  .cur-code{font:500 calc(1.05*var(--u)) "IBM Plex Mono",monospace;color:var(--signal);letter-spacing:.06em}
-  .cur-line{font-size:calc(1.12*var(--u));line-height:1.4;color:var(--soft);margin-top:calc(.7*var(--u));max-width:36ch}
-  .cur-line b{color:var(--beige);font-weight:500}
-  .swap{animation:in .7s cubic-bezier(.2,.8,.2,1)}
-  @keyframes in{from{opacity:0;transform:translateY(calc(1*var(--u)))}to{opacity:1;transform:none}}
-
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:calc(1.2*var(--u));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .stat{padding:calc(1*var(--u)) 0 calc(.9*var(--u))}
-  .stat+.stat{padding-left:calc(1.4*var(--u));border-left:1px solid var(--line)}
-  .stat .n{font:500 calc(2.5*var(--u)) "IBM Plex Mono",monospace;letter-spacing:-.02em;line-height:1}
-  .stat .k{font:500 calc(.68*var(--u)) "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-top:calc(.6*var(--u))}
-
-  .feed{list-style:none;margin:calc(.9*var(--u)) 0 0;min-height:calc(7.4*var(--u))}
-  .feed li{display:grid;grid-template-columns:calc(5*var(--u)) 1fr;gap:calc(1*var(--u));font-size:calc(.9*var(--u));line-height:1.3;padding:calc(.35*var(--u)) 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft);border-bottom:1px solid rgba(255,240,220,.07)}
-  .feed li .d{font-family:"IBM Plex Mono",monospace;font-size:calc(.78*var(--u));color:rgba(255,240,220,.45);padding-top:calc(.1*var(--u))}
-  .feed li:first-child{color:var(--beige)}
-
-  .explain{margin-top:calc(1.1*var(--u));font-size:calc(.98*var(--u));line-height:1.5;color:var(--soft);max-width:44ch}
-  .explain b{color:var(--beige);font-weight:500}
-  .cta{margin-top:calc(.7*var(--u));font:500 calc(1.05*var(--u)) "IBM Plex Mono",monospace;color:var(--signal);letter-spacing:.04em}
-
-  /* summary overlay between loops */
-  .summary{position:absolute;inset:0;background:var(--green);display:flex;flex-direction:column;justify-content:center;padding:0 calc(3*var(--u));opacity:0;pointer-events:none;transition:opacity 1.2s ease;z-index:5}
-  .summary.on{opacity:1}
-  .summary h2{font-family:"Abril Fatface",serif;font-weight:400;font-size:calc(3.6*var(--u));line-height:1;margin:calc(1.2*var(--u)) 0 calc(1.6*var(--u))}
-  .summary p{font-size:calc(1.35*var(--u));line-height:1.5;color:var(--soft);max-width:34ch}
-  .summary p b{color:var(--beige);font-weight:500}
-  .summary ol{list-style:none;margin-top:calc(2*var(--u));border-top:1px solid var(--line)}
-  .summary ol li{display:grid;grid-template-columns:calc(5*var(--u)) 1fr auto;gap:calc(1*var(--u));padding:calc(.8*var(--u)) 0;border-bottom:1px solid var(--line);font-size:calc(1.15*var(--u));align-items:baseline}
-  .summary ol li .c{font:500 calc(.9*var(--u)) "IBM Plex Mono",monospace;color:var(--signal)}
-  .summary ol li .t{font:500 calc(1*var(--u)) "IBM Plex Mono",monospace;color:var(--soft)}
-
-  .state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(1*var(--u));z-index:2000;background:var(--green);text-align:center;padding:calc(4*var(--u))}
-  .state h2{font-family:"Abril Fatface",serif;font-weight:400;font-size:calc(3*var(--u))}
-  .state p{font:calc(1*var(--u)) "IBM Plex Mono",monospace;color:var(--soft);max-width:60ch}
-  .state.hide{display:none}
-
-  /* brand */
-  .brand{display:flex;align-items:baseline;justify-content:space-between;gap:calc(1*var(--u));padding-bottom:calc(1*var(--u));border-bottom:1px solid var(--line);margin-bottom:calc(1.3*var(--u))}
-  .wordmark{font-family:"Abril Fatface",serif;font-weight:400;font-size:calc(2.1*var(--u));line-height:1;color:var(--beige);letter-spacing:-.005em}
-  .brand .eyebrow{font-size:calc(.7*var(--u))}
-  .map-tag.where{top:auto;bottom:calc(2.2*var(--u));background:rgba(44,51,38,.78)}
-
-  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
 <div class="screen">
-  <div class="map-wrap">
-    <div id="map"></div>
-    <div class="map-tag"><span class="live-dot"></span>Live · Find My EVC lookups</div>
-    <div class="map-tag where">Gardener &amp; Son · 140 Auburn Road, Hawthorn</div>
-  </div>
-
+  <section class="visual" aria-label="Lookup summary">
+    <div class="eyebrow">Published lookup snapshot · whole network</div>
+    <h2>The vegetation<br>people are finding.</h2>
+    <ol class="rankings" id="rankings"></ol>
+    <ul class="months" id="months" aria-label="Recent months"></ul>
+    <p class="snapshot" id="snapshot">Loading the published snapshot…</p>
+    <p class="snapshot status" id="status" role="status"></p>
+  </section>
   <aside class="panel">
-    <svg class="rings" viewBox="0 0 460 460" aria-hidden="true">
-      <circle cx="230" cy="230" r="60"/><circle cx="230" cy="230" r="110"/>
-      <circle cx="230" cy="230" r="160"/><circle cx="230" cy="230" r="210"/>
-    </svg>
-    <div class="brand"><span class="wordmark">Gardener &amp; Son</span><span class="eyebrow">Ecological Registry · Live</span></div>
-    <h1>Where Melbourne<br>is looking.</h1>
-
+    <div class="brand"><span class="wordmark">Gardener &amp; Son</span><span class="eyebrow">Ecological Registry</span></div>
+    <h1>What people<br>are looking for.</h1>
     <div class="current" id="current"></div>
-
     <div class="stats">
-      <div class="stat"><div class="n" id="s-total">—</div><div class="k">Lookups mapped</div></div>
+      <div class="stat"><div class="n" id="s-total">—</div><div class="k">Recorded lookups</div></div>
       <div class="stat"><div class="n" id="s-evc">—</div><div class="k">Vegetation classes</div></div>
-      <div class="stat"><div class="n" id="s-lga">—</div><div class="k">Councils</div></div>
+      <div class="stat"><div class="n" id="s-months">—</div><div class="k">Months recorded</div></div>
     </div>
-
-    <ul class="feed" id="feed"></ul>
-
-    <p class="explain">Each ring is someone finding the <b>Ecological Vegetation Class</b> of their address: the plant community that grew there before 1750.</p>
+    <p class="explain">An <b>Ecological Vegetation Class</b> describes the plant community that grew in a place before 1750. These counts show recorded interest across the lookup tools.</p>
+    <p class="explain">Derived from the published snapshot. Repeat searches count separately. Locations and council breakdowns are unavailable.</p>
     <div class="cta">Find yours · findmyevc.com</div>
-
-    <div class="summary" id="summary"></div>
   </aside>
 </div>
-
-<div class="state" id="state"><h2>Reading the lookup log…</h2><p>Connecting to the Find My EVC network.</p></div>
-
+<div class="state" id="state"><h2>Reading the lookup snapshot…</h2><p>Loading vegetation classes and dates.</p></div>
 <script>
-/* ---------- filters: identical to /live.html ---------- */
-const EXCLUDE_MONTHS = ['2025-11','2025-12'];
-const STUDIO_CLUSTERS = [
-  {lat:-37.8060, lng:145.0830, r:150},
-  {lat:-37.8229, lng:145.0449, r:150},
-];
+const {escapeHTML: esc, dateLabel} = EVCDemand;
+const params = new URLSearchParams(location.search);
+const PLAY_N = Math.min(50, Math.max(1, Number(params.get('n')) || 12));
+const STEP_MS = Math.max(1.5, Number(params.get('s')) || 6) * 1000;
 const fmt = n => n.toLocaleString('en-AU');
-
-function haversine(a,b,c,d){const R=6371000,t=x=>x*Math.PI/180,dLat=t(c-a),dLng=t(d-b);
-  const s=Math.sin(dLat/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
-function isStudio(lat,lng){return STUDIO_CLUSTERS.some(c=>haversine(lat,lng,c.lat,c.lng)<=c.r);}
-function parseDate(s){
-  const text=String(s||'').trim();
-  if(/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(text)){const d=new Date(text);return isFinite(d)?d:null;}
-  const m=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-  if(!m)return null;
-  const v=[+m[3],+m[1]-1,+m[2],+m[4],+m[5],+(m[6]||0)];
-  const check=new Date(Date.UTC(...v));
-  if(check.getUTCFullYear()!==v[0]||check.getUTCMonth()!==v[1]||check.getUTCDate()!==v[2])return null;
-  const desired=check.getTime();let utc=desired;
-  const f=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-  for(let i=0;i<2;i++){const p=Object.fromEntries(f.formatToParts(new Date(utc)).filter(x=>x.type!=='literal').map(x=>[x.type,+x.value]));
-    utc+=desired-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);}
-  return new Date(utc);
+let snapshot = null, currentIndex = 0, loading = false;
+const label = row => row.evc_name || (row.evc_code !== '' ? 'EVC ' + row.evc_code : 'Unspecified vegetation class');
+const monthLabel = month => new Date(month + '-01T12:00:00Z').toLocaleDateString('en-AU', {timeZone:'UTC',month:'short',year:'numeric'});
+function showCurrent(){
+  if (!snapshot || !snapshot.by_evc.length) {
+    document.getElementById('current').innerHTML = '<p class="cur-line">No lookups in this snapshot.</p>';
+    return;
+  }
+  const classes = snapshot.by_evc.slice(0, PLAY_N);
+  const row = classes[currentIndex++ % classes.length];
+  document.getElementById('current').innerHTML = `<div class="swap">
+    <div class="cur-meta"><span>Across the lookup network</span></div>
+    <div class="cur-name">${esc(label(row))}</div>
+    ${row.evc_code !== '' ? `<div class="cur-code">EVC ${esc(row.evc_code)}</div>` : ''}
+    <p class="cur-line"><b>${fmt(row.count)} recorded ${row.count === 1 ? 'lookup' : 'lookups'}</b> in the published snapshot.</p></div>`;
 }
-const monthKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit'}).format(d).replace(/^(\d{2})\/(\d{4})$/,'$2-$1');
-const dayLabel=d=>d.toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',day:'numeric',month:'long',year:'numeric'});
-const shortDay=d=>d.toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',day:'numeric',month:'short'});
-const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-/* ---------- councils (point-in-polygon, same boundary file as /live) ---------- */
-let COUNCILS=null;
-async function loadCouncils(){
-  if(COUNCILS)return;
-  try{
-    const r=await fetch('/data/live-victorian-lgas.geojson',{cache:'no-cache'});
-    if(!r.ok)return;
-    const data=await r.json();
-    COUNCILS=data.features.map(f=>{
-      const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];
-      const pts=polys.flat(2);
-      return {name:f.properties.name,polys,b:[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))]};
-    });
-  }catch(e){}
+function render(){
+  const top = snapshot.by_evc.slice(0, 7), max = top[0]?.count || 1;
+  document.getElementById('rankings').innerHTML = top.map(row => `<li><span>${esc(label(row))}</span><span class="count">${fmt(row.count)}</span><div class="track"><span style="width:${row.count / max * 100}%"></span></div></li>`).join('');
+  document.getElementById('months').innerHTML = snapshot.by_month.slice(-3).map(row => `<li>${monthLabel(row.month)}<strong>${fmt(row.count)}</strong></li>`).join('');
+  document.getElementById('s-total').textContent = fmt(snapshot.total);
+  document.getElementById('s-evc').textContent = fmt(new Set(snapshot.lookups.filter(row => row.evc_code !== '').map(row => String(row.evc_code))).size);
+  document.getElementById('s-months').textContent = fmt(snapshot.by_month.length);
+  document.getElementById('snapshot').textContent = `Snapshot published ${dateLabel(snapshot.generated)}. ${snapshot.total ? 'Records from ' + dateLabel(snapshot.date_from) + ' to ' + dateLabel(snapshot.date_to) + '.' : 'No records in this snapshot.'}`;
+  showCurrent();
 }
-function inRing(x,y,ring){let ins=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[xi,yi]=ring[i],[xj,yj]=ring[j];
-  if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins;}return ins;}
-function councilAt(lat,lng){
-  if(!COUNCILS)return null;
-  const m=COUNCILS.find(c=>lng>=c.b[0]&&lat>=c.b[1]&&lng<=c.b[2]&&lat<=c.b[3]&&c.polys.some(p=>inRing(lng,lat,p[0])&&!p.slice(1).some(h=>inRing(lng,lat,h))));
-  return m?m.name:null;
-}
-const councilName=n=>n||null;
-
-/* ---------- data ---------- */
-let ROWS=[];            // all included geo rows, oldest → newest
-let lastMax=0;          // newest timestamp seen
-let queue=[], urgent=[], shown=[];
-let mapStats={evc:new Set(),lga:new Set(),total:0};
-
-async function fetchRows(){
-  const url=`https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}/values/${encodeURIComponent(CONFIG.RANGE)}?key=${CONFIG.API_KEY}`;
-  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
-  try{
-    const [res]=await Promise.all([fetch(url,{cache:'no-store',signal:ctl.signal}),loadCouncils()]);
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const json=await res.json();
-    return (json.values||[]).slice(1).map(r=>{
-      const [ts,addr='',lat='',lng='',code='',name='']=r;
-      const d=parseDate(ts),la=parseFloat(lat),ln=parseFloat(lng);
-      const test=String(addr).toLowerCase()==='test'||String(lat).toLowerCase()==='test';
-      const geo=isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180&&!(la===0&&ln===0);
-      return {date:d,lat:la,lng:ln,geo,test,code:String(code).trim(),name:String(name).trim()};
-    }).filter(r=>r.date&&!r.test&&r.geo&&!EXCLUDE_MONTHS.includes(monthKey(r.date))&&(INCL_STUDIO||!isStudio(r.lat,r.lng)))
-      .map(r=>({
-        t:r.date.getTime(),date:r.date,code:r.code,name:r.name,
-        // privacy: plot at ~1 km precision only
-        lat:Math.round(r.lat*100)/100,lng:Math.round(r.lng*100)/100,
-        council:councilName(councilAt(r.lat,r.lng)),
-      })).sort((a,b)=>a.t-b.t);
-  }finally{clearTimeout(to);}
-}
-
-/* ---------- map ---------- */
-let MAP,HIST,LIVE;
-function initMap(){
-  MAP=L.map('map',{zoomControl:false,attributionControl:true,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,zoomSnap:.25})
-    .setView([-37.84,145.05],10);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'Tiles &copy; Esri',maxZoom:16}).addTo(MAP);
-  HIST=L.layerGroup().addTo(MAP);
-  LIVE=L.layerGroup().addTo(MAP);
-}
-function frame(rows){
-  // fit to the middle 90% of points so one far-flung lookup doesn't shrink Melbourne
-  if(rows.length<3)return;
-  const q=(arr,p)=>arr[Math.floor((arr.length-1)*p)];
-  const la=rows.map(r=>r.lat).sort((a,b)=>a-b),ln=rows.map(r=>r.lng).sort((a,b)=>a-b);
-  MAP.fitBounds([[q(la,.05),q(ln,.05)],[q(la,.95),q(ln,.95)]],{padding:[60,60],maxZoom:12});
-}
-// Concentric rings per ~1 km cell, as on /live. A cell's rings grow as its lookups arrive;
-// size is scaled against the busiest cell in the whole log so it stays stable through the loop.
-let CELLS={}, CELL_MAX=1;
-function cellKey(r){return r.lat+','+r.lng;}
-function prepareCells(rows){
-  const t={};rows.forEach(r=>{t[cellKey(r)]=(t[cellKey(r)]||0)+1;});
-  CELL_MAX=Math.max(1,...Object.values(t));CELLS={};
-}
-function dot(r,layer){
-  const k=cellKey(r),c=CELLS[k]||(CELLS[k]={ct:0,g:null});
-  c.ct++; if(c.g)c.g.remove();
-  c.g=ringsAt(layer,r.lat,r.lng,c.ct,CELL_MAX);
-}
-function ringsAt(layer,lat,lng,ct,max){
-  const g=L.layerGroup(),base=6+Math.log(ct+1)/Math.log(max+1)*22;
-  [base,base*.62,base*.3].forEach((rad,i)=>L.circleMarker([lat,lng],{radius:rad,color:'#7C9A52',weight:1,opacity:.9,
-    fillColor:'#7C9A52',fillOpacity:i===2?.5:.06,interactive:false}).addTo(g));
-  return g.addTo(layer);
-}
-function ripple(r,isNow){
-  const icon=L.divIcon({className:'',html:`<div class="rip${isNow?' now':''}"><i></i><i></i><i></i><b></b></div>`,iconSize:[0,0]});
-  const m=L.marker([r.lat,r.lng],{icon,interactive:false,keyboard:false}).addTo(LIVE);
-  setTimeout(()=>{LIVE.removeLayer(m);dot(r,HIST);},3200);
-}
-
-/* ---------- text ---------- */
-const LINES=[
-  (p,e)=>`Someone ${p} asked what grew on their block before 1750. The answer: <b>${e}</b>.`,
-  (p,e)=>`A lookup ${p} found <b>${e}</b>, the plant community that belongs on that ground.`,
-  (p,e)=>`${cap(p)}, another address traced back to <b>${e}</b>.`,
-  (p,e)=>`Someone ${p} is starting from what was there. Their vegetation class: <b>${e}</b>.`,
-];
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-let lineIx=0;
-function showCurrent(r,isNow){
-  const place=r.council?`in ${r.council}`:'in Victoria';
-  const evc=r.name?esc(r.name):(r.code?`EVC ${esc(r.code)}`:'an unnamed class');
-  const line=LINES[lineIx++%LINES.length](place,evc);
-  document.getElementById('current').innerHTML=`<div class="swap">
-    <div class="cur-meta">${isNow?'<span class="flag">Just now</span>':''}<span>${dayLabel(r.date)}</span><span>${esc(r.council||'Victoria')}</span></div>
-    <div class="cur-name">${r.name?esc(r.name):'Vegetation class'}</div>
-    ${r.code?`<div class="cur-code">EVC ${esc(r.code)}</div>`:''}
-    <p class="cur-line">${line}</p></div>`;
-  const feed=document.getElementById('feed');
-  const li=document.createElement('li');
-  li.innerHTML=`<span class="d">${isNow?'Just now':shortDay(r.date)}</span><span>${esc(r.name||('EVC '+r.code))}${r.council?' · '+esc(r.council):''}</span>`;
-  feed.prepend(li);while(feed.children.length>4)feed.lastChild.remove();
-}
-function bumpStats(r){
-  mapStats.total++;if(r.code)mapStats.evc.add(r.code);if(r.council)mapStats.lga.add(r.council);
-  document.getElementById('s-total').textContent=fmt(mapStats.total);
-  document.getElementById('s-evc').textContent=fmt(mapStats.evc.size);
-  document.getElementById('s-lga').textContent=fmt(mapStats.lga.size);
-}
-
-/* ---------- loop ---------- */
-function startLoop(){
-  HIST.clearLayers();LIVE.clearLayers();
-  document.getElementById('feed').innerHTML='';
-  mapStats={evc:new Set(),lga:new Set(),total:0};
-  const split=Math.max(0,ROWS.length-PLAY_N);
-  prepareCells(ROWS);
-  ROWS.slice(0,split).forEach(r=>{dot(r,HIST);bumpStats(r);});
-  queue=ROWS.slice(split);
-  frame(ROWS);
-  step();
-}
-function step(){
-  const isNow=urgent.length>0;
-  const r=isNow?urgent.shift():queue.shift();
-  if(!r){return showSummary();}
-  ripple(r,isNow);showCurrent(r,isNow);bumpStats(r);
-  setTimeout(step,STEP_MS);
-}
-function showSummary(){
-  const tally={};ROWS.forEach(r=>{if(!r.code)return;(tally[r.code]=tally[r.code]||{n:0,name:r.name}).n++;if(!tally[r.code].name&&r.name)tally[r.code].name=r.name;});
-  const top=Object.entries(tally).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
-  const first=ROWS[0]?.date;
-  const s=document.getElementById('summary');
-  s.innerHTML=`<div class="eyebrow">So far</div>
-    <h2>${fmt(ROWS.length)} lookups.<br>${fmt(new Set(ROWS.map(r=>r.code).filter(Boolean)).size)} vegetation classes.</h2>
-    <p>Since ${first?first.toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',month:'long',year:'numeric'}):'launch'}, people across <b>${fmt(new Set(ROWS.map(r=>r.council).filter(Boolean)).size)} councils</b> have looked up what grew where they live. The most searched:</p>
-    <ol>${top.map(([c,v])=>`<li><span class="c">EVC ${esc(c)}</span><span>${esc(v.name||'—')}</span><span class="t">${v.n}</span></li>`).join('')}</ol>`;
-  s.classList.add('on');
-  setTimeout(async()=>{
-    await refresh();
-    s.classList.remove('on');
-    setTimeout(startLoop,1200);
-  },SUMMARY_MS);
-}
-
 async function refresh(){
-  try{
-    const rows=await fetchRows();
-    const fresh=lastMax?rows.filter(r=>r.t>lastMax):[];
-    ROWS=rows;
-    if(rows.length)lastMax=rows[rows.length-1].t;
-    if(fresh.length&&queue.length)urgent.push(...fresh);   // jump the queue mid-loop
+  if (loading) return;
+  loading = true;
+  try {
+    snapshot = await EVCDemand.load();
+    render();
     document.getElementById('state').classList.add('hide');
-    return true;
-  }catch(e){
-    if(!ROWS.length){
-      const st=document.getElementById('state');
-      st.innerHTML='<h2>Reconnecting…</h2><p>The lookup log is unavailable for a moment. Trying again shortly.</p>';
-      st.classList.remove('hide');
+    document.getElementById('status').textContent = 'Snapshot view · updated when a new summary is published.';
+  } catch (e) {
+    if (snapshot) document.getElementById('status').textContent = 'Refresh unavailable. Showing the last loaded snapshot.';
+    else {
+      document.getElementById('state').innerHTML = '<h2>Snapshot unavailable</h2><p>The published summary could not be loaded. Trying again shortly.</p>';
+      document.getElementById('state').classList.remove('hide');
     }
-    return false;
-  }
+  } finally { loading = false; }
 }
-
-(async function boot(){
-  initMap();
-  while(!(await refresh())||!ROWS.length){await new Promise(r=>setTimeout(r,30000));}
-  startLoop();
-  setInterval(()=>{if(queue.length)refresh();},REFRESH_MS);
-  // daily reload at ~4am keeps a 24/7 screen fresh (fonts, tiles, memory)
-  setInterval(()=>{const h=+new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',hour:'numeric',hourCycle:'h23'}).format(new Date());
-    if(h===4&&performance.now()>3.6e6)location.reload();},6e5);
-})();
-</script>
-<script>
-/* Safety net: if a changing card is ever taller than its space (a very long name or note),
-   shrink it just enough to fit instead of cutting it off. */
-(() => {
-  function fit(box){
-    const el = box.firstElementChild; if (!el) return;
-    el.style.zoom = '';
-    const room = box.getBoundingClientRect().bottom - el.getBoundingClientRect().top;
-    const need = el.getBoundingClientRect().height;
-    if (need > room && room > 0) el.style.zoom = String(Math.max(.6, Math.floor(room / need * 100) / 100));
-  }
-  function watch(){
-    ['current', 'card'].forEach(id => {
-      const box = document.getElementById(id); if (!box) return;
-      new MutationObserver(() => requestAnimationFrame(() => fit(box))).observe(box, {childList:true});
-      addEventListener('resize', () => fit(box));
-      document.fonts?.ready.then(() => fit(box));
-    });
-  }
-  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', watch) : watch();
-})();
+refresh();
+setInterval(refresh, 60000);
+setInterval(showCurrent, STEP_MS);
 </script>
 </body>
 </html>

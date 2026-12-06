@@ -1,36 +1,28 @@
-"""
-refresh_demand.py
-Exports EVC lookup data from the G&S Google Sheet to data/evc-demand.json.
+"""Export date/EVC demand records and counts to data/evc-demand.json.
 
 Usage:
-  python scripts/refresh_demand.py
+  EVC_LOOKUP_SHEET_ID=<private-sheet-id> python3 scripts/refresh_demand.py
 
-Requires:
-  pip install google-auth google-auth-oauthlib google-auth-httplib2 google-api-python-client
+Requires google-auth and google-api-python-client. Authentication uses the existing
+service account at secrets/sheets-service-account.json, falling back to Application
+Default Credentials. The sheet ID comes only from the environment.
 
-Auth: uses a service account key at secrets/sheets-service-account.json,
-or falls back to Application Default Credentials (gcloud auth application-default login).
-
-Sheet ID is hardcoded below. Column order expected:
-  A: Timestamp (M/D/YYYY HH:MM:SS)
-  B: Address
-  C: Latitude
-  D: Longitude
-  E: EVC Code
-  F: EVC Name
+Only column A (timestamp) and columns E:F (EVC code/name) are requested. Address
+and coordinate columns are never fetched. Counts describe recorded lookups, not
+unique people, gardens or council demand. A failed refresh retains the snapshot.
 """
 
+from collections import Counter
+from datetime import datetime
 import json
 import os
 import sys
-from datetime import datetime
+import tempfile
+from zoneinfo import ZoneInfo
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_PATH  = os.path.join(REPO_ROOT, 'data', 'evc-demand.json')
-
-SHEET_ID  = '1Em5FvJhUyCIVLOFYtcmjXUFK--6QZDh452F6NcXDAiQ'
-RANGE     = 'Sheet1!A2:F'
-
+OUT_PATH = os.path.join(REPO_ROOT, 'data', 'evc-demand.json')
+RANGES = ['Sheet1!A2:A', 'Sheet1!E2:F']
 SERVICE_ACCOUNT_FILE = os.path.join(REPO_ROOT, 'secrets', 'sheets-service-account.json')
 SCOPES = ['https://www.googleapis.com/auth/spreadsheets.readonly']
 
@@ -40,76 +32,112 @@ def get_credentials():
         from google.oauth2 import service_account
         return service_account.Credentials.from_service_account_file(
             SERVICE_ACCOUNT_FILE, scopes=SCOPES)
-    # Fall back to ADC
     import google.auth
     creds, _ = google.auth.default(scopes=SCOPES)
     return creds
 
 
-def fetch_rows():
+def fetch_rows(sheet_id):
+    """Fetch only the approved columns, preserving their sheet row alignment."""
     from googleapiclient.discovery import build
-    creds  = get_credentials()
-    svc    = build('sheets', 'v4', credentials=creds)
-    result = svc.spreadsheets().values().get(
-        spreadsheetId=SHEET_ID, range=RANGE).execute()
-    return result.get('values', [])
+    svc = build('sheets', 'v4', credentials=get_credentials(), cache_discovery=False)
+    result = svc.spreadsheets().values().batchGet(
+        spreadsheetId=sheet_id, ranges=RANGES,
+        majorDimension='ROWS', valueRenderOption='FORMATTED_VALUE').execute()
+    ranges = result.get('valueRanges', [])
+    if len(ranges) != 2:
+        raise ValueError('Expected both approved column ranges')
+    timestamps = ranges[0].get('values', [])
+    evcs = ranges[1].get('values', [])
+    rows = []
+    for i in range(max(len(timestamps), len(evcs))):
+        timestamp = timestamps[i][0] if i < len(timestamps) and timestamps[i] else ''
+        evc = evcs[i] if i < len(evcs) else []
+        rows.append([timestamp, *(evc + ['', ''])[:2]])
+    return rows
 
 
 def parse_rows(raw_rows):
+    """Reduce approved columns to date/EVC fields; never return source rows."""
     rows = []
     skipped = 0
     for parts in raw_rows:
-        if len(parts) < 6:
+        if not isinstance(parts, (list, tuple)) or len(parts) < 3:
             skipped += 1
             continue
-        ts_str, addr, lat_s, lng_s, evc_code, evc_name = (parts + [''] * 6)[:6]
+        ts_str, evc_code, evc_name = parts[:3]
         try:
-            dt = datetime.strptime(ts_str.strip(), '%m/%d/%Y %H:%M:%S')
-            date_iso = dt.strftime('%Y-%m-%d')
+            dt = datetime.strptime(str(ts_str).strip(), '%m/%d/%Y %H:%M:%S')
         except ValueError:
             skipped += 1
             continue
-        try:
-            lat = round(float(lat_s), 3)
-            lng = round(float(lng_s), 3)
-        except ValueError:
-            skipped += 1
-            continue
-        evc_code_clean = evc_code.strip()
+        code = str(evc_code).strip()
+        name = str(evc_name).strip()
         rows.append({
-            'date':     date_iso,
-            'lat':      lat,
-            'lng':      lng,
-            'evc_code': int(evc_code_clean) if evc_code_clean.isdigit() else evc_code_clean,
-            'evc_name': evc_name.strip() if evc_name.strip() != evc_code_clean else ''
+            'date': dt.date().isoformat(),
+            'evc_code': int(code) if code.isascii() and code.isdigit() else code,
+            'evc_name': name if name != code else '',
         })
     return rows, skipped
 
 
-def main():
-    print('Fetching sheet data...')
-    raw = fetch_rows()
-    print(f'  {len(raw)} raw rows')
-
-    rows, skipped = parse_rows(raw)
-    print(f'  {len(rows)} parsed, {skipped} skipped')
-
-    dates = sorted(set(r['date'] for r in rows))
-    out = {
-        'generated': datetime.today().strftime('%Y-%m-%d'),
-        'source':    'fmeg/fmevc/fmnp EVC lookup log',
-        'total':     len(rows),
+def build_snapshot(rows, generated=None):
+    # Explicit allowlist also protects callers that pass additional fields.
+    records = [{key: row[key] for key in ('date', 'evc_code', 'evc_name')} for row in rows]
+    dates = sorted({row['date'] for row in records})
+    evcs = Counter((row['evc_code'], row['evc_name']) for row in records)
+    months = Counter(row['date'][:7] for row in records)
+    return {
+        'generated': generated or datetime.now(ZoneInfo('Australia/Melbourne')).strftime('%Y-%m-%d'),
+        'source': 'fmeg/fmevc/fmnp EVC lookup log',
+        'total': len(records),
         'date_from': dates[0] if dates else '',
-        'date_to':   dates[-1] if dates else '',
-        'lookups':   rows
+        'date_to': dates[-1] if dates else '',
+        'lookups': records,
+        'by_evc': [
+            {'evc_code': code, 'evc_name': name, 'count': count}
+            for (code, name), count in sorted(
+                evcs.items(), key=lambda item: (-item[1], str(item[0][0]), item[0][1]))
+        ],
+        'by_month': [{'month': month, 'count': count} for month, count in sorted(months.items())],
     }
 
-    with open(OUT_PATH, 'w') as f:
-        json.dump(out, f, separators=(',', ':'))
 
-    print(f'Saved {OUT_PATH} ({os.path.getsize(OUT_PATH) // 1024} KB)')
-    print(f'Date range: {out["date_from"]} → {out["date_to"]}')
+def write_snapshot(snapshot, path):
+    """Replace the public snapshot only after the whole export is written."""
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='ascii',
+                                         dir=os.path.dirname(os.path.abspath(path)),
+                                         prefix='.evc-demand-', suffix='.tmp', delete=False) as handle:
+            temporary_path = handle.name
+            json.dump(snapshot, handle, ensure_ascii=True, separators=(',', ':'))
+            handle.write('\n')
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path and os.path.exists(temporary_path):
+            os.unlink(temporary_path)
+
+
+def main():
+    sheet_id = os.environ.get('EVC_LOOKUP_SHEET_ID', '').strip()
+    if not sheet_id:
+        print('Set EVC_LOOKUP_SHEET_ID in the environment; the existing snapshot is unchanged.', file=sys.stderr)
+        return 1
+    try:
+        rows, skipped = parse_rows(fetch_rows(sheet_id))
+        if skipped and not rows:
+            raise ValueError('No valid dates in nonempty source')
+        snapshot = build_snapshot(rows)
+        write_snapshot(snapshot, OUT_PATH)
+    except Exception:
+        # API exception messages may contain private request URLs or response data.
+        print('Demand refresh failed; the existing snapshot is unchanged. Check the dependencies, '
+              'credentials, sheet access and timestamp format privately.', file=sys.stderr)
+        return 1
+    print(f'Saved date/EVC snapshot: {len(rows)} records; {skipped} invalid dates skipped.')
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
