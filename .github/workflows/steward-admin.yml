@@ -1,0 +1,52 @@
+name: Steward inbox checks
+
+on:
+  pull_request:
+    paths:
+      - 'admin/**'
+      - 'js/steward-admin.js'
+      - 'assets/css/steward-admin.css'
+      - 'scripts/appsscript/**'
+      - 'scripts/test_steward_admin*'
+      - 'scripts/import_steward_evidence.py'
+      - 'scripts/test_import_steward_evidence.py'
+      - '.github/workflows/steward-admin.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'admin/**'
+      - 'js/steward-admin.js'
+      - 'assets/css/steward-admin.css'
+      - 'scripts/appsscript/**'
+      - 'scripts/test_steward_admin*'
+      - 'scripts/import_steward_evidence.py'
+      - 'scripts/test_import_steward_evidence.py'
+      - '.github/workflows/steward-admin.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  private-inbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check inbox access and private workflow
+        run: |
+          node scripts/test_steward_admin.cjs
+          node scripts/test_steward_admin_ui.cjs
+          node scripts/test_steward_admin_lifecycle.cjs
+      - name: Check private evidence backfill
+        run: python3 scripts/test_import_steward_evidence.py
+      - name: Check existing private field records
+        run: node scripts/test_field_records.cjs
+      - name: Check client syntax and public-file hygiene
+        run: |
+          node --check js/steward-admin.js
+          node scripts/test_no_public_secrets.cjs

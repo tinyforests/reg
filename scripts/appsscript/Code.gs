@@ -440,6 +440,8 @@ function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
 
+    if (payload.submission_type === 'steward_admin') return handleStewardAdmin(payload); // StewardAdmin.gs
+
     if (payload.submission_type === 'upgrade_routing') return handleRouting(payload);
 
     if (payload.submission_type === 'designer_portal') return handleDesignerPortal(payload);
