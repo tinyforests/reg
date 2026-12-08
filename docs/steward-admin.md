@@ -4,7 +4,7 @@ The inbox at `/admin/` brings private garden evidence, steward contributions and
 
 **Implementation status, 9 Dec 2026:** The inbox is live at `/admin/` (release #69), with Apps Script profile service version 59 on the existing endpoint. Live anonymous and incorrect-key requests were denied; authenticated overview and Galada detail loaded using existing browser admin access. Backend, interface, lifecycle, evidence-import and public-file checks passed, as did browser fixture checks of photographs, review states, follow-up saves and locking.
 
-Galada’s 18 archived photographs were connected privately with their original 30 Nov 2026 receipt date; all 18 images loaded in the live inbox and the full-size viewer was checked. Hortense’s seven original photographs were recovered from the original email, connected with their 24 Nov 2026 receipt date and all seven displayed successfully. The originals remain in the ignored private archive. 
+Galada’s 18 archived photographs were connected privately with their original 30 Nov 2026 receipt date; all 18 images loaded in the live inbox and the full-size viewer was checked. Hortense’s seven original photographs were recovered from the original email, connected with their 24 Nov 2026 receipt date and all seven displayed successfully. The originals remain in the ignored private archive.
 
 Seven initial manual follow-up records and seven historical contact records were saved from reviewed correspondence. Contact preference remains unknown where it was not confirmed.
 
