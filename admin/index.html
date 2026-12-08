@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-AU" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Steward inbox · Ecological Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/steward-admin.css">
+  <script src="/js/steward-admin.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to inbox</a>
+  <header class="site-header">
+    <a class="wordmark" href="/home/">Ecological Registry<span>STUDIO</span></a>
+    <nav aria-label="Studio navigation">
+      <a href="/assess.html">Assessment</a>
+      <button type="button" id="themeToggle" class="text-button">Canopy</button>
+      <button type="button" id="signOut" class="text-button" hidden>Lock inbox</button>
+    </nav>
+  </header>
+  <main id="main">
+    <section id="accessPanel" class="access-panel" aria-labelledby="accessTitle">
+      <div class="eyebrow">PRIVATE STUDIO WORKSPACE</div>
+      <h1 id="accessTitle">Every garden.<br>A continuing record.</h1>
+      <p class="intro">See the photographs and observations stewards have shared, review what needs attention, and keep the next conversation in view.</p>
+      <form id="accessForm" class="access-form">
+        <label for="adminKey">Registry admin key</label>
+        <div class="access-input-row"><input id="adminKey" type="password" autocomplete="off" required spellcheck="false"><button type="submit" id="unlockButton">Open inbox <span aria-hidden="true">→</span></button></div>
+        <p class="helper">Uses your existing Registry admin access. This inbox keeps the key for this browser session only.</p>
+      </form>
+      <p id="accessStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="inboxApp" hidden>
+      <section class="inbox-heading" aria-labelledby="inboxTitle">
+        <div><div class="eyebrow">REGISTRY ADMIN</div><h1 id="inboxTitle">Steward inbox</h1><p>What has arrived. What needs care. Who to follow up with.</p></div>
+        <div class="refresh-block"><button type="button" id="refreshInbox" class="secondary">Refresh inbox</button><span id="lastLoaded" class="helper"></span></div>
+      </section>
+      <div id="globalStatus" class="status global-status" role="status" aria-live="polite"></div>
+      <div id="overviewWarnings" class="warnings" hidden></div>
+      <section class="summary-grid" aria-label="Inbox summary">
+        <button type="button" class="summary selected" data-summary="all"><span id="countAll" class="summary-number">—</span><span>Garden records</span></button>
+        <button type="button" class="summary" data-summary="review"><span id="countReview" class="summary-number">—</span><span>Need review</span></button>
+        <button type="button" class="summary" data-summary="followup"><span id="countFollowup" class="summary-number">—</span><span>Follow-up due</span></button>
+        <button type="button" class="summary" data-summary="awaiting"><span id="countAwaiting" class="summary-number">—</span><span>Waiting on steward</span></button>
+      </section>
+
+      <div class="workspace">
+        <aside class="garden-rail" aria-labelledby="gardenListHeading">
+          <div class="rail-heading"><h2 id="gardenListHeading">Gardens</h2><span id="visibleCount" class="mono helper"></span></div>
+          <label class="sr-only" for="gardenSearch">Search gardens, stewards or actions</label>
+          <input type="search" id="gardenSearch" placeholder="Find a garden or steward" autocomplete="off">
+          <div class="filter-row"><label class="sr-only" for="queueFilter">Filter the inbox</label><select id="queueFilter"><option value="all">All records</option><option value="review">Needs review</option><option value="unseen">Not yet seen</option><option value="followup">Follow-up due</option><option value="awaiting">Waiting on steward</option><option value="paused">Paused or opted out</option><option value="provisional">Provisional records</option></select></div>
+          <div id="gardenList" class="garden-list" aria-label="Garden records"></div>
+        </aside>
+        <section id="detailRegion" class="detail-region" aria-label="Selected garden" aria-live="off">
+          <div id="detailEmpty" class="empty-detail"><span class="eyebrow">A LIVING RECORD</span><h2>Choose a garden</h2><p>Its evidence, review history and next conversation will appear here.</p></div>
+          <div id="detailLoading" class="empty-detail" hidden role="status"><span class="eyebrow">LOADING</span><h2>Opening the record…</h2><p>Gathering the garden’s private evidence and follow-ups.</p></div>
+          <div id="detailContent" hidden></div>
+        </section>
+      </div>
+      <p class="workspace-note">Private studio records. Review and follow-up actions here do not publish evidence or change a garden’s ecological score.</p>
+    </div>
+  </main>
+  <dialog id="photoDialog" aria-labelledby="photoDialogTitle">
+    <div class="dialog-heading"><h2 id="photoDialogTitle">Garden photograph</h2><button id="closePhoto" type="button" class="secondary">Close</button></div>
+    <img id="fullPhoto" alt="">
+    <p id="fullPhotoCaption" class="helper"></p>
+  </dialog>
+  <noscript><p class="notice">JavaScript is needed to open the private Registry inbox.</p></noscript>
+</body>
+</html>

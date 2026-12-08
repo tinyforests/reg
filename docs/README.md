@@ -14,6 +14,8 @@
 | Document | Purpose |
 |---|---|
 | [Product brief](registry-product-brief.md) | Audiences, active features and product boundaries |
+| [Steward communications](steward-communications.md) | Proposed welcome, contribution, seasonal and review rhythm; private tracking requirements |
+| [Steward inbox](steward-admin.md) | Private admin photos, contributions, review states and follow-up work |
 | [Live demand dashboard](live-demand-dashboard.md) | Feed polling, filters, council attribution and freshness |
 | [Current state](current-state.md) | Dated source-derived record inventory and shipped surfaces |
 | [Designer pilot](designer-pilot.md) | Invitations, private submissions, review and repository publication |

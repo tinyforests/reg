@@ -2,6 +2,12 @@
 
 The Registry stores data in three places: `registry.json` (the master list, used by the registry list page), one JSON per garden under `/data/` (used by profile pages and as the source for `registry.json` snapshots), and `species.json` (master species database).
 
+Private steward review and communications workflow data is stored separately in
+the existing spreadsheet. The admin inbox adds `Steward Admin Workflow`,
+`Steward Admin Reviews`, `Steward Admin Contacts` and `Steward Admin Photos`.
+These records and their Drive attachments never enter the public JSON or scoring
+inputs. See [Steward inbox](steward-admin.md) for access, revision and backfill rules.
+
 ## Two engines, one shape
 
 The garden JSON carries **both inputs and snapshotted outputs**:
