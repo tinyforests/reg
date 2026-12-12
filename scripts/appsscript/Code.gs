@@ -488,10 +488,9 @@ var KNOWN_TIERS = [
 ];
 
 /* ---- Campaign source ---- */
-var PLANT_OFFER_CAMPAIGNS = {
-  threeneatthings: { label: 'Three Neat Things', audience: 'Three Neat Things reader' },
-  findmyevc: { label: 'Find My EVC', audience: 'Find My EVC visitor' }
-};
+var PLANT_OFFER_LABEL = 'Find My EVC';
+// Honour existing promises while using the current offer name in all emails.
+var PLANT_OFFER_SOURCES = ['findmyevc', 'threeneatthings'];
 
 // Normalises the ?src= tag carried by the signup form: lower case, a-z 0-9 _ - only.
 function enrolmentSource_(v) {
@@ -582,8 +581,7 @@ function handleEnrolment(payload, cache) {
   if (!sheet.getRange(1, 44).getValue()) sheet.getRange(1, 44).setValue('planted_month');
   var plantingStage = ['newly_planted', 'established', 'mixed'].indexOf(payload.planting_stage) !== -1 ? payload.planting_stage : '';
   var plantedMonth  = /^\d{4}-\d{2}$/.test(String(payload.planted_month || '')) ? payload.planted_month : '';
-  var plantOffer = Object.prototype.hasOwnProperty.call(PLANT_OFFER_CAMPAIGNS, enrolSrc)
-    ? PLANT_OFFER_CAMPAIGNS[enrolSrc] : null;
+  var plantOffer = PLANT_OFFER_SOURCES.indexOf(enrolSrc) !== -1;
 
   sheet.appendRow([
     submittedAt,                                   // A  timestamp
@@ -664,7 +662,7 @@ function handleEnrolment(payload, cache) {
   try {
     var sheetUrl    = ss.getUrl();
     var notifyBody  = (plantOffer ? [
-      plantOffer.audience.toUpperCase() + ': six free indigenous plants promised.',
+      PLANT_OFFER_LABEL.toUpperCase() + ' OFFER: six free indigenous plants promised.',
       'Email them to arrange collection from Auburn Road.',
       ''
     ] : []).concat([
@@ -694,7 +692,7 @@ function handleEnrolment(payload, cache) {
     ]).join('\n');
     sendRegistrySignupEmail_({
       to:      NOTIFY_EMAIL,
-      subject: (plantOffer ? '6 FREE PLANTS (' + plantOffer.label + ') - ' : '') + 'New self-enrolment: ' + tier + ' - ' + score + '/100',
+      subject: (plantOffer ? '6 FREE PLANTS (' + PLANT_OFFER_LABEL + ') - ' : '') + 'New self-enrolment: ' + tier + ' - ' + score + '/100',
       body:    notifyBody
     });
   } catch (mailErr) {
@@ -718,7 +716,7 @@ function handleEnrolment(payload, cache) {
         'We have received your submission and your provisional ecological score is ' + score + '/100 -- tier: ' + tier + '.',
         ''
       ].concat(plantOffer ? [
-        'As a ' + plantOffer.audience + ', six free indigenous plants are set aside for you. We will email you in the next few days with the six we have chosen for your garden and a time to collect them from our studio at 140 Auburn Road, Hawthorn.',
+        'With the ' + PLANT_OFFER_LABEL + ' offer, six free indigenous plants are set aside for you. We will email you in the next few days with the six we have chosen for your garden and a time to collect them from our studio at 140 Auburn Road, Hawthorn.',
         ''
       ] : []).concat([
         'View your provisional garden profile:',

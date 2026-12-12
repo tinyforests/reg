@@ -1,5 +1,5 @@
 // Checks the ?src= campaign tag is stored (column AP), eligible campaigns get
-// source-specific plant-offer emails, and other signups receive no offer.
+// Find My EVC plant-offer emails (including legacy tags), and other signups receive no offer.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -51,13 +51,13 @@ assert.equal(a.rows[0].length, 42);
 assert.equal(a.rows[0][41], 'threeneatthings');
 const notify = a.mails.find(m => m.to !== 'reader@example.com');
 const steward = a.mails.find(m => m.to === 'reader@example.com');
-assert.match(notify.subject, /^6 FREE PLANTS \(Three Neat Things\)/);
-assert.match(notify.body, /^THREE NEAT THINGS READER/);
+assert.match(notify.subject, /^6 FREE PLANTS \(Find My EVC\)/);
+assert.match(notify.body, /^FIND MY EVC OFFER/);
 assert.match(notify.body, /Source:\s+threeneatthings/);
 assert.match(steward.body, /six free indigenous plants are set aside for you/);
 assert.match(steward.body, /Warmly,/);
-assert.match(steward.body, /As a Three Neat Things reader,/);
-assert.doesNotMatch(steward.body, /Find My EVC/);
+assert.match(steward.body, /With the Find My EVC offer,/);
+assert.doesNotMatch(notify.subject + notify.body + steward.body, /Three Neat Things/i);
 
 const evc = run('FindMyEVC');
 assert.equal(evc.out, '{"ok":true}');
@@ -65,10 +65,10 @@ assert.equal(evc.rows[0][41], 'findmyevc');
 const evcNotify = evc.mails.find(m => m.to !== 'reader@example.com');
 const evcSteward = evc.mails.find(m => m.to === 'reader@example.com');
 assert.match(evcNotify.subject, /^6 FREE PLANTS \(Find My EVC\)/);
-assert.match(evcNotify.body, /^FIND MY EVC VISITOR: six free indigenous plants promised\./);
+assert.match(evcNotify.body, /^FIND MY EVC OFFER: six free indigenous plants promised\./);
 assert.match(evcNotify.body, /Source:\s+findmyevc/);
 assert.match(evcNotify.body, /Email them to arrange collection from Auburn Road\./);
-assert.match(evcSteward.body, /As a Find My EVC visitor, six free indigenous plants are set aside for you\./);
+assert.match(evcSteward.body, /With the Find My EVC offer, six free indigenous plants are set aside for you\./);
 assert.match(evcSteward.body, /email you in the next few days with the six we have chosen for your garden/);
 assert.match(evcSteward.body, /140 Auburn Road, Hawthorn/);
 assert.doesNotMatch(evcNotify.subject + evcNotify.body + evcSteward.body, /Three Neat Things|THREE NEAT THINGS/);
@@ -110,4 +110,4 @@ assert.equal(many.files.length, 6);
 assert.equal(b.cells[45], 0);
 assert.equal(b.rows[0][18], 'Rich Habitat Garden');
 
-console.log('PASS enrol source stored in AP, Find My EVC and Three Neat Things offers attributed correctly, direct and unknown sources excluded, photos saved privately (max six), tiers kept');
+console.log('PASS enrol source stored in AP, current and legacy eligible tags use Find My EVC offer copy, direct and unknown sources excluded, photos saved privately (max six), tiers kept');

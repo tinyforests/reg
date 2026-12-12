@@ -1366,11 +1366,11 @@ studio/signals.html.
 
 ## 2026-12-13 — Extend the six-plant offer to Find My EVC registrations
 
-- **Decision:** Recognise `enrol_src=findmyevc` for the existing six free indigenous plants offer. Keep `threeneatthings` eligible so previously promised plants remain attributable. Staff and steward emails name the relevant campaign; direct and unrecognised sources receive no plant-offer message. Source stays in Submissions column AP.
+- **Decision:** Recognise `enrol_src=findmyevc` for the existing six free indigenous plants offer. Keep `threeneatthings` eligible so previously promised plants remain attributable. At Tyson's direction, staff and steward emails use the Find My EVC offer name for both eligible tags; direct and unrecognised sources receive no plant-offer message. The original source stays in Submissions column AP and the staff notification's source field.
 - **Reason:** Tyson requested the offer for people who visit Find My EVC and register their garden. Campaign attribution must carry through registration so the studio can arrange collection and the steward receives the correct confirmation.
 - **Terms:** Six indigenous plants chosen for the garden; one bundle per household; collection from 140 Auburn Road, Hawthorn; while stocks last. Email follow-up arranges the selection and collection. Household and stock checks remain manual. Scoring, verification and garden publication are unchanged.
 - **Release:** Requires deployment of the updated Apps Script signup handler before the new campaign links are released. No live deployment or email send is implied by this source change.
-- **Checks:** `node scripts/test_enrol_source.cjs` covers both campaign tags and their distinct email copy, mixed-case input, stored attribution, and direct/unknown exclusion. Existing photo privacy checks remain in place.
+- **Checks:** `node scripts/test_enrol_source.cjs` covers both eligible tags and the shared Find My EVC email copy, mixed-case input, stored attribution, and direct/unknown exclusion. Existing photo privacy checks remain in place.
 - **Files affected:** `scripts/appsscript/Code.gs`, `scripts/test_enrol_source.cjs`, `docs/self-enrolment-to-registered.md`, this log.
 
 Campaign visits replace older session attribution as well as leaving the 30-day fallback; each storage write is independent. Explicit enrolment src/ref tags still take precedence. The existing campaign page now addresses Find My EVC visitors, replacing the newsletter copy at the same URL. Additional files: `gardens-that-give-back/index.html`, `scripts/test_campaign_offer.cjs`. The actual-script campaign attribution test passes.

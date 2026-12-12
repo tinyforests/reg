@@ -178,8 +178,9 @@ changing scoring or guaranteeing a score increase. Checks:
 
 The six-plant offer now recognises `enrol_src=findmyevc` as well as the existing
 `threeneatthings` tag. Column AP still records the normalised source without a
-schema change. Staff notifications identify either a Find My EVC visitor or a
-Three Neat Things reader, and the steward confirmation uses the same source.
+schema change. Staff notifications and steward confirmations use the current
+Find My EVC offer name for both tags. The staff notification's source field retains
+the recorded tag so legacy referrals remain distinguishable internally.
 Direct registrations and unrecognised source tags receive no plant-offer message.
 
 The offer is attached to a successful garden self-enrolment, not a verification
@@ -195,6 +196,6 @@ Deploy the updated `scripts/appsscript/Code.gs` to the existing signup deploymen
 editor against repository source before deployment and record the deployed
 version. Static-page publication alone cannot activate this backend recognition.
 
-Check with `node scripts/test_enrol_source.cjs`. The mock covers both campaigns,
-source-specific notifications and confirmations, normalisation, and exclusion of
+Check with `node scripts/test_enrol_source.cjs`. The mock covers both eligible tags,
+Find My EVC notifications and confirmations, normalisation, and exclusion of
 direct/unknown sources; it sends no email and creates no live submission.
