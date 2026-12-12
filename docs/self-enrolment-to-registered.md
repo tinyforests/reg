@@ -199,3 +199,13 @@ version. Static-page publication alone cannot activate this backend recognition.
 Check with `node scripts/test_enrol_source.cjs`. The mock covers both eligible tags,
 Find My EVC notifications and confirmations, normalisation, and exclusion of
 direct/unknown sources; it sends no email and creates no live submission.
+
+### Signup release — 13 Dec 2026
+
+The existing signup deployment (ID ending `…HR_`) is now immutable version **60**,
+based on deployed version 58 plus only the six-plant offer change. Its URL,
+access settings, manifest and other production files are unchanged. Rollback
+target: 58. The shared editor was restored with all five existing files and the
+canonical offer update, then verified byte for byte; profile service stays on 59.
+The release source passed the source, designer, enrolment/privacy and campaign
+mocks. No real submission or email was sent during release verification.

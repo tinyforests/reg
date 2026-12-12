@@ -1374,3 +1374,5 @@ studio/signals.html.
 - **Files affected:** `scripts/appsscript/Code.gs`, `scripts/test_enrol_source.cjs`, `docs/self-enrolment-to-registered.md`, this log.
 
 Campaign visits replace older session attribution as well as leaving the 30-day fallback; each storage write is independent. Explicit enrolment src/ref tags still take precedence. The existing campaign page now addresses Find My EVC visitors, replacing the newsletter copy at the same URL. Additional files: `gardens-that-give-back/index.html`, `scripts/test_campaign_offer.cjs`. The actual-script campaign attribution test passes.
+
+- **Backend release:** Signup version 60 is deployed from version 58 plus only the offer delta; profile service remains version 59. The complete editor is restored and byte-verified. No live submission or email was sent.
