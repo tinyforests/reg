@@ -173,3 +173,39 @@ the existing self-baseline answers for labelled improvement suggestions, without
 changing scoring or guaranteeing a score increase. Checks:
 `node scripts/test_enrolment_flow.cjs`, `node scripts/test_enrolment.cjs`, and
 `node scripts/test_location_loading.cjs`.
+
+## Six-plant offer attribution — 13 Dec 2026
+
+The six-plant offer now recognises `enrol_src=findmyevc` as well as the existing
+`threeneatthings` tag. Column AP still records the normalised source without a
+schema change. Staff notifications and steward confirmations use the current
+Find My EVC offer name for both tags. The staff notification's source field retains
+the recorded tag so legacy referrals remain distinguishable internally.
+Direct registrations and unrecognised source tags receive no plant-offer message.
+
+The offer is attached to a successful garden self-enrolment, not a verification
+result or a minimum ecological score. Fulfilment remains six indigenous plants
+chosen for the garden, with collection from 140 Auburn Road, Hawthorn arranged by
+email in the next few days. The public terms remain one bundle per household,
+collection from Hawthorn and while stocks last. Household and stock checks are
+handled by the studio; the campaign tag does not automate fulfilment or reserve
+inventory.
+
+Deploy the updated `scripts/appsscript/Code.gs` to the existing signup deployment
+(ID ending `…HR_`) before releasing the new campaign links. Verify the saved
+editor against repository source before deployment and record the deployed
+version. Static-page publication alone cannot activate this backend recognition.
+
+Check with `node scripts/test_enrol_source.cjs`. The mock covers both eligible tags,
+Find My EVC notifications and confirmations, normalisation, and exclusion of
+direct/unknown sources; it sends no email and creates no live submission.
+
+### Signup release — 13 Dec 2026
+
+The existing signup deployment (ID ending `…HR_`) is now immutable version **60**,
+based on deployed version 58 plus only the six-plant offer change. Its URL,
+access settings, manifest and other production files are unchanged. Rollback
+target: 58. The shared editor was restored with all five existing files and the
+canonical offer update, then verified byte for byte; profile service stays on 59.
+The release source passed the source, designer, enrolment/privacy and campaign
+mocks. No real submission or email was sent during release verification.
