@@ -333,6 +333,14 @@
       "type": "Installed",
       "category": "planting",
       "notes": "First planting day. 23 species installed including two eucalypts (E. leucoxylon connata, E. radiata), Kunzea baxteri, Correa lawrenceana, Grevillea Red Rambler, Hardenbergia, Viola, Poa, Austrostipa, Dichelachne, Austrodanthonia and groundcovers. 6 ponds installed. Rocks and logs placed throughout. First layers of mulch and soil complete. Five structural layers now present."
+    },
+    {
+      "title": "Fungal fruiting bodies observed in ground layer",
+      "date": "16 Dec 2026",
+      "type": "Observation",
+      "category": "field_note",
+      "public": true,
+      "notes": "Photograph received 16 Dec 2026 shows a cluster of small mushroom fruiting bodies among dense groundcover. Fungal identity and substrate remain unconfirmed. The observation is consistent with fungal activity; decomposition is a possible interpretation, not a measured result. The photograph does not establish a soil-health field check. Revisit the same patch and record the underside of the caps, stem bases and substrate if fruiting bodies recur. No score change."
     }
   ],
   "notes": "Values reflect installation stage. Canopy, layers and soil health will be reassessed at 6 and 12 months.",
@@ -447,7 +455,7 @@
       "state": "value",
       "centroid_value": 24,
       "local_context_mean": 16.8,
-      "local_context_radius_m": 250.0,
+      "local_context_radius_m": 250,
       "local_context_samples": "9/9"
     }
   },

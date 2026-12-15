@@ -1,8 +1,20 @@
 {
   "generated_at": "2026-08-22T11:15:45+00:00",
-  "count": 80,
+  "count": 81,
   "gardens": 20,
   "updates": [
+    {
+      "garden_id": "ER-AU-VIC-SH-ARU-0001",
+      "garden_name": "Arundel",
+      "slug": "g-2942b7a03783",
+      "date": "16 Dec 2026",
+      "ts": null,
+      "type": "Observation",
+      "category": "field_note",
+      "notes": "Photograph received 16 Dec 2026 shows a cluster of small mushroom fruiting bodies among dense groundcover. Fungal identity and substrate remain unconfirmed. The observation is consistent with fungal activity; decomposition is a possible interpretation, not a measured result. The photograph does not establish a soil-health field check. Revisit the same patch and record the underside of the caps, stem bases and substrate if fruiting bodies recur. No score change.",
+      "public": true,
+      "_sort": "2026-12-16T00:00:00+00:00"
+    },
     {
       "garden_id": "ER-AU-VIC-BAL-001",
       "garden_name": "Parring",
