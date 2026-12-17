@@ -1376,3 +1376,9 @@ studio/signals.html.
 Campaign visits replace older session attribution as well as leaving the 30-day fallback; each storage write is independent. Explicit enrolment src/ref tags still take precedence. The existing campaign page now addresses Find My EVC visitors, replacing the newsletter copy at the same URL. Additional files: `gardens-that-give-back/index.html`, `scripts/test_campaign_offer.cjs`. The actual-script campaign attribution test passes.
 
 - **Backend release:** Signup version 60 is deployed from version 58 plus only the offer delta; profile service remains version 59. The complete editor is restored and byte-verified. No live submission or email was sent.
+
+## 18 Dec 2026 — Auburn Road field photograph
+
+The steward approved the 17 Dec note and its photograph for this profile. Show the full frame with the note, with identification unverified. The activity entry carries its own photo permission so no garden-wide gallery permission is inferred. Keep existing visibility indices and assessment inputs unchanged.
+
+Files affected include `data/auburnroad.json`, `gardens/g-b9ed0a3433cc/index.html` and `gardens/g-b9ed0a3433cc/photos/2026-12-17-wasp.jpg`.

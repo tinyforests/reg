@@ -164,6 +164,20 @@
       "category": "assessment",
       "public": true,
       "notes": "Registered from the G&S planting list and on-site measurements (2.5 × 2.5 m)."
+    },
+    {
+      "title": "A wasp at the water’s edge",
+      "date": "17 Dec 2026",
+      "type": "Field Note",
+      "category": "observation",
+      "public": true,
+      "notes": "Garden is growing! Paper Wasp having a drink.",
+      "photo": {
+        "public_photo_consent": true,
+        "src": "/gardens/g-b9ed0a3433cc/photos/2026-12-17-wasp.jpg",
+        "alt": "A striped wasp at the water’s edge below small purple flowers.",
+        "caption": "The steward reported a paper wasp. Identification unverified."
+      }
     }
   ],
   "notes": "Studio test garden, 140 Auburn Rd. Inputs from Tyson on site 29 Nov 2026, recorded under the measured-not-installed rules (docs/establishment-and-measurement.md): soil 5/5 and water 3/5 from field checks, canopy 0% (young trees). TO CONFIRM: species for Prostanthera, Dampiera, Brachyscome (genus only); Corymbia citriodora quantity (recorded as 1); butterfly and insect identifications (recorded unverified until identified); nearest park distance (not measured, connectivity scored 0). Replaces the Aug 2026 pipeline dummy ER-AU-VIC-HW-AUB-0001, now demo:true.",

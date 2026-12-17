@@ -547,7 +547,7 @@ function _erRenderLog(log, isSt) {
       '<span style="font-size:.6rem;font-family:\'IBM Plex Mono\',monospace;' +
       (isPub ? 'color:#7a9e5f;' : 'opacity:.4;') + '">' + (isPub ? 'Public' : 'Private') + '</span></button>'
     ) : '';
-    lh += '<article class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5">' +
+    lh += '<article data-log-index="' + li + '" class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5">' +
       '<div class="flex items-start justify-between gap-4 mb-3">' +
       '<div><div class="text-sm font-medium">' + (ent.note_url ? '<a href="' + ent.note_url + '" style="text-decoration:underline;text-underline-offset:3px;opacity:.9">' + ent.title + '</a>' : ent.title) + toggle + '</div>' +
       '<div class="text-xs opacity-50 mt-1 font-mono">' + ent.date + '</div></div>' +
@@ -580,6 +580,30 @@ function _erRenderLog(log, isSt) {
       '</div></div>';
   }
   html('activityLog', lh);
+  // Preserve the indices used by visibility overrides when displaying photos first.
+  var container = el('activityLog');
+  container.querySelectorAll('article[data-log-index]').forEach(function (card) {
+    var entry = allLog[card.dataset.logIndex];
+    var photo = entry.photo;
+    if (entry.public !== true || !photo || photo.public_photo_consent !== true ||
+        !/^\/gardens\/g-b9ed0a3433cc\/photos\/[a-z0-9-]+\.jpg$/.test(photo.src)) return;
+    var figure = document.createElement('figure');
+    figure.className = 'mt-4';
+    var link = document.createElement('a');
+    link.href = photo.src;
+    link.className = 'block max-w-sm cursor-zoom-in';
+    var img = document.createElement('img');
+    img.src = photo.src;
+    img.alt = photo.alt;
+    img.className = 'w-full h-auto';
+    var caption = document.createElement('figcaption');
+    caption.className = 'mt-2 text-xs opacity-70';
+    caption.textContent = photo.caption;
+    link.appendChild(img);
+    figure.append(link, caption);
+    card.appendChild(figure);
+    container.prepend(card);
+  });
 }
 
 function erToggleLogEntry(idx, btn) {
