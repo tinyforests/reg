@@ -1382,3 +1382,9 @@ Campaign visits replace older session attribution as well as leaving the 30-day 
 The steward approved the 17 Dec note and its photograph for this profile. Show the full frame with the note, with identification unverified. The activity entry carries its own photo permission so no garden-wide gallery permission is inferred. Keep existing visibility indices and assessment inputs unchanged.
 
 Files affected include `data/auburnroad.json`, `gardens/g-b9ed0a3433cc/index.html` and `gardens/g-b9ed0a3433cc/photos/2026-12-17-wasp.jpg`.
+
+## 18 Dec 2026 — Field records published from Studio
+
+Garden profiles read the reviewed Studio feed separately from the original activity log. This keeps visibility indices stable and lets a reviewer withdraw an entry without editing the scored ledger. Render submitted text literally and keep wildlife identification unverified. Existing handwritten posts stay in the original profile.
+
+Files affected include `js/reg-field-records.js` and `scripts/test_field_feed.cjs`.
