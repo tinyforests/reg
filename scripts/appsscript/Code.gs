@@ -780,7 +780,8 @@ function saveClaimPhoto(dataUrl, gardenId, oppId) {
     var folders = DriveApp.getFoldersByName(CLAIM_PHOTO_FOLDER);
     var folder  = folders.hasNext() ? folders.next() : DriveApp.createFolder(CLAIM_PHOTO_FOLDER);
     var file    = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    // Studio intake reads the file as the trigger owner. Public access needs a separate review.
+    if (oppId !== 'field_notes') file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return file.getUrl();
   } catch (e) {
     return '';
@@ -842,6 +843,17 @@ var CLAIM_HEADERS = [
 ];
 
 function handleClaim(payload, cache) {
+  if (safeStr(payload.opportunity_id, 60) !== 'field_notes') return _saveOpportunityClaim(payload, cache);
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return jsonResp({ok:false, error:'Please try sending this note again.'});
+  try {
+    return _saveOpportunityClaim(payload, cache);
+  } finally {
+    try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  }
+}
+
+function _saveOpportunityClaim(payload, cache) {
   var bucket   = hourBucket();
   var email    = safeStr((payload.steward_email  || '').toLowerCase(), 254);
   var gardenId = safeStr((payload.garden_id      || '').trim(), 40);
@@ -869,6 +881,18 @@ function handleClaim(payload, cache) {
   }
 
   var ss     = SpreadsheetApp.getActiveSpreadsheet();
+  var field = oppId === 'field_notes';
+  if (field) {
+    var owner = _routingSteward(gardenId, String(payload.session_token || ''), ss);
+    if (!owner || owner.toLowerCase().trim() !== email) {
+      return jsonResp({ok:false, renew_session:true, error:'Sign in to this garden again before adding a field note.'});
+    }
+    var body = String(payload.note || '').trim();
+    if (!body || body.length > 500 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(payload.claimed_at) ||
+        !isFinite(Date.parse(payload.claimed_at))) {
+      return jsonResp({ok:false, error:'Add a field note of up to 500 characters and try again.'});
+    }
+  }
   var claims = ss.getSheetByName('Claims');
 
   // Create sheet with headers on first use; backfill photo_url header if missing
@@ -894,7 +918,13 @@ function handleClaim(payload, cache) {
       if (String(row[iGarden]).toLowerCase() === gardenId.toLowerCase() &&
           String(row[iOpp]).toLowerCase()    === oppId.toLowerCase()    &&
           String(row[iEmail]).toLowerCase()  === email                  &&
-          String(row[iStatus]).toLowerCase() === 'pending') {
+          (field || String(row[iStatus]).toLowerCase() === 'pending')) {
+        // Each intentional note has a fresh claimed_at. A retry keeps the original timestamp.
+        if (field) {
+          var sent = row[CLAIM_HEADERS.indexOf('claimed_at')];
+          if (new Date(sent).getTime() !== Date.parse(payload.claimed_at)) continue;
+          return jsonResp({ok:true, repeated:true});
+        }
         return jsonResp({ok: false, error: 'This claim is already pending review.'});
       }
     }
@@ -908,6 +938,9 @@ function handleClaim(payload, cache) {
     photoUrl = saveClaimPhoto(payload.photo_base64, gardenId, oppId);
   }
 
+  if (field && payload.photo_base64 && !photoUrl) {
+    return jsonResp({ok:false,error:'The photograph could not be saved. Please try again.'});
+  }
   claims.appendRow([
     now,                                              // timestamp
     safeStr(gardenId, 40),                            // garden_id

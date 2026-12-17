@@ -123,10 +123,10 @@
    * a magic claim link. No-ops if already identified, dismissed this session,
    * or already mounted.
    */
-  function mountStewardUnlock(gardenId) {
-    if (!gardenId || isSteward(gardenId)) return;
+  function mountStewardUnlock(gardenId, renew) {
+    if (!gardenId || (!renew && isSteward(gardenId))) return;
     if (document.getElementById('er-steward-unlock')) return;
-    try { if (sessionStorage.getItem('er_unlock_dismissed:' + gardenId) === '1') return; } catch (e) {}
+    try { if (!renew && sessionStorage.getItem('er_unlock_dismissed:' + gardenId) === '1') return; } catch (e) {}
 
     // Derive the garden slug from the pathname (e.g. /gardens/g-2942b7a03783/ -> arundel)
     var pathParts  = window.location.pathname.replace(/\/$/, '').split('/').filter(function(p) { return p && p !== 'index.html'; });

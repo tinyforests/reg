@@ -1388,3 +1388,9 @@ Files affected include `data/auburnroad.json`, `gardens/g-b9ed0a3433cc/index.htm
 Garden profiles read the reviewed Studio feed separately from the original activity log. This keeps visibility indices stable and lets a reviewer withdraw an entry without editing the scored ledger. Render submitted text literally and keep wildlife identification unverified. Existing handwritten posts stay in the original profile.
 
 Files affected include `js/reg-field-records.js` and `scripts/test_field_feed.cjs`.
+
+## 18 Dec 2026 — Allow successive steward field notes
+
+A pending note should never block the next observation. The Keep field notes form accepts another submission after each receipt. Use the same timestamp when retrying an unchanged request. Require a matching garden session, keep the steward signed in, and keep new field photographs restricted to Drive collaborators for Studio intake. Other opportunities retain their single pending claim rule. Neither submission nor publication changes the score.
+
+Files affected include `js/reg-claims.js`, `js/reg-identity.js`, `scripts/appsscript/Code.gs` and `scripts/test_repeat_field_notes.cjs`.

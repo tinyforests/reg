@@ -102,15 +102,15 @@
       : '<div class="text-xs mb-2" style="opacity:.7">Tell us it\'s done and we\'ll confirm it at your next check. Points are added once confirmed.</div>';
     return '' +
     '<div class="mt-3 pt-3" style="border-top:1px solid rgba(128,128,128,.25)">' +
-      hint +
+      (oppId === 'field_notes' ? '<p class="text-xs mb-2">Each note goes to Studio for review. You can send another while a note is being reviewed.</p>' : hint) +
       '<input id="' + i + '_name"  type="text"  placeholder="Your name" class="w-full text-xs mb-2" style="background:transparent;border:1px solid rgba(128,128,128,.35);padding:.4rem;color:inherit" />' +
       emailField +
-      '<textarea id="' + i + '_note" rows="2" placeholder="Anything worth noting (optional)" class="w-full text-xs mb-2" style="background:transparent;border:1px solid rgba(128,128,128,.35);padding:.4rem;color:inherit;resize:vertical"></textarea>' +
+      '<textarea id="' + i + '_note" rows="2" ' + (oppId === 'field_notes' ? 'maxlength="500" placeholder="What did you notice?"' : 'placeholder="Anything worth noting (optional)"') + ' class="w-full text-xs mb-2" style="background:transparent;border:1px solid rgba(128,128,128,.35);padding:.4rem;color:inherit;resize:vertical"></textarea>' +
       '<label class="text-xs block mb-1" style="opacity:.6">Add a photo as evidence (optional)</label>' +
       '<input id="' + i + '_photo" type="file" accept="image/*" capture="environment" class="w-full text-xs mb-2" style="color:inherit" />' +
       '<div id="' + i + '_preview" style="display:none;margin-bottom:.5rem"><img alt="" style="max-width:100%;max-height:100px;display:block;border:1px solid rgba(128,128,128,.2)" /></div>' +
       '<div class="flex gap-2">' +
-        '<button type="button" data-claim-submit="' + esc(oppId) + '" class="text-xs px-3 py-1.5" style="border:1px solid currentColor">Submit claim</button>' +
+        '<button type="button" data-claim-submit="' + esc(oppId) + '" class="text-xs px-3 py-1.5" style="border:1px solid currentColor">' + (oppId === 'field_notes' ? 'Send field note' : 'Submit claim') + '</button>' +
         '<button type="button" data-claim-cancel="' + esc(oppId) + '" class="text-xs px-3 py-1.5" style="opacity:.6">Cancel</button>' +
       '</div>' +
       '<div id="' + i + '_msg" class="text-xs mt-2" style="display:none"></div>' +
@@ -135,12 +135,12 @@
       var oppId = card.getAttribute('data-opp-id');
       if (!CLAIMABLE[oppId] || card.querySelector('[data-claim-open]')) return;
 
-      if (alreadyClaimed(gardenId, oppId)) {
+      if (oppId !== 'field_notes' && alreadyClaimed(gardenId, oppId)) {
         card.insertAdjacentHTML('beforeend', pendingNotice());
         return;
       }
       card.insertAdjacentHTML('beforeend',
-        '<button type="button" data-claim-open="' + esc(oppId) + '" class="text-xs mt-2" style="opacity:.7;text-decoration:underline">I\'ve done this</button>');
+        '<button type="button" data-claim-open="' + esc(oppId) + '" class="text-xs mt-2" style="opacity:.7;text-decoration:underline">' + (oppId === 'field_notes' ? 'Add field note' : 'I\'ve done this') + '</button>');
     });
 
     if (list.getAttribute('data-claims-bound') === '1') return;
@@ -168,6 +168,8 @@
 
       if (open) {
         var id = open.getAttribute('data-claim-open');
+        var receipt = open.closest('[data-opp-id]').querySelector('[data-note-receipt]');
+        if (receipt) receipt.remove();
         open.style.display = 'none';
         open.closest('[data-opp-id]').insertAdjacentHTML('beforeend', formHtml(id, knownEmail));
         return;
@@ -212,6 +214,14 @@
     if (!name) { show('Please add your name so we can confirm it.', false); return; }
     if (!email) { show('Email is needed so we can confirm it.', false); return; }
 
+    var field = oppId === 'field_notes';
+    var session = typeof getStewardSession === 'function' && getStewardSession(gardenId);
+    function renewSession() {
+      show('Please sign in again using the email link. Keep this page open to retain your note.', false);
+      if (typeof mountStewardUnlock === 'function') mountStewardUnlock(gardenId, true);
+    }
+    if (field && !session) { renewSession(); return; }
+    if (field && !note) { show('Please add a field note.', false); return; }
     var card = btn.closest('[data-opp-id]');
     var payload = {
       submission_type: 'opportunity_claim',
@@ -228,6 +238,21 @@
       status: 'pending_review'
     };
 
+    if (field) {
+      payload.session_token = session;
+      // Keep one timestamp across network retries, including retries with a photograph.
+      if (!btn.attempt || btn.attempt.note !== note || btn.attempt.file !== photoFile) {
+        btn.attempt = {note:note, file:photoFile, at:payload.claimed_at};
+      }
+      payload.claimed_at = btn.attempt.at;
+    }
+    var cancel = card.querySelector('[data-claim-cancel]');
+    function retry() {
+      btn.disabled = false;
+      cancel.disabled = false;
+      btn.textContent = field ? 'Send field note' : 'Submit claim';
+    }
+    cancel.disabled = true;
     btn.disabled = true;
     btn.textContent = photoFile ? 'Uploading photo…' : 'Submitting…';
 
@@ -241,27 +266,47 @@
         .then(function (r) { return r.json(); })
         .then(function (json) {
           if (json && json.ok) {
-            markClaimed(gardenId, oppId);
-            if (typeof markSteward === 'function') markSteward(gardenId, email);
+            if (!field) markClaimed(gardenId, oppId);
+            if (!session && typeof markSteward === 'function') markSteward(gardenId, email);
             var c = btn.closest('[data-opp-id]');
             var form = btn.closest('div').parentNode;
             if (form && form.parentNode) form.parentNode.removeChild(form);
             var opener = c.querySelector('[data-claim-open]');
+            if (field) {
+              opener.style.display = '';
+              opener.textContent = 'Add another field note';
+              var receipt = c.querySelector('[data-note-receipt]');
+              if (!receipt) {
+                receipt = document.createElement('div');
+                receipt.setAttribute('data-note-receipt', '');
+                receipt.setAttribute('role', 'status');
+                receipt.className = 'text-xs mt-2';
+                c.appendChild(receipt);
+              }
+              receipt.textContent = 'Field note received for review' + (p.photo_base64 ? ' · photo attached' : '');
+              return;
+            }
             if (opener && opener.parentNode) opener.parentNode.removeChild(opener);
             c.insertAdjacentHTML('beforeend', pendingNotice(!!p.photo_base64));
           } else {
-            btn.disabled = false; btn.textContent = 'Submit claim';
+            retry();
+            if (field && json && json.renew_session) { renewSession(); return; }
             show('Could not submit: ' + ((json && json.error) || 'unknown error'), false);
           }
         })
         .catch(function () {
-          btn.disabled = false; btn.textContent = 'Submit claim';
+          retry();
           show('Could not reach the server. Please try again later.', false);
         });
     }
 
     if (photoFile) {
       resizePhoto(photoFile, 1200, 0.75, function (dataUrl) {
+        if (!dataUrl && field) {
+          retry();
+          show('The photograph could not be read. Choose another image or remove it.', false);
+          return;
+        }
         if (dataUrl) {
           payload.photo_base64  = dataUrl;
           payload.photo_filename = photoFile.name;
