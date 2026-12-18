@@ -79,3 +79,7 @@ node scripts/test_no_public_secrets.cjs
 The frontend unit check covers Melbourne dates, queue filters, safe source links and image limits. A browser pass with explicitly synthetic records separately checks sign-in, garden selection, photograph viewing, review saves, follow-up persistence, contact logging and locking. A fixture preview is not evidence that the production backend has been deployed or that existing photographs have been backfilled.
 
 See [Steward communications](steward-communications.md) for the proposed cadence, [Private imported field records](private-field-records.md) for publication boundaries, and [Verification runbook](verification-runbook.md) for the ecological review workflow.
+
+### Repeat field notes
+
+For a release, apply the field-note changes to the current profile deployment only. Preserve the separate signup deployment and the latest editor source, including the intake trigger. Verify session rejection without writing a claim. After deploying the matching profile scripts, send two distinct notes while the first is still pending. Check both entries reach Studio and confirm the corresponding photograph opens. A failed upload must leave the form available for retry. Ordinary one-off claims still reject duplicates.
