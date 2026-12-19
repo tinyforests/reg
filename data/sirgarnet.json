@@ -84,8 +84,6 @@
     "adjacent_park": true,
     "park_name": "Surrey Hills Council Nature Strip",
     "park_distance_m": 5,
-    "park_lat": -37.822101,
-    "park_lng": 145.087845,
     "adjacent_registered_gardens": [
       {
         "id": "ER-AU-VIC-SH-CAN-0001",
@@ -162,7 +160,7 @@
       "notes": "Front buffer installation complete. 39 plants across 18 species. Nine strictly local-indigenous species including Themeda triandra, Correa alba, Chrysocephalum apiculatum and Acacia acinacea. Habitat rocks placed along the strip. 100-150mm specialised mulch applied. 3-way soil blend with mycorrhizal inoculation at planting. Strip connects planted front yard to council nature strip with remnant mature vegetation."
     }
   ],
-  "notes": "Installation baseline, May 2026. 39 plants in 5.5m x 1m front buffer strip. Garden GPS from Google Maps survey — verify on site. Park coordinates (adjacent nature strip, park_lat -37.82133) are approximate — confirm on next site visit.",
+  "notes": "Installation baseline, May 2026. 39 plants in 5.5m x 1m front buffer strip. Garden GPS from Google Maps survey — verify on site. Park coordinates (adjacent nature strip) are approximate — confirm on next site visit.",
   "target_score": 55,
   "rating": {
     "current": "Ecological Garden",

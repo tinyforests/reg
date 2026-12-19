@@ -77,8 +77,6 @@
     "adjacent_park": true,
     "park_name": "Maranoa Gardens",
     "park_distance_m": 150,
-    "park_lat": -37.810305,
-    "park_lng": 145.090526,
     "adjacent_registered_gardens": [
       {
         "id": "ER-AU-VIC-BAL-001",

@@ -116,8 +116,6 @@
     "adjacent_park": true,
     "park_name": "Nillumbik Green Wedge Corridor",
     "park_distance_m": 0,
-    "park_lat": -37.688012,
-    "park_lng": 145.203898,
     "adjacent_registered_gardens": [],
     "corridor_node_confirmed": true,
     "effective_ecological_area_ha": 0.61,

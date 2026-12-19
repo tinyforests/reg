@@ -94,8 +94,6 @@
     "adjacent_park": true,
     "park_name": "South Surrey Park",
     "park_distance_m": 45,
-    "park_lat": -37.833177,
-    "park_lng": 145.093799,
     "adjacent_registered_gardens": [
       {
         "id": "ER-AU-VIC-SH-MID-001",

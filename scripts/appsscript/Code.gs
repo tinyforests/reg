@@ -1965,12 +1965,14 @@ function handleGetGardenRecord(params) {
     if (String(data[i][0]).trim() === gardenId) {
       try {
         var record = JSON.parse(data[i][2]);
-        // A public response must not reveal a home or its neighbours.
+        // A public response must not reveal a home or its neighbours. The park
+        // point is withheld too: with the park distance it locates the home.
         var pc = record.connectivity || {};
         var neighbours = pc.adjacent_registered_gardens || [];
         [record, pc].concat(neighbours).forEach(function (item) {
           ['lat','lng','lon','latitude','longitude','display_lat','display_lng',
-           'address','garden_address','street_address','garden_extent_geojson'].forEach(function (key) {
+           'address','garden_address','street_address','garden_extent_geojson',
+           'park_lat','park_lng'].forEach(function (key) {
             delete item[key];
           });
         });

@@ -84,8 +84,6 @@
     "adjacent_park": true,
     "park_name": "Surrey Hills Reserve",
     "park_distance_m": 120,
-    "park_lat": -37.828441,
-    "park_lng": 145.089279,
     "adjacent_registered_gardens": [
       {
         "id": "ER-AU-VIC-SH-ARU-0001",

@@ -589,29 +589,28 @@ def sync(check_only=False, attribution_only=False):
             elif 'adjacent_garden_ids' in g:
                 del g['adjacent_garden_ids']
 
-        # Park resolution: auto-fill park_lat/park_lng via Overpass for any
-        # garden with coordinates but missing park pin.
-        # park_distance_m is only set if absent — preserves manually-entered
+        # Park resolution: fill a missing park name or distance via Overpass for
+        # any garden with private coordinates. The park point itself is never
+        # written publicly (with the distance it would locate the household);
+        # the private Sheet record keeps it for the steward-gated precise map.
+        # park_distance_m is only set if absent, preserving manually entered
         # boundary distances (Overpass gives centroid distance).
         # Skipped in check_only mode to avoid HTTP calls on every check run.
         if not check_only and gid in coord_index:
             c_block = record.get('connectivity') or {}
             if (c_block.get('adjacent_park')
                     and c_block.get('park_lookup_status') != 'manual_review_pending') and (
-                    c_block.get('park_lat') is None or c_block.get('park_lng') is None):
+                    not c_block.get('park_name') or c_block.get('park_distance_m') is None):
                 glat, glng, _ = coord_index[gid]
                 print("  resolving park for %s…" % gid)
                 time.sleep(1)  # be polite to Overpass
                 park = resolve_nearest_park(glat, glng)
                 if park:
-                    pname, plat, plng, pdist = park
+                    pname, _plat, _plng, pdist = park
                     c_block['park_name'] = c_block.get('park_name') or pname
-                    c_block['park_lat']  = plat
-                    c_block['park_lng']  = plng
                     if c_block.get('park_distance_m') is None:
                         c_block['park_distance_m'] = pdist
-                    changes.append("%s: park resolved -> %s (%.4f, %.4f)" % (
-                        gid, c_block['park_name'], plat, plng))
+                    changes.append("%s: park resolved -> %s" % (gid, c_block['park_name']))
                     pub = _sanitise_connectivity(
                         json.loads(json.dumps(record)))
                     with open(path, 'w') as wf:

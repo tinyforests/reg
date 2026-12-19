@@ -119,9 +119,7 @@
       "gardens": 2,
       "area_ha": 0.04,
       "status": "Emerging"
-    },
-    "park_lat": -37.816849,
-    "park_lng": 145.068973
+    }
   },
   "evidence": {
     "has_photos": false,
