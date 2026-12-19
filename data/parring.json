@@ -100,8 +100,6 @@
     ]
   },
   "connectivity": {
-    "display_lat": -37.8132,
-    "display_lng": 145.0901,
     "adjacent_park": true,
     "park_name": "Maranoa Gardens",
     "park_distance_m": 200,
@@ -113,30 +111,21 @@
         "garden_id": "ER-AU-VIC-BAL-PRD-001",
         "name": "Parring Stepping Stone",
         "verified": true,
-        "distance_m": 78,
-        "source": "geographic",
-        "display_lat": -37.8121,
-        "display_lng": 145.0914
+        "source": "geographic"
       },
       {
         "id": "ER-AU-VIC-WHI-YRK-002",
         "garden_id": "ER-AU-VIC-WHI-YRK-002",
         "name": "Sensory Garden",
         "verified": true,
-        "distance_m": 340,
-        "source": "geographic",
-        "display_lat": -37.8122,
-        "display_lng": 145.0855
+        "source": "geographic"
       },
       {
         "id": "ER-AU-VIC-SH-WEL-0001",
         "garden_id": "ER-AU-VIC-SH-WEL-0001",
         "name": "The Welcome Garden",
         "verified": true,
-        "distance_m": 393,
-        "source": "geographic",
-        "display_lat": -37.8166,
-        "display_lng": 145.0887
+        "source": "geographic"
       }
     ],
     "corridor_node_confirmed": false,
@@ -311,7 +300,6 @@
       "local_context_samples": "9/9"
     }
   },
-  "garden_address": "",
   "steward_email": "",
   "score": {
     "total": 58,

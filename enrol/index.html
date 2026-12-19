@@ -464,31 +464,8 @@ function _setEvcStatus(msg, ok, loading = false) { _setGeoResult('evc', msg, ok,
 function _setParkStatus(msg, ok, loading = false) { _setGeoResult('park', msg, ok, loading); }
 function _setGardenStatus(msg, ok, loading = false) { _setGeoResult('garden', msg, ok, loading); }
 
-let _gardenLocs = null;
-
-async function resolveNearestGarden(lat, lng, version) {
-  _setGardenStatus('Looking for nearby registered gardens…', false, true);
-  try {
-    if (!_gardenLocs) {
-      const r = await fetch('/data/garden-locations.json');
-      _gardenLocs = await r.json();
-    }
-    if (version !== locationVersion) return;
-    const pt = turf.point([lng, lat]);
-    let best = Infinity, bestLoc = null;
-    for (const g of _gardenLocs) {
-      if (!g.display_lat || !g.display_lng) continue;
-      const d = turf.distance(pt, turf.point([g.display_lng, g.display_lat]), { units: 'meters' });
-      if (d < best) { best = d; bestLoc = g; }
-    }
-    if (!bestLoc || best > 3000) {
-      _setGardenStatus('No registered garden within 3km', false);
-    } else {
-      _setGardenStatus(bestLoc.garden_name + ' · ' + Math.round(best) + 'm away', true);
-    }
-  } catch(e) {
-    if (version === locationVersion) _setGardenStatus('Garden lookup unavailable', false);
-  }
+function resolveNearestGarden(lat, lng, version) {
+  if (version === locationVersion) _setGardenStatus('Garden locations are private.', false);
 }
 
 /* Shared coord-based resolution — called after geocoding OR after autocomplete selection */
@@ -1093,7 +1070,7 @@ function buildFormSteps() {
           '<div id="geo-val-park" style="font-size:.8rem;color:rgba(61,69,53,.45)">—</div>' +
         '</div>' +
         '<div style="padding:10px 14px">' +
-          '<div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;opacity:.5;margin-bottom:3px">Nearest registered garden</div>' +
+          '<div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;opacity:.5;margin-bottom:3px">Registered gardens</div>' +
           '<div id="geo-val-garden" style="font-size:.8rem;color:rgba(61,69,53,.45)">—</div>' +
         '</div>';
       idfWrap.appendChild(card);

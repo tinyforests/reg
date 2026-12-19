@@ -13,7 +13,7 @@
     median    of those gardens' scores, provisional excluded, with n and range
     species   /data/species.json, distinct species whose `gardens` include a Boroondara garden's data file
     lookups   /data/evc-demand.json, whole-network totals only; no council attribution
-              Garden pins use the Registry's public display positions (~250 m offset).
+              Only the council boundary is shown.
   ?d=SECONDS  slide length, used to pace the gardens.
 -->
 <script src="/js/evc-demand.js"></script>
@@ -41,7 +41,7 @@
   <div class="visual">
     <div id="map"></div>
     <div class="tag"><span class="live-dot"></span>City of Boroondara · Ecological Registry</div>
-    <div class="tag bottom">Registered gardens · approximate public display positions</div>
+    <div class="tag bottom">Council boundary · garden positions are private</div>
   </div>
   <aside class="panel">
     <svg class="rings" viewBox="0 0 460 460" aria-hidden="true"><circle cx="230" cy="230" r="60"/><circle cx="230" cy="230" r="110"/><circle cx="230" cy="230" r="160"/><circle cx="230" cy="230" r="210"/></svg>
@@ -85,12 +85,11 @@ async function loadLookupSummary(){
 }
 
 (async function boot(){
-  let gardens, locs, species, polys;
+  let gardens, species, polys;
   try {
-    const [reg, loc, sp, lgas] = await Promise.all([json('/data/registry.json'), json('/data/garden-locations.json'),
+    const [reg, sp, lgas] = await Promise.all([json('/data/registry.json'),
       json('/data/species.json'), json('/data/live-victorian-lgas.geojson')]);
     gardens = (reg.gardens || []).filter(g => isPublicGarden(g) && isBoroondara(g));
-    locs = Object.fromEntries((loc || []).map(l => [l.garden_id, l]));
     species = sp.species || [];
     const f = lgas.features.find(x => /boroondara/i.test(x.properties.name));
     polys = f ? (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) : [];
@@ -121,13 +120,6 @@ async function loadLookupSummary(){
   const step = pace(gardens.length + 1, {min:4000, max:8000, reserve:1000});
   for (const g of gardens) {
     show(g);
-    const l = locs[g.garden_id];
-    if (l && Number.isFinite(l.display_lat) && Number.isFinite(l.display_lng)) {
-      const r = 6 + (g.score || 0) / 100 * 10;
-      SCREEN.ripple(m, layer, l.display_lat, l.display_lng, () =>
-        L.circleMarker([l.display_lat, l.display_lng], {radius:r, weight:1, color:'#fff0dc', opacity:.6, fillColor:'#7a9e5f',
-          fillOpacity:isProvisional(g) ? .25 : .85, dashArray:isProvisional(g) ? '3 3' : null, interactive:false}).addTo(layer));
-    }
     await SCREEN.sleep(step);
   }
   closing(gardens, spp);

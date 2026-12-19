@@ -1,0 +1,49 @@
+"""Verify public garden files, neighbour records and embedded fallback data."""
+import json
+import re
+from pathlib import Path
+from sync_registry import _sanitise_connectivity
+
+root = Path(__file__).resolve().parents[1]
+forbidden = {'lat', 'lng', 'latitude', 'longitude', 'lon', 'display_lat',
+             'display_lng', 'garden_extent_geojson', 'street_address', 'garden_address'}
+
+
+def verify(value):
+    if isinstance(value, dict):
+        assert not forbidden.intersection(value), 'Household location field in public record'
+        for item in value.get('adjacent_registered_gardens') or []:
+            assert not {'direction', 'distance_m'}.intersection(item)
+        for item in value.values():
+            verify(item)
+    elif isinstance(value, list):
+        for item in value:
+            verify(item)
+
+
+fixture = dict(connectivity=dict(lat=1, lng=2, display_lat=1, display_lng=2,
+    park_distance_m=70, adjacent_registered_gardens=[dict(id='test', lat=3, lng=4,
+    distance_m=40, direction='west', verified=True, display_lat=3, display_lng=4)]),
+    canopy=dict(existing=dict(garden_extent_geojson={'type':'Polygon'})))
+clean = _sanitise_connectivity(fixture)
+verify(clean)
+assert clean['connectivity']['park_distance_m'] == 70
+assert clean['connectivity']['adjacent_registered_gardens'] == [dict(id='test', verified=True)]
+assert json.loads((root/'data/garden-locations.json').read_text()) == []
+for path in (root/'data').glob('*.json'):
+    record = json.loads(path.read_text())
+    if isinstance(record, dict) and ('garden_id' in record or 'gardens' in record):
+        verify(record)
+for path in (root/'decks/infrastructure-victoria').glob('*.html'):
+    for block in re.findall(r'const FALLBACK = (.*);', path.read_text()):
+        verify(json.loads(block))
+for council in ('boroondara', 'whitehorse'):
+    page = (root/'decks'/council/'dashboard.html').read_text()
+    records = (page.split('  gardens:[', 1)[1].split('/* Discovery', 1)[0]
+               if council == 'boroondara' else page.split('const TODAY = [', 1)[1].split('];', 1)[0])
+    assert 'ER-AU-' in records
+    assert not re.search(r"""\b(?:lat|lng|display_lat|display_lng)\b["']?\s*:""", records)
+for row in json.loads((root/'data/registry.json').read_text())['gardens']:
+    html = (root/row['profile_url'].lstrip('/')).read_text()
+    assert 'display_lat' not in html and 'display_lng' not in html
+print('Public location checks passed')

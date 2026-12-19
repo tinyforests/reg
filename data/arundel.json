@@ -91,8 +91,6 @@
     ]
   },
   "connectivity": {
-    "display_lat": -37.8326,
-    "display_lng": 145.0955,
     "adjacent_park": true,
     "park_name": "South Surrey Park",
     "park_distance_m": 45,
@@ -104,10 +102,7 @@
         "garden_id": "ER-AU-VIC-SH-MID-001",
         "name": "Habitat Meadow",
         "verified": true,
-        "distance_m": 457,
-        "source": "geographic",
-        "display_lat": -37.8314,
-        "display_lng": 145.0876
+        "source": "geographic"
       }
     ],
     "corridor_node_confirmed": false,
@@ -436,7 +431,6 @@
       }
     ]
   },
-  "garden_address": "",
   "steward_email": "",
   "habitat_context": {
     "habitat_value": {

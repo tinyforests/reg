@@ -72,7 +72,7 @@ The reference template is the York Street profile. Sections (in order):
 1. **Hero** — name, type, description, stewards, Registry ID on left; embedded score box on right
 2. **Signals** — two 6-cell grids of structured ecological data (EVC, canopy, species count, layers, soil, water in primary; habitat nodes, fauna sightings, bioregion, planting method, weed pressure, last assessment in secondary)
 3. **Score Breakdown** — five category bars + opportunity list (top 3 recommendations)
-4. **Network Position** — Leaflet corridor map + node status panel + adjacency list + connectivity score + network contribution + curbing layer note
+4. **Network Position** — suburb and state (private map for authorised viewers) + node status panel + adjacency list + connectivity score + network contribution + curbing layer note
 5. **Species List** — documented species count + grid of italicised botanical names
 6. **Trajectory** — milestones (chronological) + next level panel + 3-year vision text
 7. **Field Record** — activity log entries + garden facts sidebar
@@ -81,7 +81,7 @@ There is currently **no yield section on this profile**. See `/docs/revenue-and-
 
 ## Map specification (Leaflet)
 
-The Network Position section embeds a Leaflet map with the CARTO `light_all` tile layer, styled with a CSS filter:
+The Network Position section names the suburb and state. The private map loads after authorisation.
 
 ```css
 #corridorMap .leaflet-tile-pane {
@@ -91,7 +91,7 @@ The Network Position section embeds a Leaflet map with the CARTO `light_all` til
 
 Three marker classes (`.reg-marker`, `.park-marker`, `.adj-marker`) provide the only allowed circles in the design system. Popup wrappers respect the no-radius rule. Map zoom defaults to 14, scroll-wheel zoom disabled.
 
-If the garden JSON is missing `connectivity.lat` / `connectivity.lng`, the map renders a fallback "No coordinates in data" message. Leave an unmeasured location unknown; never invent or publish precise property coordinates to make a map appear. Use reviewed privacy-safe display coordinates when available.
+Never infer a household position from a suburb or an adjacent garden. Leave the suburb panel in place if the private map is unavailable.
 
 ## Notification system
 

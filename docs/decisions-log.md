@@ -1394,3 +1394,11 @@ Files affected include `js/reg-field-records.js` and `scripts/test_field_feed.cj
 A pending note should never block the next observation. The Keep field notes form accepts another submission after each receipt. Use the same timestamp when retrying an unchanged request. Require a matching garden session, keep the steward signed in, and keep new field photographs restricted to Drive collaborators for Studio intake. Other opportunities retain their single pending claim rule. Neither submission nor publication changes the score.
 
 Files affected include `js/reg-claims.js`, `js/reg-identity.js`, `scripts/appsscript/Code.gs` and `scripts/test_repeat_field_notes.cjs`.
+
+## 19 Dec 2026 — Keep household positions off public profiles
+
+Public profiles show the suburb and state. Earlier offsets could place a marker close to a home. Remove the household coordinate index, per-garden display coordinates, neighbour bearings and distances, and cached presentation points. Keep the empty index for older clients. Group presentation records by council. Private location data still supports ecological calculations. Authorised stewards can see their own private map. Only administrators can request neighbours’ positions.
+
+Changes apply to garden snapshots and profiles, data/garden-locations.json, scripts/public_location.py, sync, publishing, assessment, Google Apps Script, designer and enrolment pages, Studio displays, Infrastructure Victoria presentations, schema and design guidance, and public data checks. Deploy the Apps Script change separately. Earlier downloads and repository history are outside this change. Rollbacks must preserve the privacy changes.
+
+The Whitehorse and Boroondara council dashboards keep household records in a list. Their maps show public features and modelled scenarios. Boroondara retains the historical snapshot’s derived park proximity bands and counts of gardens within 300 m. They use the original planar distance calculation, sampled park radii and recorded snapshot membership. No household point or bearing is needed in the public page.

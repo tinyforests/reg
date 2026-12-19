@@ -1388,7 +1388,7 @@ function geocodeAddress(key) {
 /* EVC resolution moved to the jurisdiction abstraction (DEECA NV1750 pre-1750
    EVC); see the module bridge at the end of this file. */
 var _OVERPASS  = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-var _erGardenLocs = null; // cache of [{garden_id, garden_name, display_lat, display_lng}]
+
 
 function _erDebounce(fn, ms) {
   var t;
@@ -1508,7 +1508,6 @@ function _erSetStatus(id, msg, ok) {
 function _erResolveFromCoords(lat, lng) {
   _erLookupEvc(lat, lng);
   _erLookupPark(lat, lng);
-  _erFindNearestGarden(lat, lng);
 }
 
 /* EVC lookup — routed through the national jurisdiction abstraction so this
@@ -1602,47 +1601,6 @@ function _erLookupPark(lat, lng, attempt) {
     if (attempt < 1) setTimeout(function() { _erLookupPark(lat, lng, 1); }, 2500);
     else _erSetStatus('parkStatus', 'Park lookup unavailable — enter the park manually.', false);
   });
-}
-
-/* Nearest registered garden */
-function _erFindNearestGarden(lat, lng) {
-  function _run(locs) {
-    if (!locs || !locs.length) return;
-    var current = _loadedRecord && _loadedRecord.garden_id;
-    var pt = turf.point([lng, lat]);
-    var best = Infinity, bestLoc = null;
-    locs.forEach(function(g) {
-      if (g.garden_id === current) return;
-      if (!g.display_lat || !g.display_lng) return;
-      var d = turf.distance(pt, turf.point([g.display_lng, g.display_lat]), { units: 'meters' });
-      if (d < best) { best = d; bestLoc = g; }
-    });
-    if (!bestLoc || best > 2000) return;
-    var existing = document.querySelectorAll('[id^="adj_id_"]');   // don't add a garden already listed
-    for (var ei = 0; ei < existing.length; ei++) { if (existing[ei].value === bestLoc.garden_id) return; }
-    var dir = _erBearing(lat, lng, bestLoc.display_lat, bestLoc.display_lng);
-    addAdjacentGarden({
-      id:         bestLoc.garden_id,
-      name:       bestLoc.garden_name,
-      distance_m: Math.round(best),
-      direction:  dir,
-      lat:        bestLoc.display_lat,
-      lng:        bestLoc.display_lng
-    });
-    renderLive();
-  }
-  if (_erGardenLocs) { _run(_erGardenLocs); return; }
-  fetch('/data/garden-locations.json')
-    .then(function(r) { return r.json(); })
-    .then(function(d) { _erGardenLocs = d; _run(d); })
-    .catch(function() {});
-}
-
-function _erBearing(lat1, lng1, lat2, lng2) {
-  var dy = lat2 - lat1, dx = lng2 - lng1;
-  var deg = Math.atan2(dx, dy) * 180 / Math.PI;
-  var dirs = ['north','northeast','east','southeast','south','southwest','west','northwest'];
-  return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
 }
 
 /* ---- DYNAMIC ADJACENT GARDEN LIST ---- */

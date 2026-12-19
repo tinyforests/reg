@@ -404,7 +404,8 @@ function handleGetPreciseMap(params) {
     park_lng: c.park_lng != null ? c.park_lng : null,
     neighbours: []
   };
-  var adj = c.adjacent_registered_gardens || [];
+  // Steward access covers this garden only.
+  var adj = isAdmin ? c.adjacent_registered_gardens || [] : [];
   for (var i = 0; i < adj.length; i++) {
     var nid = adj[i].garden_id || adj[i].id;
     var nrec = nid ? _recordBlob(nid, ss) : null;
@@ -1964,23 +1965,17 @@ function handleGetGardenRecord(params) {
     if (String(data[i][0]).trim() === gardenId) {
       try {
         var record = JSON.parse(data[i][2]);
-        // Strip precise coordinates — this endpoint is public. Precise coords are
-        // steward-gated via get_precise_map. Fuzzed display_lat/lng + public park
-        // coords remain. (Garden-extent geometry under canopy is left as-is; it is
-        // client-gated on the profile.)
-        delete record.garden_address; delete record.street_address; delete record.address;
-        var pc = record.connectivity;
-        if (pc) {
-          delete pc.lat; delete pc.lng;
-          delete pc.address; delete pc.garden_address; delete pc.street_address;
-          var pa = pc.adjacent_registered_gardens || [];
-          for (var k = 0; k < pa.length; k++) { delete pa[k].lat; delete pa[k].lng; }
-        }
-        // Canopy garden-extent geometry is precise property boundary — steward-gated
-        // via get_precise_map, never public.
-        if (record.canopy && record.canopy.existing) {
-          delete record.canopy.existing.garden_extent_geojson;
-        }
+        // A public response must not reveal a home or its neighbours.
+        var pc = record.connectivity || {};
+        var neighbours = pc.adjacent_registered_gardens || [];
+        [record, pc].concat(neighbours).forEach(function (item) {
+          ['lat','lng','lon','latitude','longitude','display_lat','display_lng',
+           'address','garden_address','street_address','garden_extent_geojson'].forEach(function (key) {
+            delete item[key];
+          });
+        });
+        neighbours.forEach(function (item) { delete item.distance_m; delete item.direction; });
+        if (record.canopy && record.canopy.existing) delete record.canopy.existing.garden_extent_geojson;
         return jsonResp({ok: true, data: record, updated_at: String(data[i][1])});
       } catch (e) {
         return jsonResp({ok: false, error: 'Stored record is invalid JSON'});

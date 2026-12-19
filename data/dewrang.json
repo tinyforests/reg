@@ -159,8 +159,6 @@
     "fauna_sightings": []
   },
   "connectivity": {
-    "display_lat": -37.8161,
-    "display_lng": 145.1406,
     "adjacent_park": true,
     "park_name": "Gawler Chain",
     "park_distance_m": 0,
@@ -285,7 +283,6 @@
   "council": "Whitehorse City Council",
   "ward": "Morack",
   "lga": "Whitehorse",
-  "garden_address": "",
   "steward_email": "",
   "target_score": 82,
   "score": {

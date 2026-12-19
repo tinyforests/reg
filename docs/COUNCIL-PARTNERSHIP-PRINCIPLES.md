@@ -54,8 +54,7 @@ Shipped as of 14 August 2026 across all profiles:
 
 - No steward name on the public record.
 - No precise address. Locality plus Registry ID only.
-- Map pins offset from the property (deterministic, ~250m) to preserve neighbourhood
-  context without revealing the house.
+- Omit household pins and household coordinates from public maps and downloads.
 - Steward controls their own record: name, photographs and story are consent settings,
   not defaults.
 - Ecological history belongs to the garden and persists across a change of ownership.

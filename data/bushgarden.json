@@ -113,8 +113,6 @@
     ]
   },
   "connectivity": {
-    "display_lat": -37.6851,
-    "display_lng": 145.1949,
     "adjacent_park": true,
     "park_name": "Nillumbik Green Wedge Corridor",
     "park_distance_m": 0,
@@ -256,7 +254,6 @@
     "formula_note": null,
     "upgrades": []
   },
-  "garden_address": "",
   "steward_email": "",
   "score": {
     "total": 83,

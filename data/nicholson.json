@@ -97,8 +97,6 @@
     "fauna_sightings": []
   },
   "connectivity": {
-    "display_lat": -37.8422,
-    "display_lng": 144.9855,
     "adjacent_park": true,
     "park_name": "Park",
     "park_distance_m": 0,
@@ -258,7 +256,6 @@
       "local_context_samples": "9/9"
     }
   },
-  "garden_address": "",
   "steward_email": "",
   "notes": "",
   "score": {

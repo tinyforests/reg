@@ -765,9 +765,7 @@
       "area_ha": 0,
       "status": ""
     },
-    "park_type": "park",
-    "display_lat": -37.7611,
-    "display_lng": 144.9811
+    "park_type": "park"
   },
   "evidence": {
     "has_photos": true,

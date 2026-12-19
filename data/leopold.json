@@ -72,9 +72,7 @@
     "park_distance_m": null,
     "adjacent_registered_gardens": [],
     "corridor_node_confirmed": false,
-    "cluster_area_ha": 0,
-    "display_lat": -37.8238,
-    "display_lng": 145.1028
+    "cluster_area_ha": 0
   },
   "evidence": {
     "has_photos": true,

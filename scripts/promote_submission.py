@@ -743,7 +743,7 @@ def main():
 
     print('Submission : %s (%s)' % (sub_id, status))
     print('Garden     : %s  ->  %s' % (garden_name, gid))
-    print('Location   : %s, %s   (%.6f, %.6f)' % (address or '(no street#)', suburb, lat, lng))
+    print('Suburb     : %s' % suburb)
     print('Public score consented: %s' % public_score)
     print('Derived score inputs: indi=%d dominant=%s layers=%d canopy=%d%% soil=%d water=%d '
           'nodes=%d habitat=%s' % (

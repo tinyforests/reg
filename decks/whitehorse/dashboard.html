@@ -298,7 +298,7 @@ footer .sig .b{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spac
     <div class="phead">
       <div>
         <h2>Whitehorse, garden by garden</h2>
-        <p>Every marker is one property with an ecological record behind it. Drag the threshold to see which gardens sit close enough to work as stepping stones between the reserves.</p>
+        <p>Household positions stay private. The map shows public reserves. Pilot and scale scenarios add modelled gardens, and network measures use those scenarios only.</p>
       </div>
       <span class="label" id="mapMode">Today · verified records</span>
     </div>
@@ -340,9 +340,11 @@ footer .sig .b{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spac
   </div>
 
   <div class="pane side">
+    <label for="areaRecord">Garden record</label>
+    <select id="areaRecord" style="max-width:100%"></select>
     <div class="card" id="detail">
       <h3>Selected record</h3>
-      <div class="emptystate">Select any garden on the map to open its record — score, pillar breakdown, evidence source and who assessed it.</div>
+      <div class="emptystate">Choose a garden from the list to see its record.</div>
     </div>
 
     <div class="card">
@@ -458,37 +460,37 @@ const SUBURBS = [
 /* ══════════════ records ══════════════ */
 // Verified + third-party evidence records — the honest "today" position.
 const TODAY = [
-  {id:"ER-AU-VIC-BLK-LAU-003", name:"Laurel Grove", suburb:"Blackburn", lat:-37.8232, lng:145.1462,
+  {id:"ER-AU-VIC-BLK-LAU-003", name:"Laurel Grove", suburb:"Blackburn",
    score:58, tier:"Ecological Garden", status:"verified", source:"G&S site visit · Registry assessor",
    area:640, species:47, evc:"EVC 47 Valley Grassy Forest",
    pillars:{Biodiversity:62,"Soil & Water":54,Habitat:66,Connectivity:48,Evidence:60}},
 
-  {id:"ER-AU-VIC-BHS-DUNL-002", name:"Dunloe", suburb:"Box Hill South", lat:-37.8348, lng:145.1268,
+  {id:"ER-AU-VIC-BHS-DUNL-002", name:"Dunloe", suburb:"Box Hill South",
    score:50, tier:"Ecological Garden", status:"verified", source:"G&S site visit · Registry assessor",
    area:520, species:38, evc:"EVC 55 Plains Grassy Woodland",
    pillars:{Biodiversity:52,"Soil & Water":48,Habitat:56,Connectivity:38,Evidence:56}},
 
-  {id:"ER-AU-VIC-NUN-ROSE-004", name:"Rosebank", suburb:"Nunawading", lat:-37.8168, lng:145.1712,
+  {id:"ER-AU-VIC-NUN-ROSE-004", name:"Rosebank", suburb:"Nunawading",
    score:44, tier:"Ecological Garden", status:"verified", source:"G&S site visit · Registry assessor",
    area:710, species:33, evc:"EVC 47 Valley Grassy Forest",
    pillars:{Biodiversity:46,"Soil & Water":42,Habitat:50,Connectivity:34,Evidence:48}},
 
-  {id:"ER-AU-VIC-MIT-ANTO-007", name:"Antonio Street", suburb:"Mitcham", lat:-37.8202, lng:145.1908,
+  {id:"ER-AU-VIC-MIT-ANTO-007", name:"Antonio Street", suburb:"Mitcham",
    score:36, tier:"Habitat Garden", status:"verified", source:"G&S site visit · Registry assessor",
    area:480, species:26, evc:"EVC 23 Herb-rich Foothill Forest",
    pillars:{Biodiversity:38,"Soil & Water":32,Habitat:42,Connectivity:30,Evidence:38}},
 
-  {id:"ER-AU-VIC-FHL-KATE-011", name:"Forest Hill K", suburb:"Forest Hill", lat:-37.8402, lng:145.1690,
+  {id:"ER-AU-VIC-FHL-KATE-011", name:"Forest Hill K", suburb:"Forest Hill",
    score:34, tier:"Habitat Garden", status:"third", source:"Whitehorse G4W assessment · report #2569",
    area:610, species:29, evc:"EVC 47 Valley Grassy Forest",
    pillars:{Biodiversity:40,"Soil & Water":26,Habitat:44,Connectivity:28,Evidence:32}},
 
-  {id:"ER-AU-VIC-BLN-KELV-014", name:"Kelvin Grove", suburb:"Blackburn North", lat:-37.8062, lng:145.1548,
+  {id:"ER-AU-VIC-BLN-KELV-014", name:"Kelvin Grove", suburb:"Blackburn North",
    score:26, tier:"Foundation Garden", status:"provisional", source:"Steward self-enrolment",
    area:450, species:18, evc:"EVC 47 Valley Grassy Forest",
    pillars:{Biodiversity:30,"Soil & Water":22,Habitat:28,Connectivity:26,Evidence:14}},
 
-  {id:"ER-AU-VIC-VMS-HOLL-016", name:"Holland Road", suburb:"Vermont South", lat:-37.8548, lng:145.1856,
+  {id:"ER-AU-VIC-VMS-HOLL-016", name:"Holland Road", suburb:"Vermont South",
    score:22, tier:"Foundation Garden", status:"provisional", source:"Steward self-enrolment",
    area:580, species:15, evc:"EVC 55 Plains Grassy Woodland",
    pillars:{Biodiversity:24,"Soil & Water":20,Habitat:26,Connectivity:22,Evidence:14}}
@@ -592,7 +594,7 @@ const el = (t,a) => { const n=document.createElementNS(SVGNS,t); for(const k in 
 const fmt = n => n.toLocaleString("en-AU");
 
 function visible(){
-  return SCENARIOS[scenario].records.filter(r => r.status==="provisional" ? layers.provisional : layers.gardens);
+  return SCENARIOS[scenario].records.filter(r => Number.isFinite(r.lat) && Number.isFinite(r.lng)).filter(r => r.status==="provisional" ? layers.provisional : layers.gardens);
 }
 
 /* ══════════════ connectivity ══════════════ */
@@ -747,6 +749,10 @@ function drawMap(){
 
   // scale + readouts
   document.querySelector(".scalebar .bar").style.width = KM_IN_PX*(document.getElementById("map").clientWidth/VB.w) + "px";
+  if (scenario==='today') {
+    ['roLinks','roClusters','roLargest','roChain','roReserve'].forEach(id=>document.getElementById(id).textContent='—');
+    return net;
+  }
   document.getElementById("roLinks").textContent = fmt(net.links.length);
   document.getElementById("roClusters").textContent = fmt(net.clusters);
   document.getElementById("roLargest").textContent = fmt(net.largest);
@@ -756,10 +762,15 @@ function drawMap(){
 }
 
 /* ══════════════ panels ══════════════ */
+const areaRecord=document.getElementById('areaRecord');
+areaRecord.add(new Option('Choose a garden',''));
+TODAY.forEach(g=>areaRecord.add(new Option(g.suburb+' · '+g.name,g.id)));
+areaRecord.onchange=()=>{selected=TODAY.find(g=>g.id===areaRecord.value);renderDetail()};
 function renderDetail(){
+  areaRecord.value = selected ? selected.id : '';
   const d = document.getElementById("detail");
   if(!selected){
-    d.innerHTML = '<h3>Selected record</h3><div class="emptystate">Select any garden on the map to open its record — score, pillar breakdown, evidence source and who assessed it.</div>';
+    d.innerHTML = '<h3>Selected record</h3><div class="emptystate">Choose a garden from the list to see its record.</div>';
     return;
   }
   const r = selected;
@@ -905,6 +916,7 @@ function renderBand(net){
   const prev = scenario==="today"?null:scenario==="pilot"?"today":"pilot";
   document.querySelectorAll("[data-stat]").forEach(n=>{
     const k = n.dataset.stat;
+    if(k==='corridors' && scenario==='today'){ n.textContent='—'; return; }
     animate(n, vals[k], k==="area"?' <small>ha</small>':"");
     n.closest(".stat").style.setProperty("--fill", Math.min(1, vals[k]/(k==="lookups"?21400:k==="species"?4000:k==="gardens"||k==="corridors"?437:100)).toFixed(3));
   });

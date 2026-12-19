@@ -116,8 +116,6 @@
     "corridor_node_confirmed": null,
     "cluster_area_ha": null,
     "effective_ecological_area_ha": null,
-    "display_lat": -34.9646,
-    "display_lng": 138.5699,
     "park_lookup_status": "manual_review_pending"
   },
   "evidence": {
@@ -469,31 +467,31 @@
   "photo_assessment_notes": [
     {
       "input": "soil_water.soil_health_score",
-      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg, Vege Garden.jpeg, Mixed Beds 1.jpeg \u2014 deep mulch, woodchip paths, compost bins and raised beds"
+      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg, Vege Garden.jpeg, Mixed Beds 1.jpeg — deep mulch, woodchip paths, compost bins and raised beds"
     },
     {
       "input": "soil_water.water_function_score",
-      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg, Mixed Beds 2.jpeg \u2014 mulched beds and multiple rainwater tanks"
+      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg, Mixed Beds 2.jpeg — mulched beds and multiple rainwater tanks"
     },
     {
       "input": "habitat.habitat_nodes",
-      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg, Mixed Beds 1.jpeg, Mixed Beds 2.jpeg, Vege Garden.jpeg, Front Garden 1.jpeg, Front Garden 2.jpeg \u2014 four habitat areas: pocket forest, rear mixed beds, vegetable garden with orchard, front beds"
+      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg, Mixed Beds 1.jpeg, Mixed Beds 2.jpeg, Vege Garden.jpeg, Front Garden 1.jpeg, Front Garden 2.jpeg — four habitat areas: pocket forest, rear mixed beds, vegetable garden with orchard, front beds"
     },
     {
       "input": "habitat.has_water_feature",
-      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg \u2014 water dish on a log round"
+      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg — water dish on a log round"
     },
     {
       "input": "habitat.has_rock_refuges",
-      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg \u2014 brick pile in the corner"
+      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg — brick pile in the corner"
     },
     {
       "input": "habitat.has_embedded_logs",
-      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg \u2014 three log rounds"
+      "note": "photo evidence (remote review Nov 2026): Pocket Forest.jpeg — three log rounds"
     },
     {
       "input": "biodiversity.canopy_cover_pct_current",
-      "note": "photo evidence (remote review Nov 2026): Vege Garden.jpeg, Front Garden 1.jpeg, Front Garden 2.jpeg \u2014 fruit-tree canopy and street-side trees; TO CONFIRM: 20 percent photo estimate"
+      "note": "photo evidence (remote review Nov 2026): Vege Garden.jpeg, Front Garden 1.jpeg, Front Garden 2.jpeg — fruit-tree canopy and street-side trees; TO CONFIRM: 20 percent photo estimate"
     }
   ],
   "evidence_log": [

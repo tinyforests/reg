@@ -134,7 +134,8 @@ def pull_garden(garden_id, data_file, check_only):
         print("  SKIP %s — no published record in Apps Script" % garden_id)
         return False
 
-    merged = merge(local, live)
+    from public_location import strip_household_locations
+    merged = strip_household_locations(merge(local, live))
 
     # Detect changes (ignoring key ordering).
     if json.dumps(merged, sort_keys=True) == json.dumps(local, sort_keys=True):

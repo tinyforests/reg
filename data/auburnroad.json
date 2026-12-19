@@ -121,9 +121,7 @@
       "gardens": 0,
       "area_ha": 0,
       "status": ""
-    },
-    "display_lat": -37.8241,
-    "display_lng": 145.0437
+    }
   },
   "evidence": {
     "has_photos": true,
@@ -197,7 +195,6 @@
     "formula_note": "Score x area x connectivity x verification. Formula v1.",
     "upgrades": []
   },
-  "garden_address": "",
   "steward_email": "",
   "establishment": {
     "stage": "newly_planted",

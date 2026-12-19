@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check household location privacy
+        run: |
+          python3 scripts/test_public_location.py
+          node scripts/test_public_location.cjs
       - name: Scan tracked public files
         run: node scripts/test_no_public_secrets.cjs
       - name: Check snapshot displays and refresh behaviour

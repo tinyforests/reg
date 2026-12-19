@@ -6,9 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Gardens on the Registry · Studio screen · Ecological Registry</title>
 <!--
-  STUDIO SCREEN — registered gardens appear on the map one at a time, with score and rating.
-  Reads /data/registry.json (gardens array, demo excluded) and /data/garden-locations.json
-  (display coordinates, already offset ~250 m for privacy). No figure is hardcoded.
+  STUDIO SCREEN — garden suburbs, scores and ratings from the public ledger.
   Provisional / self-reported records are marked and left out of the average.
   ?d=SECONDS  slide length, used to pace the gardens.
 -->
@@ -34,7 +32,7 @@
   <div class="visual">
     <div id="map"></div>
     <div class="tag"><span class="live-dot"></span>The Ecological Registry · live ledger</div>
-    <div class="tag bottom">Pins sit near each garden, never on the address</div>
+    <div class="tag bottom">Suburbs only · garden positions are private</div>
   </div>
   <aside class="panel">
     <svg class="rings" viewBox="0 0 460 460" aria-hidden="true"><circle cx="230" cy="230" r="60"/><circle cx="230" cy="230" r="110"/><circle cx="230" cy="230" r="160"/><circle cx="230" cy="230" r="210"/></svg>
@@ -56,11 +54,10 @@
 const {esc, fmt, json, pace, ready, fail, isPublicGarden, isProvisional} = SCREEN;
 
 (async function boot(){
-  let gardens, locs;
+  let gardens;
   try {
-    const [reg, loc] = await Promise.all([json('/data/registry.json'), json('/data/garden-locations.json')]);
+    const reg = await json('/data/registry.json');
     gardens = (reg.gardens || []).filter(isPublicGarden);
-    locs = Object.fromEntries((loc || []).map(l => [l.garden_id, l]));
   } catch (e) { return fail('The Registry ledger is unavailable for a moment.'); }
 
   // whole-ledger figures (computed, never stored)
@@ -70,23 +67,17 @@ const {esc, fmt, json, pace, ready, fail, isPublicGarden, isProvisional} = SCREE
   document.getElementById('s-c').textContent = fmt(councils.size);
   document.getElementById('s-a').textContent = avg ?? '—';
 
-  const m = SCREEN.map(), layer = L.layerGroup().addTo(m);
-  const pts = gardens.map(g => ({g, ...(locs[g.garden_id] ? {lat:locs[g.garden_id].display_lat, lng:locs[g.garden_id].display_lng} : {})}));
-  SCREEN.frame(m, pts.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng)).map(p => ({lat:p.lat, lng:p.lng})));
+  const place = document.getElementById('map');
+  place.style.cssText = 'display:grid;place-items:center;text-align:center;padding:8%;font-size:5vw;line-height:1.1';
   ready();
 
-  const step = pace(pts.length, {min:3000, max:7000, reserve:2000});
+  const step = pace(gardens.length, {min:3000, max:7000, reserve:2000});
   let shown = 0;
-  for (const p of pts) {
+  for (const g of gardens) {
     shown++;
     document.getElementById('s-g').textContent = `${fmt(shown)}`;
-    show(p.g);
-    if (Number.isFinite(p.lat) && Number.isFinite(p.lng)) {
-      const r = 5 + (p.g.score || 0) / 100 * 9;
-      SCREEN.ripple(m, layer, p.lat, p.lng, () =>
-        L.circleMarker([p.lat, p.lng], {radius:r, weight:1, color:'#fff0dc', opacity:.5,
-          fillColor:'#7C9A52', fillOpacity:isProvisional(p.g) ? .25 : .85, dashArray:isProvisional(p.g) ? '3 3' : null, interactive:false}).addTo(layer));
-    }
+    show(g);
+    place.textContent = g.suburb || g.lga || 'Location private';
     await SCREEN.sleep(step);
   }
 })();

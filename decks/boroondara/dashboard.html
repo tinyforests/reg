@@ -305,7 +305,7 @@ footer .sig{margin-top:24px;padding-top:16px;border-top:1px solid var(--hair);
   <div class="head">
     <span class="lab">01 · Ecological network</span>
     <h2>Private gardens within Boroondara's ecological network</h2>
-    <p>Where registered gardens reinforce existing habitat, and where another participating garden could strengthen connectivity. Council's Backyard Biodiversity guidance already describes private gardens as extending corridors and creating stepping stones — this measures that.</p>
+    <p>Explore public habitat across Boroondara. In the pilot and scale views, modelled gardens show where planting could help connect patches of habitat. Choose a record to see the garden’s assessment.</p>
   </div>
   <div class="netwrap">
     <div class="mp">
@@ -327,7 +327,7 @@ footer .sig{margin-top:24px;padding-top:16px;border-top:1px solid var(--hair);
         <label class="tog"><input type="checkbox" data-l="boundary" checked> LGA boundary</label>
       </div>
       <div class="panel-tr">
-        <span class="lab">Network metrics</span>
+        <span class="lab">Modelled participants only</span>
         <div class="ro"><span>Garden–garden links</span><b id="nGG">0</b></div>
         <div class="ro"><span>Garden–public habitat links</span><b id="nGS">0</b></div>
         <div class="ro"><span>Connected clusters</span><b id="nClusters">0</b></div>
@@ -338,11 +338,12 @@ footer .sig{margin-top:24px;padding-top:16px;border-top:1px solid var(--hair);
         <div class="ro"><span>Confirmed corridor nodes</span><b id="nCorr">0</b></div>
       </div>
     </div>
-    <div class="sidepanel" id="side"></div>
+    <div class="sidepanel"><label class="lab" for="areaRecord">Garden record</label>
+    <select id="areaRecord" style="max-width:100%;margin-bottom:1rem"></select><div id="side"></div></div>
   </div>
   <div class="privacy">
     <span class="lab">Privacy by design</span>
-    <p>Precise property locations are used to calculate ecological context and network relationships but are not published. Council views show de-identified records at a 130 m display grid — no names, no house numbers, no coordinate export. Lookup intensity is aggregated by suburb and suppressed below <b id="supp">5</b> records per area. Steward-consented detail is a separate, explicitly granted view.</p>
+    <p>Household positions stay private. The map shows public habitat and modelled participants only. Proximity bands use the garden snapshot and estimated park radii. Adjacency counts use a 300 m threshold. Lookup totals below <b id="supp">5</b> are hidden.</p>
   </div>
 </section>
 
@@ -532,7 +533,7 @@ const REGISTRY = {
      Records marked proposal are excluded from every condition statistic.   */
   gardens:[
   {
-    id:"ER-AU-VIC-BOR-0001", suburb:"Surrey Hills", lat:-37.8232, lng:145.0964,
+    id:"ER-AU-VIC-BOR-0001", suburb:"Surrey Hills", _band:300, _adj:2,
     status:"verified", assessment:"complete", assessed_on:"2026-03-14", prior_assessments:[{on:"2025-02-20",score:61}],
     score:73, area_sqm:640, evc:"EVC 47 Valley Grassy Forest",
     taxa_total:58, taxa_indigenous:52, indigenous_dominant:true,
@@ -546,7 +547,7 @@ const REGISTRY = {
     pillars:{Biodiversity:26,"Soil & Water":15,Habitat:21,Connectivity:13,Evidence:14}
   },
   {
-    id:"ER-AU-VIC-BOR-0002", suburb:"Surrey Hills", lat:-37.8244, lng:145.0980,
+    id:"ER-AU-VIC-BOR-0002", suburb:"Surrey Hills", _band:50, _adj:2,
     status:"verified", assessment:"complete", assessed_on:"2026-02-02", prior_assessments:[{on:"2024-11-08",score:41}],
     score:50, area_sqm:520, evc:"EVC 47 Valley Grassy Forest",
     taxa_total:44, taxa_indigenous:41, indigenous_dominant:true,
@@ -560,7 +561,7 @@ const REGISTRY = {
     pillars:{Biodiversity:18,"Soil & Water":11,Habitat:13,Connectivity:8,Evidence:12}
   },
   {
-    id:"ER-AU-VIC-BOR-0003", suburb:"Hawthorn East", lat:-37.8248, lng:145.0498,
+    id:"ER-AU-VIC-BOR-0003", suburb:"Hawthorn East", _band:0, _adj:0,
     status:"verified", assessment:"complete", assessed_on:"2026-05-19", prior_assessments:[{on:"2025-05-02",score:38}],
     score:44, area_sqm:410, evc:"EVC 55 Plains Grassy Woodland",
     taxa_total:36, taxa_indigenous:34, indigenous_dominant:true,
@@ -574,7 +575,7 @@ const REGISTRY = {
     pillars:{Biodiversity:15,"Soil & Water":10,Habitat:12,Connectivity:7,Evidence:11}
   },
   {
-    id:"ER-AU-VIC-BOR-0004", suburb:"Canterbury", lat:-37.8236, lng:145.0838,
+    id:"ER-AU-VIC-BOR-0004", suburb:"Canterbury", _band:150, _adj:1,
     status:"site_visit", assessment:"complete", assessed_on:"2026-06-27", prior_assessments:[],
     score:32, area_sqm:380, evc:"EVC 47 Valley Grassy Forest",
     taxa_total:28, taxa_indigenous:26, indigenous_dominant:true,
@@ -588,7 +589,7 @@ const REGISTRY = {
     pillars:{Biodiversity:11,"Soil & Water":6,Habitat:7,Connectivity:5,Evidence:9}
   },
   {
-    id:"ER-AU-VIC-BOR-0005", suburb:"Surrey Hills", lat:-37.8221, lng:145.0978,
+    id:"ER-AU-VIC-BOR-0005", suburb:"Surrey Hills", _band:300, _adj:2,
     status:"verified", assessment:"complete", assessed_on:"2026-04-08", prior_assessments:[{on:"2025-03-30",score:39}],
     score:46, area_sqm:560, evc:"EVC 47 Valley Grassy Forest",
     taxa_total:39, taxa_indigenous:37, indigenous_dominant:true,
@@ -602,7 +603,7 @@ const REGISTRY = {
     pillars:{Biodiversity:16,"Soil & Water":11,Habitat:11,Connectivity:9,Evidence:11}
   },
   {
-    id:"ER-AU-VIC-BOR-0006", suburb:"Hawthorn", lat:-37.8218, lng:145.0388,
+    id:"ER-AU-VIC-BOR-0006", suburb:"Hawthorn", _band:0, _adj:0,
     status:"verified", assessment:"complete", assessed_on:"2026-01-22", prior_assessments:[],
     score:38, area_sqm:220, evc:"EVC 55 Plains Grassy Woodland",
     taxa_total:31, taxa_indigenous:29, indigenous_dominant:true,
@@ -616,7 +617,7 @@ const REGISTRY = {
     pillars:{Biodiversity:13,"Soil & Water":10,Habitat:11,Connectivity:4,Evidence:11}
   },
   {
-    id:"ER-AU-VIC-BOR-0007", suburb:"Kew East", lat:-37.7938, lng:145.0566,
+    id:"ER-AU-VIC-BOR-0007", suburb:"Kew East", _band:50, _adj:0,
     status:"verified", assessment:"complete", assessed_on:"2026-05-06", prior_assessments:[{on:"2025-04-18",score:33}],
     score:41, area_sqm:470, evc:"EVC 56 Floodplain Riparian Woodland",
     taxa_total:34, taxa_indigenous:31, indigenous_dominant:true,
@@ -630,7 +631,7 @@ const REGISTRY = {
     pillars:{Biodiversity:14,"Soil & Water":8,Habitat:10,Connectivity:11,Evidence:11}
   },
   {
-    id:"ER-AU-VIC-BOR-0008", suburb:"Balwyn", lat:-37.8082, lng:145.0788,
+    id:"ER-AU-VIC-BOR-0008", suburb:"Balwyn", _band:50, _adj:0,
     status:"provisional", assessment:"complete", assessed_on:"2026-07-11", prior_assessments:[],
     score:28, area_sqm:340, evc:"EVC 47 Valley Grassy Forest",
     taxa_total:22, taxa_indigenous:19, indigenous_dominant:false,
@@ -644,7 +645,7 @@ const REGISTRY = {
     pillars:{Biodiversity:9,"Soil & Water":5,Habitat:5,Connectivity:6,Evidence:3}
   },
   {
-    id:"ER-AU-VIC-BOR-0009", suburb:"Canterbury", lat:-37.8212, lng:145.0852,
+    id:"ER-AU-VIC-BOR-0009", suburb:"Canterbury", _band:0, _adj:1,
     status:"verified", assessment:"proposal", assessed_on:null, prior_assessments:[],
     score:null, area_sqm:300, evc:"EVC 47 Valley Grassy Forest",
     taxa_total:null, taxa_indigenous:null, indigenous_dominant:null,
@@ -882,22 +883,10 @@ function cohort(kind){
 let COHORT=[];
 function scenarioNodes(){return SCENARIO==="current"?[]:COHORT}
 
-/* ── privacy: council view snaps display positions to a ~130 m grid ── */
-const GRID_LAT=130/MLAT, GRID_LNG=130/MLNG;
-function displayPos(g){
-  if(M.privacy_mode!=="council")return [g.lat,g.lng];
-  return [Math.round(g.lat/GRID_LAT)*GRID_LAT, Math.round(g.lng/GRID_LNG)*GRID_LNG];
-}
-
-/* ── per-garden derived connectivity fields ── */
+/* Historical proximity bands and adjacency counts were derived once from the
+   snapshot and sampled park radii. Never ship the underlying home positions. */
 function derive(){
-  const live=baseGardens(), all=live.concat(scenarioNodes());
-  live.forEach(g=>{
-    let best=Infinity,nearest=null;
-    SITES.forEach(s=>{const d=Math.max(0,metres(g,s)-s.r);if(d<best){best=d;nearest=s.n}});
-    g._dist=best; g._nearest=nearest;
-    g._band = best<=50?50:best<=150?150:best<=300?300:0;
-    g._adj = all.filter(o=>o!==g&&metres(g,o)<=300).length;
+  baseGardens().forEach(g=>{
     g._age_months = monthsSince(g.assessed_on);
     g._layers_n = g.assessment==="proposal" ? null
       : Object.keys(g.layers).filter(k=>g.layers[k]===1).length;
@@ -906,7 +895,7 @@ function derive(){
 
 /* ── network ── */
 function computeNetwork(thr){
-  const gardens=baseGardens().concat(scenarioNodes());
+  const gardens=scenarioNodes();
   const nodes=gardens.map(g=>({lat:g.lat,lng:g.lng,kind:"g",ref:g}))
     .concat(SITES.map(s=>({lat:s.lat,lng:s.lng,kind:"s",ref:s})));
   const parent=nodes.map((_,i)=>i);
@@ -957,11 +946,10 @@ function computeNetwork(thr){
   }
   const main={};mainComp.forEach(i=>main[i]=1);
   const live=baseGardens();
-  const dists=live.map(g=>g._dist).sort((a,b)=>a-b);
   return {nodes,links,gaps,main,gg,gs,
     clusters:comps.filter(g=>g.length>1).length,
     largest,chain,sitesJoined,isolated,
-    medianDist:median(dists),
+    medianDist:null,
     corridorNodes:0};
 }
 
@@ -1297,26 +1285,15 @@ function drawNet(){
       fillColor:SIG,fillOpacity:.18,dashArray:"2 2"}).addTo(G.cohort)
       .bindTooltip("Modelled participant — scenario only",{className:"maptip"}));
 
-  baseGardens().forEach(g=>{
-    const pos=displayPos(g);
-    const isProp=g.assessment==="proposal";
-    const col=g.status==="provisional"?BR:isProp?INK:g.status==="site_visit"?BR:SIG;
-    const op=g.status==="provisional"||isProp?.55:1;
-    const core=isProp?4:g.score>=50?7:g.score>=32?5.5:4.4;
-    L.circleMarker(pos,{radius:core+5,color:col,weight:.9,opacity:.32*op,fill:false,
-      dashArray:(g.status==="provisional"||isProp)?"2 3":null}).addTo(G.gardens);
-    const mk=L.circleMarker(pos,{radius:core,color:col,weight:1,opacity:op,
-      fillColor:col,fillOpacity:.85*op}).addTo(G.gardens);
-    mk.bindTooltip(g.id+" · "+g.suburb+(isProp?" · proposal":" · "+g.score),{className:"maptip"});
-    mk.on("click",()=>{selected=g;drawNet();drawSide()});
-    if(selected&&selected.id===g.id)
-      L.circleMarker(pos,{radius:core+12,color:INK,weight:1.4,opacity:.85,fill:false}).addTo(G.gardens);
-  });
   return net;
 }
 
 function paintMetrics(net){
   const set=(id,v)=>document.getElementById(id).textContent=v;
+  if (!scenarioNodes().length) {
+    ['nGG','nGS','nClusters','nLargest','nIso','nGaps','nMed','nCorr'].forEach(id=>set(id,'—'));
+    return;
+  }
   set("nGG",fmt(net.gg)); set("nGS",fmt(net.gs));
   set("nClusters",fmt(net.clusters)); set("nLargest",fmt(net.largest));
   set("nIso",fmt(net.isolated)); set("nGaps",fmt(net.gaps.length));
@@ -1324,6 +1301,10 @@ function paintMetrics(net){
   set("nCorr",fmt(net.corridorNodes));
 }
 
+const areaRecord=document.getElementById('areaRecord');
+areaRecord.add(new Option('Choose a suburb and record',''));
+baseGardens().forEach(g=>areaRecord.add(new Option(g.suburb+' · '+g.id,g.id)));
+areaRecord.onchange=()=>{selected=baseGardens().find(g=>g.id===areaRecord.value);drawSide()};
 function drawSide(){
   const live=baseGardens();
   const rows=[
@@ -1349,13 +1330,11 @@ function drawSide(){
       +'<div class="kv"><span>Structural layers</span><b>'+(g._layers_n===null?"—":g._layers_n+" of 5")+'</b></div>'
       +'<div class="kv"><span>Indigenous taxa</span><b>'+(g.taxa_indigenous===null?"—":g.taxa_indigenous)+'</b></div>'
       +'<div class="kv"><span>Canopy cover</span><b>'+(g.canopy_pct===null?"not measured":g.canopy_pct+"%")+'</b></div>'
-      +'<div class="kv"><span>Nearest public habitat</span><b>'+(Math.round(g._dist)===0?"adjoining":Math.round(g._dist)+" m")+'</b></div>'
-      +'<div class="kv"><span>'+g._nearest+'</span><b></b></div>'
       +'<div class="kv"><span>Assessment age</span><b>'+(g.assessed_on?g._age_months+" mo":"—")+'</b></div>'
       +'</div></div>';
   }
   document.getElementById("side").innerHTML=sel
-    +'<span class="lab" style="display:block;margin-bottom:12px">Proximity to public habitat</span>'
+    +'<span class="lab" style="display:block;margin-bottom:12px">Derived proximity · snapshot records</span>'
     +rows.map(r=>{
       const c=live.filter(r.t).length;
       return '<div class="bnd"><span class="n">'+r.n+'</span><span class="c">'+den(c,live.length)+'</span>'

@@ -149,8 +149,6 @@ Shape taken from `york.json`. Fields are grouped by purpose.
     {
       "id":          "ER-AU-VIC-WHI-EVE-001",
       "name":        "Evelina",
-      "distance_m":  340,
-      "direction":   "NE",
       "verified":    true
     }
   ],
@@ -163,13 +161,13 @@ Shape taken from `york.json`. Fields are grouped by purpose.
     "gardens":  3,
     "area_ha":  0.074,
     "status":   "Forming"
-  },           // Privacy-safe display coordinates are optional; precise coordinates stay private
+  }
 }
 ```
 
 **Connectivity field duplication is a real schema bug.** `cluster_area_ha` (flat) and `cluster.area_ha` (nested) can disagree — in York's data they do: `0` and `0.074`. The scoring engine reads the flat one and assigns 0 cluster-area points; the list page reads the nested one and shows 0.074ha. Either field can be wrong without the other catching it. Consolidate when the schema is next refactored.
 
-**Map coordinates are optional.** If `connectivity.lat` and `connectivity.lng` are missing, the Leaflet map renders a "No coordinates in data" fallback. York's data is missing these — the map won't render. Use reviewed privacy-safe display coordinates when available; unmeasured coordinates remain unknown and precise coordinates belong in private storage.
+**Household positions stay private.** Show the suburb and state on public profiles. Omit both precise and approximate household coordinates, garden boundaries, neighbour bearings and neighbour distances from public records. Keep the private coordinates for connectivity calculations. Public parks and their measured distances remain separate from household positions.
 
 ### Evidence (read by engines)
 
@@ -403,13 +401,13 @@ Sync writes `data/designers-derived.json`, keyed under `designers`, with
 excluded. Verified means an existing recognised level (`gardener_and_son_verified`,
 `site_visit`, `photo_verified`), with neither canonical nor index status Provisional
 or Design Proposal. Unrecognised `third_party_verified` is excluded. No verified
-gardens means a null mean. Public pages use approximate display coordinates only.
+gardens means a null mean. Public pages show suburbs without household pins.
 
 For an attribution-only migration, run `python3 scripts/sync_registry.py
 --attribution-only`. This path validates existing scores against the engine,
 updates attribution and designer aggregates, and leaves ecological inputs,
 ratings, badges, scores and coordinates unchanged. Full ecological sync retains
-its existing private-coordinate/seed requirement. `--check` is read-only for both.
+its existing private-coordinate requirement. `--check` is read-only for both.
 
 
 ## Designer email access — Phase 2

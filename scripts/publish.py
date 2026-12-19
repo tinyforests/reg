@@ -15,44 +15,28 @@ Usage:
 
 What it does:
   1. pull_live_records.py   live backend inputs -> static data files
-  2. sync_registry.py       recompute scores, fuzz coords, rebuild registry.json
+  2. sync_registry.py       recompute scores, remove household positions, rebuild registry.json
   3. git commit             STAGES ONLY the files this run touched (the published
                             gardens' data files + registry.json + garden-locations.json)
                             so unrelated working-tree edits are left untouched
   4. git push origin main   deploy to GitHub Pages   (skip with --no-push)
 
-ER_COORD_SEED is read from the environment, or sourced from data/private/env.sh.
+The private coordinate file is required for adjacency scoring.
 """
 
 import json
 import os
-import re
 import subprocess
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY  = os.path.join(REPO_ROOT, 'data', 'registry.json')
-ENV_FILE  = os.path.join(REPO_ROOT, 'data', 'private', 'env.sh')
 BRANCH    = 'main'
 SITE      = 'https://ecologicalregistry.org'
 
 
 def die(msg):
     sys.exit('\nERROR: ' + msg + '\n')
-
-
-def load_seed():
-    """Return ER_COORD_SEED from the environment, or parse it out of env.sh."""
-    seed = os.environ.get('ER_COORD_SEED', '').strip()
-    if seed:
-        return seed
-    if os.path.exists(ENV_FILE):
-        with open(ENV_FILE) as f:
-            m = re.search(r'ER_COORD_SEED=([^\s#]+)', f.read())
-        if m:
-            return m.group(1).strip()
-    die("ER_COORD_SEED is not set and not found in data/private/env.sh.\n"
-        "Set it with:  export ER_COORD_SEED=<seed>")
 
 
 def load_gardens():
@@ -109,8 +93,7 @@ def main():
             "  python scripts/publish.py auburn\n"
             "  python scripts/publish.py --all")
 
-    seed    = load_seed()
-    env     = dict(os.environ, ER_COORD_SEED=seed)
+    env     = os.environ.copy()
     gardens = load_gardens()
     ids     = [] if do_all else resolve_ids(terms, gardens)
 

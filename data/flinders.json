@@ -113,10 +113,7 @@
         "garden_id": "ER-AU-VIC-SH-CAN-0001",
         "name": "Modern Apartment",
         "verified": true,
-        "distance_m": 368,
-        "source": "geographic",
-        "display_lat": -37.825,
-        "display_lng": 145.0867
+        "source": "geographic"
       }
     ],
     "corridor_node_confirmed": false,
@@ -130,9 +127,7 @@
       "status": "Emerging"
     },
     "park_lat": -37.821874,
-    "park_lng": 145.083018,
-    "display_lat": -37.8229,
-    "display_lng": 145.0844
+    "park_lng": 145.083018
   },
   "evidence": {
     "has_photos": true,

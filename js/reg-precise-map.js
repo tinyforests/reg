@@ -2,14 +2,8 @@
  * reg-precise-map.js
  * Ecological Registry — steward-only precise network map (Option B).
  *
- * The public profile shows an APPROXIMATE location circle (fuzzed coords, from the
- * static file). Precise coordinates are never in the public repo or the public
- * get_garden_record response. A verified steward, viewing their OWN garden, can
- * fetch the precise coords live from the token-gated get_precise_map endpoint and
- * see the accurate network map (real garden position, park, neighbour distances).
- *
- * Depends on: reg-identity.js (isSteward, getStewardSession) + Leaflet (L).
- * Call renderPreciseMapForSteward(garden_id) after the approximate map renders.
+ * Public profiles name the suburb. Only draw a private map after the gated
+ * endpoint has verified the current garden session or administrator.
  */
 (function (root) {
   'use strict';
@@ -27,7 +21,7 @@
       auth = '&admin_token=' + encodeURIComponent(adminTok);
     } else {
       // Steward path: must be the signed-in owner with a session token.
-      if (typeof isSteward !== 'function' || !isSteward(gardenId)) return;   // public → keep the circle
+      if (typeof isSteward !== 'function' || !isSteward(gardenId)) return;   // Public visitors see the suburb.
       var token = (typeof getStewardSession === 'function') ? getStewardSession(gardenId) : null;
       if (!token) return;   // claimed before session tokens existed → re-claim to get precise
       auth = '&session_token=' + encodeURIComponent(token);
@@ -37,7 +31,8 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok || !d.precise) return;
-        if (d.precise.lat != null) _drawPrecise(d.precise);
+        if (!adminTok) d.precise.neighbours = [];
+        if (d.precise.lat != null && d.precise.lng != null) _drawPrecise(d.precise);
         // Canopy garden-extent overlay — same steward-gated geometry.
         if (d.precise.canopy_extent && typeof renderCanopyOverlay === 'function') {
           renderCanopyOverlay(d.precise.canopy_extent);

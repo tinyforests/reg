@@ -72,8 +72,6 @@
     "fauna_sightings": []
   },
   "connectivity": {
-    "display_lat": -37.7934,
-    "display_lng": 145.0517,
     "adjacent_park": false,
     "park_name": "Gawler Chain",
     "park_distance_m": 0,
@@ -85,10 +83,7 @@
         "garden_id": "ER-AU-VIC-BOR-WIN-001",
         "name": "The Home Garden",
         "verified": true,
-        "distance_m": 354,
-        "source": "geographic",
-        "display_lat": -37.7973,
-        "display_lng": 145.0503
+        "source": "geographic"
       }
     ],
     "corridor_node_confirmed": false,
@@ -190,7 +185,6 @@
       }
     ]
   },
-  "garden_address": "",
   "steward_email": "",
   "score": {
     "total": 29,

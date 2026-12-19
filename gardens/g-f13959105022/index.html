@@ -356,12 +356,6 @@
     <div class="grid lg:grid-cols-12 gap-6">
       <div class="lg:col-span-5 border border-rl dark:border-rdl bg-white dark:bg-rdp overflow-hidden">
         <div id="corridorMap" style="height:320px;width:100%"></div>
-        <div class="px-4 py-3 border-t border-rl dark:border-rdl flex items-center gap-4 text-xs">
-          <div class="section-label mr-2" id="networkMapLabel">Corridor Map</div>
-          <div class="flex items-center gap-1.5"><div style="width:10px;height:10px;background:#7a9e5f;flex-shrink:0"></div><span>Registered</span></div>
-          <div class="flex items-center gap-1.5"><div style="width:10px;height:10px;background:#3d4535;opacity:.4;flex-shrink:0"></div><span>Park</span></div>
-          <div class="flex items-center gap-1.5"><div style="width:10px;height:10px;border:1px solid #7a9e5f;flex-shrink:0"></div><span>Adjacent</span></div>
-        </div>
       </div>
       <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start">
         <div class="border border-rl dark:border-rdl bg-rg text-rb dark:bg-rb dark:text-rg p-5">
@@ -1151,7 +1145,6 @@ function render() {
   if (typeof renderSpatialSections === 'function') renderSpatialSections(R);
   if (typeof renderEstablishment === 'function') renderEstablishment(R);
 
-  txt('networkMapLabel', 'Corridor Map - ' + c.cluster_name);
   txt('svgGardenName',   R.garden_name);
   txt('svgAdjacentId',   adj.length ? adj[0].id : '--');
   txt('nodeStatus',      c.corridor_node_confirmed ? 'Active' : 'Pending');
@@ -1160,7 +1153,7 @@ function render() {
 
   var ah = '';
   for (var ai = 0; ai < adj.length; ai++) {
-    ah += '<div class="text-xs font-mono opacity-60 mt-1">' + adj[ai].id + '</div><div class="text-xs opacity-50">' + adj[ai].distance_m + 'm ' + adj[ai].direction + ' - Verified</div>';
+    ah += '<div class="text-xs font-mono opacity-60 mt-1">' + adj[ai].id + '</div><div class="text-xs opacity-50">' + (adj[ai].verified ? 'Verified' : 'Recorded') + '</div>';
   }
   html('adjacentList', ah);
 
@@ -1240,93 +1233,22 @@ function render() {
 var _map = null;
 
 function initCorridorMap(record) {
-  var c = record.connectivity || {};
-  var lat = c.display_lat;
-  var lng = c.display_lng;
-
-  var displayLat = lat;
-  var displayLng = lng;
-
-  if (!lat || !lng) {
-    document.getElementById('corridorMap').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;opacity:.4;font-size:.75rem">No coordinates in data</div>';
-    return;
-  }
-
-  if (_map) {
-    _map.remove();
-    _map = null;
-  }
-
-  _map = L.map('corridorMap', {
-    center: [displayLat, displayLng],
-    zoom: 14,
-    zoomControl: false,
-    scrollWheelZoom: false,
-    touchZoom: false,
-    doubleClickZoom: false,
-    boxZoom: false,
-    keyboard: false,
-    attributionControl: false
-  });
-
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, maxNativeZoom: 16, subdomains: 'abcd'
-  }).addTo(_map);
-
-  /* Collect all bounds from the start */
-  var bounds = [[displayLat, displayLng]];
-
-  /* Privacy circle — the garden is somewhere INSIDE this area, not at the centre.
-     Radius (225 m) exceeds the ~190 m max coordinate fuzz, so the real location is
-     genuinely within the circle, while the centre stays the fuzzed point — no
-     precise coordinate is ever in the public data. The map frames the circle. */
-  var primaryCircle = L.circle([displayLat, displayLng], {
-    radius: 225,
-    color: '#3d4535',
-    fillColor: '#7a9e5f',
-    fillOpacity: 0.12,
-    weight: 1.5,
-    opacity: 0.5
-  }).addTo(_map);
-
-  /* Park marker */
-  if (c.adjacent_park && c.park_lat && c.park_lng) {
-    bounds.push([c.park_lat, c.park_lng]);
-    var parkIcon = L.divIcon({ className: 'park-marker', iconSize: [50,50] });
-    var park = L.marker([c.park_lat, c.park_lng], { icon: parkIcon }).addTo(_map);
-    park.bindPopup('<strong>' + (c.park_name || 'Adjacent park') + '</strong>');
-    L.polyline([[displayLat, displayLng], [c.park_lat, c.park_lng]], {
-      color: '#7a9e5f', weight: 1.5, dashArray: '4 4', opacity: 0.6
-    }).addTo(_map);
-  }
-
-  /* Adjacent registered gardens */
-  var adj = c.adjacent_registered_gardens || [];
-
-  for (var i = 0; i < adj.length; i++) {
-    var g = adj[i];
-    if (!g.display_lat || !g.display_lng) continue;
-    bounds.push([g.display_lat, g.display_lng]);
-    var adjIcon = L.divIcon({ className: 'adj-marker', iconSize: [12,12] });
-    var adjMarker = L.marker([g.display_lat, g.display_lng], { icon: adjIcon }).addTo(_map);
-    adjMarker.bindPopup(
-      '<strong>' + (g.name || g.id) + '</strong><br>' +
-      g.id + '<br>' +
-      g.distance_m + 'm ' + (g.direction || '')
-    );
-    /* Dashed line to adjacent */
-    L.polyline([[displayLat, displayLng], [g.display_lat, g.display_lng]], {
-      color: '#7a9e5f', weight: 1.5, dashArray: '4 4', opacity: 0.7
-    }).addTo(_map);
-  }
-
-  /* Frame to the privacy circle, plus any park / neighbour points */
-  var frame = primaryCircle.getBounds();
-  for (var _bi = 0; _bi < bounds.length; _bi++) frame.extend(bounds[_bi]);
-  _map.fitBounds(frame, { padding: [40, 40] });
-
-  /* Invalidate size after render to fix tile loading */
-  setTimeout(function() { _map.invalidateSize(); }, 100);
+  var host = document.getElementById('corridorMap');
+  if (_map) { _map.remove(); _map = null; }
+  host.replaceChildren();
+  var panel = document.createElement('div');
+  panel.className = 'h-full flex flex-col justify-center px-6 py-8';
+  var label = document.createElement('div');
+  label.className = 'section-label mb-3';
+  label.textContent = 'Garden location';
+  var suburb = document.createElement('p');
+  suburb.className = 'font-serif text-3xl';
+  suburb.textContent = [record.suburb, record.state].filter(Boolean).join(', ') || 'Location private';
+  var note = document.createElement('p');
+  note.className = 'text-sm opacity-70 mt-4';
+  note.textContent = 'The garden’s position is private.';
+  panel.append(label, suburb, note);
+  host.appendChild(panel);
 }
 
 

@@ -78,8 +78,6 @@
     ]
   },
   "connectivity": {
-    "display_lat": -37.8221,
-    "display_lng": 145.0438,
     "adjacent_park": true,
     "park_name": "Local park",
     "park_distance_m": 200,
@@ -141,7 +139,6 @@
     }
   ],
   "notes": "Test garden created to validate the self-enrolment to registered pipeline. Raw field values derived from form submission scores.",
-  "garden_address": "",
   "steward_email": "",
   "ward": null,
   "yield": null,

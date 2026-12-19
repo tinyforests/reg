@@ -81,8 +81,6 @@
     "fauna_sightings": []
   },
   "connectivity": {
-    "display_lat": -37.8201,
-    "display_lng": 145.089,
     "adjacent_park": true,
     "park_name": "Surrey Hills Council Nature Strip",
     "park_distance_m": 5,
@@ -94,20 +92,14 @@
         "garden_id": "ER-AU-VIC-SH-CAN-0001",
         "name": "Modern Apartment",
         "verified": true,
-        "distance_m": 474,
-        "source": "geographic",
-        "display_lat": -37.825,
-        "display_lng": 145.0867
+        "source": "geographic"
       },
       {
         "id": "ER-AU-VIC-SH-GTR-0001",
         "garden_id": "ER-AU-VIC-SH-GTR-0001",
         "name": "The Garden Trail",
         "verified": true,
-        "distance_m": 185,
-        "source": "geographic",
-        "display_lat": -37.8226,
-        "display_lng": 145.0911
+        "source": "geographic"
       }
     ],
     "corridor_node_confirmed": false,
@@ -207,7 +199,6 @@
   "council": "Boroondara City Council",
   "ward": "Gardiner",
   "lga": "Boroondara",
-  "garden_address": "",
   "steward_email": "",
   "score": {
     "total": 56,

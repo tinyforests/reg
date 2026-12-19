@@ -23,13 +23,10 @@ Usage:
   python scripts/sync_registry.py --check   # report drift, write nothing
 """
 
-import hashlib
-import hmac
 import json
 import math
 import os
 import shutil
-import struct
 import subprocess
 import sys
 import time
@@ -61,15 +58,7 @@ def _fetch_sheet_coords(admin_token):
 
 def _load_private_coords():
     """Load garden_id → {lat, lng} from the git-ignored private coords file.
-    Aborts loudly if the file or the ER_COORD_SEED env var are missing."""
-    seed = os.environ.get('ER_COORD_SEED', '').strip()
-    if not seed:
-        sys.exit(
-            "\nERROR: ER_COORD_SEED environment variable is not set.\n"
-            "Export it before running sync_registry.py:\n"
-            "  export ER_COORD_SEED=<your-secret-seed>\n"
-            "The seed is stored outside the repo — check your team password manager.\n"
-        )
+    Full synchronisation requires this private source for scoring."""
     if not os.path.exists(PRIVATE_COORDS):
         sys.exit(
             "\nERROR: data/private/coords.json not found.\n"
@@ -77,37 +66,13 @@ def _load_private_coords():
             "Recover it from your secure backup (password manager / private drive).\n"
         )
     with open(PRIVATE_COORDS) as f:
-        return json.load(f), seed
+        return json.load(f)
 
 
-def _fuzz_coords(lat, lng, garden_id, seed):
-    """Derive a deterministic ~250 m display offset from a private seed + garden_id.
-    Uses HMAC-SHA256 so the offset cannot be reconstructed from the public JS or JSON.
-    Returns (display_lat, display_lng) rounded to 4 dp (≈11 m precision)."""
-    digest = hmac.new(seed.encode(), garden_id.encode(), hashlib.sha256).digest()
-    dlat = (struct.unpack('>H', digest[0:2])[0] / 65535 - 0.5) * 0.0025  # ±~139 m
-    dlng = (struct.unpack('>H', digest[2:4])[0] / 65535 - 0.5) * 0.003   # ±~125 m at -37°
-    return round(lat + dlat, 4), round(lng + dlng, 4)
-
-
-def _sanitise_connectivity(record, private_coords, seed):
-    """Replace lat/lng with pre-fuzzed display_lat/display_lng in connectivity block.
-    Also sanitises adjacent_registered_gardens entries the same way.
-    Modifies record in-place; returns record."""
-    c = record.get('connectivity')
-    if not c:
-        return record
-    gid = record.get('garden_id', '')
-
-    # Primary garden coordinates
-    prec = private_coords.get(gid)
-    if prec:
-        dlat, dlng = _fuzz_coords(prec['lat'], prec['lng'], gid, seed)
-        c['display_lat'] = dlat
-        c['display_lng'] = dlng
-    c.pop('lat', None)
-    c.pop('lng', None)
-
+def _sanitise_connectivity(record):
+    """Remove household positions even when the private coordinate index is empty."""
+    strip_household_locations(record)
+    c = record.get('connectivity') or {}
     # Dedupe adjacent gardens by id first — repeated invites/adds have appended
     # the same neighbour multiple times, which inflates the connectivity score
     # (the scorer counts verified entries). Keep first occurrence.
@@ -121,22 +86,11 @@ def _sanitise_connectivity(record, private_coords, seed):
             seen.add(k)
             deduped.append(adj)
         c['adjacent_registered_gardens'] = deduped
-        adj_list = deduped
-
-    # Adjacent gardens: fuzz each neighbour's coords too
-    for adj in adj_list:
-        adj_gid = adj.get('garden_id') or adj.get('id', '')
-        adj_prec = private_coords.get(adj_gid)
-        if adj_prec:
-            adlat, adlng = _fuzz_coords(adj_prec['lat'], adj_prec['lng'], adj_gid, seed)
-            adj['display_lat'] = adlat
-            adj['display_lng'] = adlng
-        adj.pop('lat', None)
-        adj.pop('lng', None)
 
     return record
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from public_location import strip_household_locations
 from reg_score import score_ecological_registry  # noqa: E402
 
 # Mirrors ratingFromScore() in js/reg-score.js — keep in lockstep.
@@ -441,8 +395,8 @@ def sync(check_only=False, attribution_only=False):
         print('Attribution sync: ' + (', '.join(changed) if changed else 'no changes'))
         return 1 if check_only and changed else 0
 
-    # Load private coords + seed — fails loudly if either is missing.
-    private_coords, coord_seed = _load_private_coords()
+    # Full sync requires the private coordinate file.
+    private_coords = _load_private_coords()
 
     # If ER_ADMIN_TOKEN is set, pull fresh geocoded coords from the Apps Script
     # sheet and merge into private_coords (sheet takes precedence over local file).
@@ -507,8 +461,7 @@ def sync(check_only=False, attribution_only=False):
                 entry['lat'] = new_lat
                 entry['lng'] = new_lng
                 private_coords[gid] = entry
-                changes.append("%s: absorbed geocoded coords (%.6f, %.6f) into coords.json" % (
-                    gid, new_lat, new_lng))
+                changes.append("%s: updated private position" % gid)
                 coords_updated = True
     if coords_updated and not check_only:
         with open(PRIVATE_COORDS, 'w') as f:
@@ -563,12 +516,21 @@ def sync(check_only=False, attribution_only=False):
             with open(path) as f:
                 record = json.load(f)
 
+        # Scrub the original snapshot before injecting private working coordinates.
+        clean = strip_household_locations(json.loads(json.dumps(record)))
+        if clean != record:
+            changes.append("%s: removing household location fields" % gid)
+            if not check_only:
+                with open(path, 'w') as wf:
+                    json.dump(clean, wf, indent=2, ensure_ascii=False)
+                    wf.write('\n')
+
         # Computed adjacency is the authority for gardens with coordinates.
         # Always inject into in-memory record for scoring.
         # Write back to data file if the neighbour set changed, so profile
         # maps stay correct without manual maintenance.
         # IMPORTANT: _sanitise_connectivity() is called before any disk write so
-        # precise lat/lng never reach public JSON — display_lat/display_lng only.
+        # neither precise nor approximate household positions reach public JSON.
         computed_adj = adjacency.get(gid, [])
         if gid in coord_index:
             def _adj_sig(entries):
@@ -603,8 +565,8 @@ def sync(check_only=False, attribution_only=False):
             # Always update in-memory record so score is computed with adjacency.
             record.setdefault('connectivity', {})['adjacent_registered_gardens'] = computed_adj
 
-            # Determine whether the public-facing adjacency data (display coords) differs.
-            # We compare on garden_id + verified only; lat/lng are internal.
+            # Determine whether the published adjacency list differs.
+            # Compare IDs, names and verification. Keep coordinates internal.
             if _adj_sig(computed_adj) != _adj_sig(file_adj):
                 changes.append("%s: adjacency %s -> %s" % (
                     gid,
@@ -612,32 +574,10 @@ def sync(check_only=False, attribution_only=False):
                     [e['garden_id'] for e in computed_adj]))
                 if not check_only:
                     pub = _sanitise_connectivity(
-                        json.loads(json.dumps(record)), private_coords, coord_seed)
+                        json.loads(json.dumps(record)))
                     with open(path, 'w') as wf:
                         json.dump(pub, wf, indent=2, ensure_ascii=False)
                         wf.write('\n')
-            elif gid in private_coords:
-                # Adjacency unchanged — still sanitise if: lat/lng present (first run
-                # after migration), display coords missing, or seed was rotated and the
-                # pre-baked display coords no longer match the current seed output.
-                c_now = record.get('connectivity') or {}
-                prec = private_coords[gid]
-                expected_dlat, expected_dlng = _fuzz_coords(
-                    prec['lat'], prec['lng'], gid, coord_seed)
-                needs_sanitise = (
-                    'lat' in c_now
-                    or 'display_lat' not in c_now
-                    or c_now.get('display_lat') != expected_dlat
-                    or c_now.get('display_lng') != expected_dlng
-                )
-                if needs_sanitise:
-                    changes.append("%s: updating display_lat/display_lng" % gid)
-                    if not check_only:
-                        pub = _sanitise_connectivity(
-                            json.loads(json.dumps(record)), private_coords, coord_seed)
-                        with open(path, 'w') as wf:
-                            json.dump(pub, wf, indent=2, ensure_ascii=False)
-                            wf.write('\n')
 
         # Store neighbour IDs in the registry entry for profile page map.
         adj_ids = [n['garden_id'] for n in computed_adj]
@@ -673,7 +613,7 @@ def sync(check_only=False, attribution_only=False):
                     changes.append("%s: park resolved -> %s (%.4f, %.4f)" % (
                         gid, c_block['park_name'], plat, plng))
                     pub = _sanitise_connectivity(
-                        json.loads(json.dumps(record)), private_coords, coord_seed)
+                        json.loads(json.dumps(record)))
                     with open(path, 'w') as wf:
                         json.dump(pub, wf, indent=2, ensure_ascii=False)
                         wf.write('\n')
@@ -721,7 +661,7 @@ def sync(check_only=False, attribution_only=False):
                             gid, old_evc.get('code') or '-', ov.get('code'), ov.get('name')))
                         record['evc'] = new_evc
                 pub = _sanitise_connectivity(
-                    json.loads(json.dumps(record)), private_coords, coord_seed)
+                    json.loads(json.dumps(record)))
                 with open(path, 'w') as wf:
                     json.dump(pub, wf, indent=2, ensure_ascii=False)
                     wf.write('\n')
@@ -781,7 +721,7 @@ def sync(check_only=False, attribution_only=False):
             changes.append("%s: embedded score block reconciled -> %d" % (gid, new_score))
             if not check_only:
                 pub = _sanitise_connectivity(
-                    json.loads(json.dumps(record)), private_coords, coord_seed)
+                    json.loads(json.dumps(record)))
                 with open(path, 'w') as wf:
                     json.dump(pub, wf, indent=2, ensure_ascii=False)
                     wf.write('\n')
@@ -864,35 +804,9 @@ def sync(check_only=False, attribution_only=False):
     shutil.copy(TMP_OUT, REGISTRY)
     print("\nWritten to data/registry.json (validated via %s)." % TMP_OUT)
 
-    # Write data/garden-locations.json — lightweight public index of display coords
-    # used by assess.html to find the nearest registered garden after geocoding.
-    locs = []
-    for g in registry['gardens']:
-        gid = g.get('garden_id', '')
-        data_file = (g.get('data_file') or '').lstrip('/')
-        path = os.path.join(REPO_ROOT, data_file)
-        if not os.path.exists(path):
-            continue
-        # Read the sanitised on-disk record (has display_lat/lng); the in-memory
-        # _records copy may not carry display coords for a brand-new garden's first sync.
-        try:
-            with open(path) as f:
-                rec = json.load(f)
-        except Exception:
-            continue
-        c = rec.get('connectivity') or {}
-        if c.get('display_lat') and c.get('display_lng'):
-            locs.append({
-                'garden_id':   gid,
-                'garden_name': g.get('garden_name', gid),
-                'display_lat': c['display_lat'],
-                'display_lng': c['display_lng'],
-            })
-    locs_path = os.path.join(REPO_ROOT, 'data', 'garden-locations.json')
-    with open(locs_path, 'w') as f:
-        json.dump(locs, f, indent=2, ensure_ascii=False)
-        f.write('\n')
-    print("Written data/garden-locations.json (%d gardens with display coords)." % len(locs))
+    # Old clients still request this path. Never publish a household index.
+    with open(os.path.join(REPO_ROOT, 'data', 'garden-locations.json'), 'w') as f:
+        f.write('[]\n')
 
     return 0
 
@@ -913,6 +827,9 @@ def sync_scores_only(check_only=False, only_ids=None):
         path = os.path.join(REPO_ROOT, g['data_file'].lstrip('/'))
         with open(path) as source:
             records[g['garden_id']] = json.load(source)
+            snapshot = records[g['garden_id']]
+            if strip_household_locations(json.loads(json.dumps(snapshot))) != snapshot:
+                raise ValueError('Remove household locations before a scores-only sync')
         paths[g['garden_id']] = path
     validate_records(designers, records.values())
     changes, touched = [], set()
