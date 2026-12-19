@@ -102,8 +102,6 @@
     "adjacent_park": false,
     "park_name": "Gawler Chain",
     "park_distance_m": 0,
-    "park_lat": -37.815968,
-    "park_lng": 145.146003,
     "adjacent_registered_gardens": [
       {
         "id": "ER-AU-VIC-BOR-WIN-002",

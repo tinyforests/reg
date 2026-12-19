@@ -144,8 +144,6 @@
     "adjacent_park": true,
     "park_name": "Highfield Park",
     "park_distance_m": 280,
-    "park_lat": -37.811,
-    "park_lng": 145.084,
     "adjacent_registered_gardens": [
       {
         "id": "ER-AU-VIC-BAL-001",

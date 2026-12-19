@@ -142,9 +142,11 @@ Shape taken from `york.json`. Fields are grouped by purpose.
 "connectivity": {
   "adjacent_park":                false,
   "park_distance_m":              0,
-  "park_name":                    "Mont Albert Reserve",   // Optional, for map popup
-  "park_lat":                     -37.814,                 // Optional, for map render
-  "park_lng":                     145.106,
+  "park_name":                    "Mont Albert Reserve",   // Optional, public
+  // park_lat / park_lng are private. With park_distance_m they would place the
+  // household on a ring around the park, so public snapshots and the public
+  // Apps Script record omit them. The steward-gated precise map reads them from
+  // the private record.
   "adjacent_registered_gardens": [
     {
       "id":          "ER-AU-VIC-WHI-EVE-001",

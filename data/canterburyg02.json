@@ -81,8 +81,6 @@
     "adjacent_park": true,
     "park_name": "Surrey Park",
     "park_distance_m": 30,
-    "park_lat": -37.823259,
-    "park_lng": 145.085757,
     "adjacent_registered_gardens": [
       {
         "id": "ER-AU-VIC-SH-SIR-0001",
@@ -167,7 +165,7 @@
       "notes": "G&S site assessment of pre-existing garden maintained via Tend. 11 species, 142 plants in 60m² raised-bed area. 2 strictly local-indigenous species (Hardenbergia violacea, Lomandra longifolia). Surrey Park adjacent south of Canterbury Road. G&S design intervention commissioned — baseline captured 16 Jun 2026 for before/after trajectory."
     }
   ],
-  "notes": "Pre-intervention baseline, 16 Jun 2026. Garden was not designed or installed by G&S — G&S has maintained via Tend service. Design intervention commissioned, expected within 1-3 months. verification_level will move to gardener_and_son_verified after design intervention is installed. Garden coordinates from Google Maps long-press (6dp precision). Surrey Park coordinates (park_lat -37.8265, park_lng 145.096) are approximate — confirm at next site visit. Ward TBC — confirm with Boroondara council.",
+  "notes": "Pre-intervention baseline, 16 Jun 2026. Garden was not designed or installed by G&S — G&S has maintained via Tend service. Design intervention commissioned, expected within 1-3 months. verification_level will move to gardener_and_son_verified after design intervention is installed. Garden coordinates from Google Maps long-press (6dp precision). Surrey Park coordinates are approximate — confirm at next site visit. Ward TBC — confirm with Boroondara council.",
   "rating": {
     "current": "Habitat Garden",
     "next": "Ecological Garden",

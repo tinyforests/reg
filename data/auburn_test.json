@@ -81,8 +81,6 @@
     "adjacent_park": true,
     "park_name": "Local park",
     "park_distance_m": 200,
-    "park_lat": -37.821291,
-    "park_lng": 145.047701,
     "adjacent_registered_gardens": [],
     "corridor_node_confirmed": false,
     "effective_ecological_area_ha": 0,
