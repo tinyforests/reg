@@ -172,11 +172,8 @@
       "notes": "Adjacent park Unnamed park → Park."
     },
     {
-      "title": "Baseline assessment -- urban ecological retrofit",
-      "date": "Feb 2026",
-      "type": "Verified",
-      "category": "baseline",
-      "notes": "Baseline condition recorded. Initial score set to establish trajectory tracking. Priority signals: structure, refuge, soil readiness, and water-wise function."
+      "withheld": true,
+      "public": false
     },
     {
       "title": "Rear Garden -- Calm Immersion",

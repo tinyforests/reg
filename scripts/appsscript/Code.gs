@@ -88,9 +88,9 @@ function doGet(e) {
   if (params.action === 'verify_claim')      return handleVerifyClaimToken(params);
   if (params.action === 'get_log_visibility')  return handleGetLogVisibility(params);
   if (params.action === 'set_log_visibility')  return handleSetLogVisibility(params);
-  if (params.action === 'get_steward_data')    return handleGetStewardData(params);
+  if (params.action === 'get_steward_data')    return jsonResp({ok:false, error:'Not authorised'});
   if (params.action === 'add_field_note')      return handleAddFieldNote(params);
-  if (params.action === 'add_species')         return handleAddSpecies(params);
+  if (params.action === 'add_species')         return jsonResp({ok:false, error:'Not authorised'});
   if (params.action === 'suggest_garden_link') return handleSuggestGardenLink(params);
   if (params.action === 'order_sign') return handleOrderSign(params);
   if (params.action === 'owner_consent') return handleOwnerConsent(params);
@@ -200,6 +200,36 @@ function generateToken() {
   return token;
 }
 
+// Gmail may keep mail sent to an alias of this account in Sent only.
+// Keep delivery addressed to the registered steward. Never search the mailbox.
+function sendStewardLink_(message) {
+  var ownAlias = false;
+  if (message.to === 'hello@gardenerandson.com') {
+    try {
+      ownAlias = GmailApp.getAliases().some(function (alias) {
+        return alias.toLowerCase() === message.to;
+      });
+    } catch (err) {
+      console.warn('Steward alias check unavailable');
+    }
+  }
+  if (!ownAlias) return MailApp.sendEmail(message);
+
+  // A separate subject prevents older links from joining this conversation.
+  var subject = message.subject + ' [' + Utilities.getUuid().slice(0, 12) + ']';
+  var draft = GmailApp.createDraft(message.to, subject, message.body, {
+    from: registrySignupSender_(), name: 'Ecological Registry'
+  });
+  var sent = draft.send();
+  var thread = sent.getThread();
+  if (thread.getMessageCount() !== 1 || sent.getSubject() !== subject) {
+    console.warn('Steward inbox placement skipped for unexpected conversation');
+    return;
+  }
+  thread.moveToInbox();
+  sent.markUnread();
+}
+
 /*
  * request_claim — called via GET ?action=request_claim&email=...&garden_id=...&garden_slug=...
  *
@@ -248,7 +278,7 @@ function handleRequestClaim(params) {
   // Build and send magic link
   var link = BASE_URL + _neutralGardenSlug(gardenId) + '/?claim=' + token;
   try {
-    MailApp.sendEmail({
+    sendStewardLink_({
       to:      email,
       subject: 'Claim your garden profile — Ecological Registry',
       body: [
@@ -451,6 +481,9 @@ function doPost(e) {
     if (payload.submission_type === 'plant_studio') return handlePlantStudio(payload); // Plants.gs
 
     // Claims bypass enrolment rate limits -- route first.
+    if (payload.submission_type === 'steward_species_read') return handleGetStewardData(payload);
+    if (payload.submission_type === 'steward_species_add') return handleAddSpecies(payload);
+
     if (payload.submission_type === 'opportunity_claim') {
       return handleClaim(payload, cache);
     }
@@ -1042,18 +1075,10 @@ function handleGetStewardData(params) {
   if (!gardenId) return jsonResp({ ok: false, error: 'garden_id required' });
   var ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  var notes = [];
-  var ns = ss.getSheetByName(STEWARD_NOTES_SHEET);
-  if (ns && ns.getLastRow() > 1) {
-    var nd = ns.getRange(2, 1, ns.getLastRow() - 1, STEWARD_NOTES_HEADERS.length).getValues();
-    for (var i = 0; i < nd.length; i++) {
-      if (String(nd[i][0]).trim() === gardenId) {
-        notes.push({ title: nd[i][1], date: nd[i][2], type: nd[i][3],
-                     notes: nd[i][4], public: false, steward_added: true });
-      }
-    }
+  if (!params.session_token || !_validStewardSession(gardenId, String(params.session_token), ss)) {
+    return jsonResp({ok:false, error:'Not authorised'});
   }
-
+  // Never include legacy private notes in the species response.
   var species = [];
   var ss2 = ss.getSheetByName(STEWARD_SPECIES_SHEET);
   if (ss2 && ss2.getLastRow() > 1) {
@@ -1063,28 +1088,12 @@ function handleGetStewardData(params) {
     }
   }
 
-  return jsonResp({ ok: true, notes: notes, species: species });
+  return jsonResp({ ok: true, species: species });
 }
 
 function handleAddFieldNote(params) {
-  var gardenId = safeStr((params.garden_id || '').trim(), 40);
-  var title    = safeStr((params.title  || '').trim(), 200);
-  var date     = safeStr((params.date   || '').trim(), 50);
-  var type     = safeStr((params.type   || 'Field Note').trim(), 50);
-  var notes    = safeStr((params.notes  || '').trim(), 2000);
-  var email    = safeStr((params.email  || '').toLowerCase().trim(), 254);
-  if (!gardenId || !title || !notes) return jsonResp({ ok: false, error: 'garden_id, title and notes required' });
-
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(STEWARD_NOTES_SHEET);
-  if (!sheet) {
-    sheet = ss.insertSheet(STEWARD_NOTES_SHEET);
-    sheet.getRange(1, 1, 1, STEWARD_NOTES_HEADERS.length).setValues([STEWARD_NOTES_HEADERS]);
-  }
-  sheet.appendRow([gardenId, title, date, type, notes, email, new Date().toISOString()]);
-  try { MailApp.sendEmail(NOTIFY_EMAIL, 'New field note — ' + gardenId,
-    'Steward ' + email + ' added a field note to ' + gardenId + ':\n\n' + title + '\n\n' + notes); } catch(e) {}
-  return jsonResp({ ok: true });
+  // Retired. Use the reviewed submission workflow or contact the Registry.
+  return jsonResp({ok:false, error:'Unavailable'});
 }
 
 /* ---- Steward garden links (Instagram, iNaturalist) --------------------
@@ -1333,10 +1342,10 @@ function handleOrderSign(params) {
 function handleAddSpecies(params) {
   var gardenId = safeStr((params.garden_id || '').trim(), 40);
   var species  = safeStr((params.species   || '').trim(), 200);
-  var email    = safeStr((params.email     || '').toLowerCase().trim(), 254);
-  if (!gardenId || !species) return jsonResp({ ok: false, error: 'garden_id and species required' });
-
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var email = gardenId && params.session_token && _routingSteward(gardenId, String(params.session_token), ss);
+  if (!email) return jsonResp({ok:false, error:'Not authorised'});
+  if (!species || /^[=+@-]|[<>]/.test(species)) return jsonResp({ok:false, error:'Invalid species'});
   var sheet = ss.getSheetByName(STEWARD_SPECIES_SHEET);
   if (!sheet) {
     sheet = ss.insertSheet(STEWARD_SPECIES_SHEET);
@@ -1462,32 +1471,8 @@ function handleGetLogVisibility(params) {
 }
 
 function handleSetLogVisibility(params) {
-  var gardenId = safeStr((params.garden_id || '').trim(), 40);
-  var idx      = parseInt(params.entry_index, 10);
-  var isPublic = params.public === 'true' || params.public === true;
-  var email    = safeStr((params.email || '').toLowerCase().trim(), 254);
-
-  if (!gardenId || isNaN(idx)) return jsonResp({ ok: false, error: 'garden_id and entry_index required' });
-
-  var ss    = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(LOG_VIS_SHEET);
-  if (!sheet) {
-    sheet = ss.insertSheet(LOG_VIS_SHEET);
-    sheet.getRange(1, 1, 1, LOG_VIS_HEADERS.length).setValues([LOG_VIS_HEADERS]);
-  }
-
-  var lastRow = sheet.getLastRow();
-  if (lastRow > 1) {
-    var data = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
-    for (var i = 0; i < data.length; i++) {
-      if (String(data[i][0]).trim() === gardenId && parseInt(data[i][1], 10) === idx) {
-        sheet.getRange(i + 2, 3, 1, 3).setValues([[isPublic, email, new Date().toISOString()]]);
-        return jsonResp({ ok: true });
-      }
-    }
-  }
-  sheet.appendRow([gardenId, idx, isPublic, email, new Date().toISOString()]);
-  return jsonResp({ ok: true });
+  // Retired. Use the reviewed submission workflow or contact the Registry.
+  return jsonResp({ok:false, error:'Unavailable'});
 }
 
 /* ---- Garden Coordinates ---- */
@@ -1965,6 +1950,9 @@ function handleGetGardenRecord(params) {
     if (String(data[i][0]).trim() === gardenId) {
       try {
         var record = JSON.parse(data[i][2]);
+        // The static editorial log is the approved source for public activity.
+        // Never serve a second, unfiltered log from a stored record.
+        delete record.activity_log;
         // A public response must not reveal a home or its neighbours. The park
         // point is withheld too: with the park distance it locates the home.
         var pc = record.connectivity || {};

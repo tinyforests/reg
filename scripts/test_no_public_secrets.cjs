@@ -20,6 +20,9 @@ function findings(text, identifiers = blockedIdentifiers) {
   const add = (index, kind) => found.push({
     line: text.slice(0, index).split('\n').length, kind
   });
+  for (const match of text.matchAll(/docs\.google\.com\/spreadsheets\/d\/e\//gi)) {
+    add(match.index, 'published spreadsheet URL');
+  }
   for (const match of text.matchAll(/AIza[0-9A-Za-z_-]{35}/g)) {
     add(match.index, 'browser API key');
   }
@@ -41,6 +44,7 @@ function findings(text, identifiers = blockedIdentifiers) {
 }
 
 function selfTest() {
+  assert.equal(findings('https://docs.google.com/' + 'spreadsheets/d/e/fixture/pub').length, 1);
   const key = 'AIza' + 'x'.repeat(35);
   const mobile = ['0412', '345', '678'];
   const identifier = 'fixture-' + 'q'.repeat(36);
@@ -67,7 +71,7 @@ function main() {
   }).split('\0').filter(Boolean);
   let failures = 0;
   for (const file of files) {
-    if (file.startsWith('scripts/appsscript/')) continue;
+
     let contents;
     try {
       const absolute = path.join(root, file);
@@ -81,6 +85,7 @@ function main() {
       continue;
     }
     for (const finding of findings(contents)) {
+      if (file.startsWith('scripts/appsscript/') && finding.kind !== 'published spreadsheet URL') continue;
       console.error(file + ':' + finding.line + ': ' + finding.kind);
       failures++;
     }

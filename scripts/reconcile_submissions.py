@@ -2,7 +2,7 @@
 reconcile_submissions.py
 Safety-net for the self-enrolment -> registered pipeline.
 
-Reads the public Submissions CSV (no admin token needed) and cross-checks it
+Reads the private Submissions CSV and cross-checks it
 against data/registry.json to catch the gap where a submission is marked
 `verified` in the sheet but was never actually registered — i.e. it has no
 `published_garden_id` and/or no entry in registry.json. That is the exact
@@ -29,23 +29,15 @@ Usage:
 """
 
 import csv
-import io
 import json
 import os
 import sys
-import urllib.request
 from datetime import datetime, timezone
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY = os.path.join(REPO_ROOT, 'data', 'registry.json')
 
-# Published CSV of the Submissions sheet — same source the public registry
-# Provisional tab reads (registry.html PROV_CSV).
-PROV_CSV = (
-    'https://docs.google.com/spreadsheets/d/e/'
-    '2PACX-1vS-v90MASzlma0rqxLApLTlMqi1NVHXgfg8AmKy80yXOlogICKA-JGSDxrS_'
-    'EqnWSCb_QziixcPJHlW/pub?gid=0&single=true&output=csv'
-)
+
 
 # Column indices (0-based) — mirror scripts/appsscript/Code.gs appendRow order.
 COL = {
@@ -59,11 +51,12 @@ STALE_DAYS = 14
 TERMINAL = {'deleted', 'hidden', 'rejected'}
 
 
-def _fetch_csv(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'reconcile/1.0',
-                                               'Cache-Control': 'no-cache'})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return list(csv.reader(io.StringIO(resp.read().decode('utf-8'))))
+def _fetch_csv():
+    local = os.environ.get('ER_SUBMISSIONS_CSV', '').strip()
+    if not local:
+        raise SystemExit('Set ER_SUBMISSIONS_CSV to a private local export')
+    with open(local, newline='', encoding='utf-8-sig') as f:
+        return list(csv.reader(f))
 
 
 def _registry_ids():
@@ -81,7 +74,7 @@ def _age_days(ts):
 
 
 def reconcile():
-    rows = _fetch_csv(PROV_CSV)
+    rows = _fetch_csv()
     body = rows[1:] if len(rows) > 1 else []
     reg_ids = _registry_ids()
 

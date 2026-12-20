@@ -70,6 +70,8 @@ def main():
         }
 
         for e in rec.get('activity_log', []):
+            if e.get('withheld') or e.get('public') is False:
+                continue
             ts = e.get('ts') or e.get('timestamp')
             updates.append(dict(base,
                 date=e.get('date', ''), ts=ts, type=e.get('type', 'Update'),

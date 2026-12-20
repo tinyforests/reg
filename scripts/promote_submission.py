@@ -3,7 +3,7 @@ promote_submission.py
 Bridge a verified self-enrolment submission into the registry — the codified
 version of the manual steps used for the first self-enrolment (Harry Street).
 
-Given a submission_id, it reads the public Submissions CSV, maps the (now
+Given a submission_id, it reads the private Submissions CSV, maps the (now
 site-verified) enrolment answers into the registry's canonical input fields,
 assigns a garden_id, and writes:
   - data/private/coords.json   (precise coords + address — PII, git-ignored)
@@ -47,11 +47,6 @@ COORDS = os.path.join(REPO_ROOT, 'data', 'private', 'coords.json')
 GARDENS_DIR = os.path.join(REPO_ROOT, 'gardens')
 PROFILE_TEMPLATE = os.path.join(GARDENS_DIR, 'g-95a9948e6de3', 'index.html')
 
-PROV_CSV = (
-    'https://docs.google.com/spreadsheets/d/e/'
-    '2PACX-1vS-v90MASzlma0rqxLApLTlMqi1NVHXgfg8AmKy80yXOlogICKA-JGSDxrS_'
-    'EqnWSCb_QziixcPJHlW/pub?gid=0&single=true&output=csv'
-)
 
 C = {  # column indices, mirror Code.gs appendRow
     'timestamp': 0, 'submission_id': 1, 'steward_name': 2, 'steward_email': 3,
@@ -163,18 +158,11 @@ def self_test():
 
 def fetch_row(submission_id):
     import csv
-    import io
-    # ER_SUBMISSIONS_CSV: a local export of the Submissions sheet (keep it under
-    # data/private/, it holds steward PII) for shells that cannot reach Google.
     local = os.environ.get('ER_SUBMISSIONS_CSV', '').strip()
-    if local:
-        with open(local, newline='', encoding='utf-8-sig') as f:
-            rows = list(csv.reader(f))
-    else:
-        req = urllib.request.Request(PROV_CSV, headers={'User-Agent': 'promote/1.0',
-                                                        'Cache-Control': 'no-cache'})
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            rows = list(csv.reader(io.StringIO(resp.read().decode('utf-8'))))
+    if not local:
+        raise SystemExit('Set ER_SUBMISSIONS_CSV to a private local export')
+    with open(local, newline='', encoding='utf-8-sig') as f:
+        rows = list(csv.reader(f))
     for row in rows[1:]:
         if len(row) > C['submission_id'] and row[C['submission_id']].strip() == submission_id:
             return row

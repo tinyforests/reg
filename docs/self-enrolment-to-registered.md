@@ -3,12 +3,15 @@
 How a public self-enrolment becomes a registered garden, the gap that used to
 swallow verified submissions, and the guardrails now in place.
 
-## The two lists have two data sources
+## Public display and private operations, 20 Dec 2026
+
+Never publish the workbook or serve its rows to a browser. Keep local exports outside the checkout. Set ER_SUBMISSIONS_CSV for reconciliation and promotion, and ER_CLAIMS_CSV for claim review. Keep any reports private. Never use a pre-containment rollback build.
+
+The public provisional profile is paused until an approved server response provides only consented display fields. Confirmation emails retain the provisional score. The older release descriptions below are historical.
 
 - **Registered tab** (`registry.html`) reads `data/registry.json` (this repo) and
   skips `status === 'Provisional'`.
-- **Provisional tab** reads a live CSV of the **Submissions** sheet (`PROV_CSV`)
-  and hides rows whose `review_status` is in `PROV_EXCLUDE`.
+- **Provisional tab** shows only provisional entries already approved in the ledger.
 
 A garden is only *registered* once it has an entry in `registry.json` — which
 requires a `garden_id`, a `data/<slug>.json`, and a `sync_registry.py` run.
@@ -31,15 +34,11 @@ so it can never discover a new one.
 
 ## Guardrails now in place
 
-1. **`scripts/reconcile_submissions.py`** — reads the public Submissions CSV and
+1. **`scripts/reconcile_submissions.py`** — reads a private Submissions export and
    flags any row that is `verified` with no `published_garden_id`, or published
    but missing from `registry.json`. Exits non-zero on a gap. Run it regularly
    (and before a push).
-2. **`registry.html` hardened** — `verified` is no longer a blanket exclude. A
-   `verified` row is only dropped from the Provisional tab once it has a
-   `published_garden_id`; otherwise it stays visible, flagged
-   *"Verified — awaiting registration"*. `verifying` rows show
-   *"Verification in progress"*.
+2. **Review pending records privately.** Check unresolved submissions before registration.
 3. **`scripts/promote_submission.py`** — one command turns a verified submission
    into repo artifacts: maps the ramp answers to canonical fields, assigns a
    `garden_id`, writes private coords + `data/<slug>.json` + a `registry.json`

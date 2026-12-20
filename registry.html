@@ -165,7 +165,7 @@
         <div class="mb-8">
           <div class="text-xs tracking-[0.2em] uppercase mu">Provisional Registry</div>
           <h2 class="font-serif text-3xl md:text-4xl mt-2">Awaiting Review</h2>
-          <p class="mt-3 text-sm mu max-w-2xl">Self-enrolled gardens awaiting steward review. Scores are self-reported and have not been verified by a Gardener and Son steward. These entries are visually quarantined from the verified registry and do not count toward registry totals.</p>
+          <p class="mt-3 text-sm mu max-w-2xl">New submissions are private while we update provisional profiles. Registration is still open.</p>
         </div>
         <div id="provisionalGrid"></div>
       </div><!-- /#provisional-section -->
@@ -451,68 +451,10 @@ function initRegistry() {
 
 /* ---- PROVISIONAL TAB ---- */
 var provisionalLoaded = false;
-var PROV_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS-v90MASzlma0rqxLApLTlMqi1NVHXgfg8AmKy80yXOlogICKA-JGSDxrS_EqnWSCb_QziixcPJHlW/pub?gid=0&single=true&output=csv';
-// Statuses that remove a submission from the provisional list outright.
-// NOTE: 'verified' is deliberately NOT here — a verified submission only leaves
-// the provisional list once it is actually registered (published_garden_id set).
-// A verified row with no published_garden_id is a pipeline gap and must stay
-// visible (flagged) so it can never silently disappear (see renderProvisional).
-var PROV_EXCLUDE = ['deleted', 'hidden', 'rejected'];
-
-function parseCSV(text) {
-  var rows = [];
-  var raw = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  var i = 0, n = raw.length;
-  while (i <= n) {
-    var fields = [];
-    var reachedEnd = false;
-    while (true) {
-      var f = '';
-      if (i < n && raw[i] === '"') {
-        i++;
-        while (i < n) {
-          if (raw[i] === '"') {
-            i++;
-            if (i < n && raw[i] === '"') { f += '"'; i++; }
-            else { break; }
-          } else { f += raw[i++]; }
-        }
-      } else {
-        while (i < n && raw[i] !== ',' && raw[i] !== '\n') { f += raw[i++]; }
-      }
-      fields.push(f);
-      if (i >= n) { reachedEnd = true; break; }
-      if (raw[i] === '\n') { i++; break; }
-      i++;
-    }
-    if (fields.length > 1 || (fields.length === 1 && fields[0] !== '')) {
-      rows.push(fields);
-    }
-    if (reachedEnd) break;
-  }
-  return rows;
-}
-
 function _esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function streetFromAddress(addr) {
-  if (!addr) return '';
-  var street = addr.split(',')[0].trim();
-  // Strip leading house/unit number (e.g. "12 ", "12A ", "1/12 ", "12-14 ")
-  street = street.replace(/^\d[\d\-\/A-Za-z]*\s+/, '');
-  return street;
-}
-
-function suburbFromAddress(addr) {
-  if (!addr) return '';
-  var parts = addr.split(',');
-  if (parts.length < 2) return '';
-  // Remove trailing state code + postcode (e.g. "VIC 3096", "NSW 2000")
-  return parts[1].trim().replace(/\s+[A-Z]{2,3}\s+\d{4}\s*$/, '').trim();
 }
 
 function buildProvCard(d) {
@@ -548,7 +490,7 @@ function buildProvCard(d) {
   return card;
 }
 
-function renderProvisional(rows, registryProvisionals) {
+function renderProvisional(registryProvisionals) {
   var grid = document.getElementById('provisionalGrid');
   if (!grid) return;
 
@@ -568,39 +510,8 @@ function renderProvisional(rows, registryProvisionals) {
     }));
   }
 
-  // Google Sheets self-enrolments
-  // Submissions sheet column layout (A=0 … AE=30):
-  // A=timestamp B=submission_id C=steward_name D=steward_email E=garden_address
-  // R(17)=score S(18)=tier X(23)=review_status AE(30)=garden_name
-  var dataRows = rows && rows.length > 1 ? rows.slice(1) : [];
-  for (var j = 0; j < dataRows.length; j++) {
-    var row    = dataRows[j];
-    var status = (row[23] || '').toLowerCase().trim();
-    if (PROV_EXCLUDE.indexOf(status) !== -1) continue;
-    var publishedId = (row[25] || '').trim();  // col Z published_garden_id
-    // A verified submission only leaves the provisional list once it has been
-    // registered (published_garden_id assigned). If it is verified but not yet
-    // registered it fell through the pipeline — keep it visible and flagged.
-    if (status === 'verified' && publishedId) continue;
-    var statusLabel = (status === 'verified')
-      ? 'Verified -- awaiting registration'
-      : (status === 'verifying' ? 'Verification in progress'
-                                : 'Provisional -- awaiting review');
-    var gardenName = _esc(row[30] || '');
-    var street     = _esc(streetFromAddress(row[4] || ''));
-    cards.push(buildProvCard({
-      subId:     _esc(row[1]  || ''),
-      title:     gardenName || street,
-      suburb:    _esc(suburbFromAddress(row[4] || '')),
-      score:     _esc(row[17] || ''),
-      tier:      _esc(row[18] || ''),
-      submitted: _esc(row[0]  || ''),
-      statusLabel: statusLabel
-    }));
-  }
-
   if (!cards.length) {
-    grid.innerHTML = '<div class="border hl p-8 sb"><div class="text-xs uppercase tracking-[0.18em] mu2">No provisional gardens</div><p class="mt-3 text-sm mu">No provisional gardens awaiting review yet.</p></div>';
+    grid.innerHTML = '<div class="border hl p-8 sb"><div class="text-xs uppercase tracking-[0.18em] mu2">No provisional profiles to display</div><p class="mt-3 text-sm mu">If you have enrolled, your confirmation email contains your provisional score.</p></div>';
     return;
   }
 
@@ -617,12 +528,7 @@ function fetchProvisional() {
   var registryProvisionals = state.gardens.filter(function(g) {
     return g.status === 'Provisional';
   });
-  var grid = document.getElementById('provisionalGrid');
-  if (grid) grid.innerHTML = '<div class="text-sm mu p-4">Loading...</div>';
-  fetch(PROV_CSV, { cache: 'no-store' })
-    .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-    .then(function(text) { renderProvisional(parseCSV(text), registryProvisionals); })
-    .catch(function() { renderProvisional([], registryProvisionals); });
+  renderProvisional(registryProvisionals);
 }
 
 /* ---- TABS ---- */
