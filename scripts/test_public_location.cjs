@@ -1,6 +1,6 @@
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 const code = fs.readFileSync('scripts/appsscript/Code.gs','utf8');
-const row = {connectivity:{lat:1,lng:2,display_lat:3,display_lng:4,park_distance_m:70,park_name:'Test Reserve',park_lat:-37.8,park_lng:145.1,
+const row = {activity_log:[{notes:'fixture'}],connectivity:{lat:1,lng:2,display_lat:3,display_lng:4,park_distance_m:70,park_name:'Test Reserve',park_lat:-37.8,park_lng:145.1,
   adjacent_registered_gardens:[{id:'other',lat:5,lng:6,display_lat:7,display_lng:8,distance_m:70,direction:'west'}]},
   canopy:{existing:{garden_extent_geojson:{type:'Polygon'}}}};
 const sheet = {getDataRange:()=>({getValues:()=>[[],['own','date',JSON.stringify(row)]]})};
@@ -14,6 +14,7 @@ for (const fn of ['handleGetGardenRecord','handleGetPreciseMap']) {
 }
 const pub=ctx.handleGetGardenRecord({garden_id:'own'});
 assert.equal(pub.ok,true);
+assert.equal('activity_log' in pub.data,false);
 assert.equal(pub.data.connectivity.park_distance_m,70);
 assert.doesNotMatch(JSON.stringify(pub), /"(lat|lng|display_lat|display_lng|garden_extent_geojson|direction|distance_m|park_lat|park_lng)":/);
 assert.equal(pub.data.connectivity.park_name,'Test Reserve');

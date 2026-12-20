@@ -61,3 +61,21 @@ for row in json.loads((root/'data/registry.json').read_text())['gardens']:
     html = (root/row['profile_url'].lstrip('/')).read_text()
     assert 'display_lat' not in html and 'display_lng' not in html
 print('Public location checks passed')
+
+
+# Keep the withdrawn activity out of both profiles and derived updates.
+import hashlib
+def check_activity(value):
+    if isinstance(value, dict):
+        if value.get('withheld') or value.get('public') is False:
+            assert not any(value.get(k) for k in ('title', 'notes', 'body', 'photo', 'note_url')), 'Hidden activity in public data'
+        for child in value.values():
+            check_activity(child)
+    elif isinstance(value, list):
+        for child in value:
+            check_activity(child)
+    elif isinstance(value, str):
+        assert hashlib.sha256(value.strip().encode()).hexdigest() != '6a80d03713bb2417a3028ffb0d1855f90f6ab2acba863f2c0023888cb7b19aaf', 'Withheld activity in public data'
+
+for asset in (root / 'data').glob('*.json'):
+    check_activity(json.loads(asset.read_text()))

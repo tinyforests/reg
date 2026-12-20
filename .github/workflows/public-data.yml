@@ -23,6 +23,10 @@ jobs:
         run: |
           python3 scripts/test_public_location.py
           node scripts/test_public_location.cjs
+          node scripts/test_provisional_profile.cjs
+          node scripts/test_steward_privacy.cjs
+          node scripts/test_steward_link.cjs
+          node scripts/test_repeat_field_notes.cjs
       - name: Scan tracked public files
         run: node scripts/test_no_public_secrets.cjs
       - name: Check snapshot displays and refresh behaviour

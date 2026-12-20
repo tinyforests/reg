@@ -9,7 +9,7 @@ Workflow:
        in the Claims tab.
     3. Run this script.
 
-It reads the published Claims CSV, finds every row marked confirmed, flips the
+It reads the private Claims CSV, finds every row marked confirmed, flips the
 matching INPUT in the right garden record, and re-runs sync_registry.py. The
 score follows from the input -- this script never writes a score.
 
@@ -23,7 +23,7 @@ field mapping has drifted from the engine, and it says so loudly.
 Usage:
     python scripts/apply_claims.py              # apply confirmed claims
     python scripts/apply_claims.py --dry-run    # show what would change
-    python scripts/apply_claims.py --url <csv>  # override the CSV source
+    python scripts/apply_claims.py --csv <private-file>
 """
 
 import argparse
@@ -34,18 +34,12 @@ import json
 import os
 import subprocess
 import sys
-import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 
 from reg_score import score_ecological_registry  # noqa: E402
 
-CLAIMS_CSV_URL = (
-    'https://docs.google.com/spreadsheets/d/e/'
-    '2PACX-1vS-v90MASzlma0rqxLApLTlMqi1NVHXgfg8AmKy80yXOlogICKA-JGSDxrS_EqnWSCb_QziixcPJHlW'
-    '/pub?gid=1458994815&single=true&output=csv'
-)
 
 CONFIRMED = {'confirmed', 'approved', 'yes', 'y'}
 
@@ -69,11 +63,6 @@ FIELD_MAP = {
     'nodes_to_5':     ('habitat', 'habitat_nodes', 5),
     # fauna_first is handled separately -- it appends to a list
 }
-
-
-def fetch_csv(url):
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return r.read().decode('utf-8')
 
 
 def load_registry():
@@ -128,18 +117,14 @@ def apply_to_record(record, opp_id):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--url', default=CLAIMS_CSV_URL)
+    ap.add_argument('--csv', default=os.environ.get('ER_CLAIMS_CSV'))
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
-    print('Fetching claims...')
-    try:
-        text = fetch_csv(args.url)
-    except Exception as e:
-        print('  Could not fetch the Claims CSV: %s' % e)
-        print('  Check the tab is still published (File > Share > Publish to web).')
-        sys.exit(1)
-
+    if not args.csv:
+        ap.error('Provide a private Claims export via --csv or ER_CLAIMS_CSV')
+    with open(args.csv, encoding='utf-8-sig', newline='') as f:
+        text = f.read()
     rows = list(csv.DictReader(io.StringIO(text)))
     if not rows:
         print('  No rows in the Claims sheet.')

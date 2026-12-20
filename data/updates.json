@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-08-22T11:15:45+00:00",
-  "count": 81,
+  "count": 80,
   "gardens": 20,
   "updates": [
     {
@@ -422,18 +422,6 @@
       "notes": "Compacted surface layers removed by hand scraping. Gentle contours shaped to direct water to planting zones. Existing self-seeded natives retained in situ.",
       "public": true,
       "_sort": "2026-02-08T00:00:00+00:00"
-    },
-    {
-      "garden_id": "ER-AU-VIC-SY-NIC-0002",
-      "garden_name": "Nicholson",
-      "slug": "nicholson",
-      "date": "Feb 2026",
-      "ts": null,
-      "type": "Verified",
-      "category": "baseline",
-      "notes": "Baseline condition recorded. Initial score set to establish trajectory tracking. Priority signals: structure, refuge, soil readiness, and water-wise function.",
-      "public": true,
-      "_sort": "2026-02-01T00:00:00+00:00"
     },
     {
       "garden_id": "ER-AU-VIC-SH-ARU-0001",

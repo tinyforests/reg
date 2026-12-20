@@ -445,7 +445,7 @@
           <ul class="space-y-2 opacity-75">
             <li>Your name</li>
             <li>Garden location — your precise address is not displayed publicly</li>
-            <li>Field notes and activity log — share individual entries by toggling them public</li>
+            <li>Contact Gardener &amp; Son to correct or withdraw a published field note.</li>
           </ul>
         </div>
         <div>
@@ -517,6 +517,7 @@ function _erRenderLog(log, isSt) {
   var lh = '';
   for (var li = 0; li < allLog.length; li++) {
     var ent = allLog[li];
+    if (ent.withheld) continue;
     var isPub = ent.public === true;
     if (!isSt && !isPub) {
       lh += '<article class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5" aria-hidden="true">' +
@@ -533,17 +534,7 @@ function _erRenderLog(log, isSt) {
         '</article>';
       continue;
     }
-    var toggle = isSt ? (
-      '<button onclick="erToggleLogEntry(' + li + ',this)" title="' + (isPub ? 'Make private' : 'Make public') + '" ' +
-      'style="display:inline-flex;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:0;vertical-align:middle;margin-left:8px;">' +
-      '<span style="display:inline-block;width:28px;height:14px;position:relative;' +
-      (isPub ? 'background:#7a9e5f;' : 'border:1px solid currentColor;opacity:.4;') + '">' +
-      '<span style="position:absolute;top:2px;' +
-      (isPub ? 'right:2px;background:#fff0dc;' : 'left:2px;background:currentColor;opacity:.6;') +
-      'width:10px;height:10px;"></span></span>' +
-      '<span style="font-size:.6rem;font-family:\'IBM Plex Mono\',monospace;' +
-      (isPub ? 'color:#7a9e5f;' : 'opacity:.4;') + '">' + (isPub ? 'Public' : 'Private') + '</span></button>'
-    ) : '';
+    var toggle = '';
     lh += '<article class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5">' +
       '<div class="flex items-start justify-between gap-4 mb-3">' +
       '<div><div class="text-sm font-medium">' + (ent.note_url ? '<a href="' + ent.note_url + '" style="text-decoration:underline;text-underline-offset:3px;opacity:.9">' + ent.title + '</a>' : ent.title) + toggle + '</div>' +
@@ -552,54 +543,7 @@ function _erRenderLog(log, isSt) {
       '<p class="text-sm leading-relaxed opacity-80">' + ent.notes + '</p></article>';
   }
   if (!lh) lh = '<p class="text-sm opacity-50 font-mono">Field record entries are not yet shared publicly.</p>';
-  if (isSt) {
-    lh += '<div class="border border-rl dark:border-rdl bg-white dark:bg-rdp p-5 mt-1" id="er-add-note-panel">' +
-      '<div class="section-label mb-4">Add Field Note</div>' +
-      '<div style="display:flex;flex-direction:column;gap:.65rem">' +
-      '<input id="er-note-title" type="text" placeholder="Title" ' +
-        'style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.8rem;padding:.4rem .65rem;background:transparent;border:1px solid;border-color:inherit;color:inherit;outline:none">' +
-      '<div style="display:flex;gap:.5rem">' +
-        '<input id="er-note-date" type="text" placeholder="Date (e.g. Aug 2026)" ' +
-          'style="flex:1;font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;padding:.4rem .65rem;background:transparent;border:1px solid;border-color:inherit;color:inherit;outline:none">' +
-        '<select id="er-note-type" ' +
-          'style="flex:1;font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;padding:.4rem .65rem;background:transparent;border:1px solid;border-color:inherit;color:inherit;outline:none">' +
-          '<option>Field Note</option><option>Observation</option><option>Milestone</option>' +
-          '<option>Management</option><option>Recognition</option>' +
-        '</select>' +
-      '</div>' +
-      '<textarea id="er-note-text" rows="3" placeholder="Notes\u2026" ' +
-        'style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.8rem;padding:.4rem .65rem;background:transparent;border:1px solid;border-color:inherit;color:inherit;outline:none;resize:vertical"></textarea>' +
-      '<div style="display:flex;align-items:center;gap:.75rem">' +
-        '<button id="er-note-submit" onclick="erSubmitFieldNote()" ' +
-          'style="font-size:.72rem;padding:.35rem .85rem;background:#7a9e5f;color:#fff0dc;border:none;cursor:pointer;font-family:\'IBM Plex Sans\',sans-serif">Save note \u2192</button>' +
-        '<span id="er-note-msg" style="font-size:.7rem;opacity:.6"></span>' +
-      '</div>' +
-      '</div></div>';
-  }
   html('activityLog', lh);
-}
-
-function erToggleLogEntry(idx, btn) {
-  if (!G || !G.activity_log || G.activity_log[idx] === undefined) return;
-  G.activity_log[idx].public = !G.activity_log[idx].public;
-  var isPub = G.activity_log[idx].public;
-  var _isSt2 = (typeof isSteward === 'function') && isSteward(G.garden_id);
-  _erRenderLog(G.activity_log, _isSt2);
-  try {
-    var lk = 'er_lv_local:' + G.garden_id;
-    var lv = JSON.parse(localStorage.getItem(lk) || '{}');
-    lv[idx] = isPub;
-    localStorage.setItem(lk, JSON.stringify(lv));
-  } catch(e) {}
-  try { sessionStorage.removeItem('er_lv:' + G.garden_id); } catch(e) {}
-  var ep = (typeof RegEndpoint !== 'undefined') ? RegEndpoint : '';
-  if (ep) {
-    var st = (typeof getSteward === 'function') ? getSteward(G.garden_id) : null;
-    var email = st ? (st.email || '') : '';
-    fetch(ep + '?action=set_log_visibility&garden_id=' + encodeURIComponent(G.garden_id) +
-          '&entry_index=' + idx + '&public=' + isPub + '&email=' + encodeURIComponent(email))
-      .catch(function() {});
-  }
 }
 
 var _erSpeciesDB = null;
@@ -763,7 +707,7 @@ function _erRenderSpecies(sl, isSt) {
   sh += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.5rem 2rem">';
   for (var si = 0; si < sl.length; si++) {
     sh += '<div class="text-xs py-2 border-b border-rl dark:border-rdl">' +
-      '<span class="font-medium italic">' + sl[si] + '</span></div>';
+      '<span class="font-medium italic">' + String(sl[si]).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span></div>';
   }
   sh += '</div>';
   if (isSt) {
@@ -786,11 +730,8 @@ function erAddSpecies() {
   if (!species) return;
   var ep = (typeof RegEndpoint !== 'undefined') ? RegEndpoint : '';
   if (!ep) return;
-  var st2 = (typeof getSteward === 'function') ? getSteward(G.garden_id) : null;
-  var email = st2 ? (st2.email || '') : '';
   if (inp) inp.disabled = true;
-  fetch(ep + '?action=add_species&garden_id=' + encodeURIComponent(G.garden_id) +
-        '&species=' + encodeURIComponent(species) + '&email=' + encodeURIComponent(email))
+  _erSpeciesRequest(G.garden_id, species)
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.ok) {
@@ -813,56 +754,21 @@ function erAddSpecies() {
     });
 }
 
-function erSubmitFieldNote() {
-  var title = (document.getElementById('er-note-title') || {}).value || '';
-  var date  = (document.getElementById('er-note-date')  || {}).value || '';
-  var type  = (document.getElementById('er-note-type')  || {}).value || 'Field Note';
-  var notes = (document.getElementById('er-note-text')  || {}).value || '';
-  var msg   = document.getElementById('er-note-msg');
-  var btn   = document.getElementById('er-note-submit');
-  if (!title.trim() || !notes.trim()) { if (msg) msg.textContent = 'Title and notes are required.'; return; }
-  var ep = (typeof RegEndpoint !== 'undefined') ? RegEndpoint : '';
-  if (!ep) return;
-  var st3 = (typeof getSteward === 'function') ? getSteward(G.garden_id) : null;
-  var email = st3 ? (st3.email || '') : '';
-  if (btn) btn.disabled = true;
-  var autoDate = new Date().toLocaleDateString('en-AU', {month:'short', year:'numeric'});
-  fetch(ep + '?action=add_field_note&garden_id=' + encodeURIComponent(G.garden_id) +
-        '&title=' + encodeURIComponent(title.trim()) +
-        '&date='  + encodeURIComponent(date.trim() || autoDate) +
-        '&type='  + encodeURIComponent(type) +
-        '&notes=' + encodeURIComponent(notes.trim()) +
-        '&email=' + encodeURIComponent(email))
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data && data.ok) {
-        G.activity_log = G.activity_log || [];
-        G.activity_log.push({ title: title.trim(), date: date.trim() || autoDate, type: type, notes: notes.trim(), public: false, steward_added: true });
-        var _isSt6 = (typeof isSteward === 'function') && isSteward(G.garden_id);
-        _erRenderLog(G.activity_log, _isSt6);
-        try { sessionStorage.removeItem('er_sd:' + G.garden_id); } catch(e) {}
-      } else {
-        if (msg) msg.textContent = 'Could not save — try again.';
-        if (btn) btn.disabled = false;
-      }
-    })
-    .catch(function() {
-      if (msg) msg.textContent = 'Network error — try again.';
-      if (btn) btn.disabled = false;
-    });
+function _erSpeciesRequest(gardenId, species) {
+  var token = typeof getStewardSession === 'function' && getStewardSession(gardenId);
+  if (!token || typeof RegEndpoint === 'undefined') return Promise.reject(new Error('Sign in required'));
+  return fetch(RegEndpoint, {
+    method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+    body: JSON.stringify({submission_type: species ? 'steward_species_add' : 'steward_species_read',
+      garden_id: gardenId, session_token: token, species: species || ''})
+  });
 }
 
 function _erFetchStewardData(gardenId, cb) {
   var ep = (typeof RegEndpoint !== 'undefined') ? RegEndpoint : '';
   if (!ep) { if (cb) cb(); return; }
-  var cacheKey = 'er_sd:' + gardenId;
   function applySD(data) {
     var changed = false;
-    if (data && data.notes && data.notes.length) {
-      G.activity_log = G.activity_log || [];
-      for (var ni = 0; ni < data.notes.length; ni++) G.activity_log.push(data.notes[ni]);
-      changed = true;
-    }
     if (data && data.species && data.species.length) {
       var b = G.biodiversity = G.biodiversity || {};
       b.species_list = b.species_list || [];
@@ -879,16 +785,9 @@ function _erFetchStewardData(gardenId, cb) {
     }
     if (cb) cb();
   }
-  try {
-    var cached = sessionStorage.getItem(cacheKey);
-    if (cached !== null) { applySD(JSON.parse(cached)); return; }
-  } catch(e) {}
-  fetch(ep + '?action=get_steward_data&garden_id=' + encodeURIComponent(gardenId))
+  _erSpeciesRequest(gardenId)
     .then(function(r) { return r.json(); })
-    .then(function(data) {
-      try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch(e) {}
-      applySD(data || {});
-    })
+    .then(function(data) { applySD(data && data.ok ? data : {}); })
     .catch(function() { if (cb) cb(); });
 }
 
