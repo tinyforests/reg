@@ -43,7 +43,45 @@ function findings(text, identifiers = blockedIdentifiers) {
   return found;
 }
 
+// Check the full web file, including inline scripts, templates and visible copy.
+// Only existing contact mailboxes get an exception outside example fields.
+function emailFindings(text, file = "") {
+  const found = [];
+  const contacts = new Set(['hello@ecologicalregistry.org', 'hello@gardenerandson.com.au']);
+  const examples = new Set(['example.com', 'example.org', 'example.net', 'gardenerandson.com']);
+  const normal = text
+    .replace(/&(?:commat|#0*64|#x0*40);|%40|\\(?:x40|u0040)/gi, '@')
+    .replace(/&(?:period|#0*46|#x0*2e);|%2e|\\(?:x2e|u002e)/gi, '.')
+    .replace(/["'\x60][ \t]*\+[ \t]*["'\x60]/g, '');
+  const emails = /[a-z0-9._%+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi;
+  for (const m of normal.matchAll(emails)) {
+    const domain = m[1].toLowerCase();
+    if (examples.has(domain) || /\.(?:invalid|test)$/.test(domain)) continue;
+    if (/^\d+(?:\.\d+)+$/.test(domain) && normal.slice(0, m.index).endsWith('https://unpkg.com/')) continue;
+    // One historic notification recipient is documented in the operator notes.
+    const documented = file === 'docs/pending-work.md' && digest(m[0]) === 'd2f3855cbc544b2415f84b737bd1b10ee8d28431499a255166c86f0428a32bd7';
+    if (documented || contacts.has(m[0].toLowerCase())) {
+      const before = normal.slice(Math.max(0, m.index - 250), m.index);
+      if (!/\b(?:placeholder|example|sample|e\.g\.)["']?\s*(?::|=|,)?\s*["'\x60]?[^"'\x60<>\n]*$/i.test(before)) continue;
+    }
+    found.push({line:normal.slice(0, m.index).split('\n').length, kind:'unapproved email example or contact'});
+  }
+  return found;
+}
+
 function selfTest() {
+  assert.equal(emailFindings('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js').length, 0);
+  for (const domain of ['example.com', 'EXAMPLE.ORG', 'example.net', 'mail.invalid', 'x.test', 'gardenerandson.com']) {
+    assert.equal(emailFindings('<input placeholder="user@' + domain + '">').length, 0);
+  }
+  for (const sample of [
+    '<input placeholder=person@outside.org>', 'placeholder: "person@outside.org"',
+    'field.placeholder = ' + "'person@outside.org'", 'Example: person@outside.org',
+    'const hint = "person" + "@" + "outside.org"', 'person&#64;outside.org',
+    'user@example.com.other', 'user@notexample.org', 'user@gardenerandson.com.other',
+    '<input placeholder="hello@ecologicalregistry.org">'
+  ]) assert.equal(emailFindings(sample).length, 1);
+  assert.equal(emailFindings('<a href="mailto:hello@ecologicalregistry.org">Contact</a>').length, 0);
   assert.equal(findings('https://docs.google.com/' + 'spreadsheets/d/e/fixture/pub').length, 1);
   const key = 'AIza' + 'x'.repeat(35);
   const mobile = ['0412', '345', '678'];
@@ -84,7 +122,11 @@ function main() {
       failures++;
       continue;
     }
-    for (const finding of findings(contents)) {
+    const issues = findings(contents);
+    if (/\.(?:html?|[cm]?jsx?|tsx?|css|svg|geojson|json|xml|txt|md)$/i.test(file) && !file.startsWith('scripts/')) {
+      issues.push(...emailFindings(contents, file));
+    }
+    for (const finding of issues) {
       if (file.startsWith('scripts/appsscript/') && finding.kind !== 'published spreadsheet URL') continue;
       console.error(file + ':' + finding.line + ': ' + finding.kind);
       failures++;

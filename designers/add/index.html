@@ -849,7 +849,7 @@ const PILLARS = [
 
 const IDENTITY_FIELDS = [
   {id:'steward_name',    label:'Your name',       type:'text',  placeholder:'Your full name',                          required:true},
-  {id:'steward_email',   label:'Email',           type:'email', placeholder:'your@email.com',                          required:true},
+  {id:'steward_email',   label:'Email',           type:'email', placeholder:'you@example.com',                          required:true},
   {id:'garden_address',  label:'Street address',  type:'text',  placeholder:'140 Auburn Road',                         required:true},
   {id:'garden_suburb',   label:'Suburb',          type:'text',  placeholder:'Hawthorn',                                required:true},
   {id:'garden_name',     label:'Garden name',     type:'text',  placeholder:'e.g. The Wattle Glen Refuge (optional)',  required:false},
@@ -877,11 +877,11 @@ if (DESIGNER_MODE) {
   const sn = IDENTITY_FIELDS.find(f => f.id === 'steward_name');
   const se = IDENTITY_FIELDS.find(f => f.id === 'steward_email');
   sn.label = "Garden owner's name";  sn.placeholder = "The owner's full name";
-  se.label = "Garden owner's email"; se.placeholder = 'owner@email.com';
+  se.label = "Garden owner's email"; se.placeholder = 'owner@example.com';
   IDENTITY_FIELDS.unshift(
     {id:'designer_practice', label:'Your practice', type:'text',  placeholder:'e.g. Bunya Gardens', required:true},
     {id:'designer_name',     label:'Your name',     type:'text',  placeholder:'Your full name',     required:true},
-    {id:'designer_email',    label:'Your email',    type:'email', placeholder:'you@practice.com',   required:true}
+    {id:'designer_email',    label:'Your email',    type:'email', placeholder:'designer@example.com',   required:true}
   );
   CONSENT.length = 0;
   CONSENT.push(

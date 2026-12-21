@@ -1414,3 +1414,9 @@ Files affected include `scripts/public_location.py`, `scripts/sync_registry.py`,
 Remove spreadsheet exports from the website and operator tools. Provisional intake display pauses until a server can return only approved fields. Reject published spreadsheet links in the tracked-file scan. Keep the reviewed field-note form, retire the separate legacy note and positional visibility writes, and require a garden session for species. Omit raw activity from public Google records. Preserve withdrawn slots without their contents to prevent positional drift until stable IDs replace overrides.
 
 Affected files include the directory, provisional script, garden templates, public data and update builder, Apps Script Code.gs, operator scripts, public-data workflow, tests and enrolment runbook.
+
+## 21 Dec 2026 — Email examples in public forms
+
+Use example.com for email placeholders. A real mail domain can make example text look like a person's contact detail. The public file check scans email literals across web files. It permits example.com, example.org, example.net, .invalid, .test and the studio domain for examples, and recognises existing contact links separately. Actual contact links and submitted values are unchanged.
+
+Files affected include the assessment, enrolment, generated designer and plant list forms and `scripts/test_no_public_secrets.cjs`.
