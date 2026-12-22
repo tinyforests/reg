@@ -114,3 +114,12 @@ assert.equal(sheet.g[r2 - 1][46], 'steward');
 assert.equal(consent({ sub: sheet.g[r2 - 1][1], t: '' }).ok, false);
 
 console.log('PASS designer enrolment: attestation stored, consents start false, owner (not designer) gets the link, consent recorded once, steward path unchanged');
+
+const confirmation = mails.find(m => m.to === 'other@example.com');
+assert.match(confirmation.body, /48\/100/);
+assert.doesNotMatch(confirmation.body, /provisional\.html|48 hours/);
+ctx.GmailApp.sendEmail = () => { throw Error('mail unavailable'); };
+const saved = enrol({...base, steward_email:'mail-failure@example.com'}, cache);
+assert.equal(saved.ok,true);
+assert.equal(saved.emailSent,false);
+assert.equal(sheet.g.length,r2+1);

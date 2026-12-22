@@ -1420,3 +1420,13 @@ Affected files include the directory, provisional script, garden templates, publ
 Use example.com for email placeholders. A real mail domain can make example text look like a person's contact detail. The public file check scans email literals across web files. It permits example.com, example.org, example.net, .invalid, .test and the studio domain for examples, and recognises existing contact links separately. Actual contact links and submitted values are unchanged.
 
 Files affected include the assessment, enrolment, generated designer and plant list forms and `scripts/test_no_public_secrets.cjs`.
+
+## 22 Dec 2026 — Confirm saved registrations during private review
+
+Keep enrolment open while provisional pages are paused. The steward email
+includes the self-reported score and explains the review step. Omit the inactive
+profile link and publication deadline. When email fails after saving, confirm
+receipt on screen and direct the steward to the studio without resubmitting.
+
+Affected files include enrol/index.html, the generated designers/add/index.html,
+scripts/appsscript/Code.gs, the enrolment tests and the public data workflow.

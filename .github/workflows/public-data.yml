@@ -24,6 +24,11 @@ jobs:
           python3 scripts/test_public_location.py
           node scripts/test_public_location.cjs
           node scripts/test_provisional_profile.cjs
+          node scripts/test_enrolment_flow.cjs
+          node scripts/test_designer_enrolment.cjs
+          node scripts/test_enrol_source.cjs
+          node scripts/test_enrolment.cjs
+          python3 scripts/build_designer_form.py --check
           node scripts/test_steward_privacy.cjs
           node scripts/test_steward_link.cjs
           node scripts/test_repeat_field_notes.cjs
