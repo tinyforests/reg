@@ -753,10 +753,7 @@ function handleEnrolment(payload, cache) {
         'With the ' + PLANT_OFFER_LABEL + ' offer, six free indigenous plants are set aside for you. We will email you in the next few days with the six we have chosen for your garden and a time to collect them from our studio at 140 Auburn Road, Hawthorn.',
         ''
       ] : []).concat([
-        'View your provisional garden profile:',
-        'https://ecologicalregistry.org/provisional.html?id=' + encodeURIComponent(submissionId),
-        '',
-        'Your garden will appear on the public registry as a provisional entry within 48 hours. Provisional means your score is self-reported. We verify gardens from photographs, which is what turns a provisional score into a verified one.',
+        'We will review your registration before publishing a garden profile. Your score is based on what you recorded today.',
         ''
       ]).concat(photoResult.count ? [
         'Thank you for the ' + photoResult.count + (photoResult.count === 1 ? ' photograph' : ' photographs') + '. They are held privately and are never published without your permission. We will review them and let you know where your garden sits.',
@@ -785,6 +782,8 @@ function handleEnrolment(payload, cache) {
         var dbg2 = ss.getSheetByName('Debug log') || ss.insertSheet('Debug log');
         dbg2.appendRow([new Date().toISOString(), 'enrolment steward email', mailErr.message]);
       } catch (e2) {}
+      // Registration is saved. A mail failure must not invite a duplicate.
+      return jsonResp({ok: true, emailSent: false});
     }
   }
 

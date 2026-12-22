@@ -250,7 +250,7 @@ section.canopy .btn.ghost:hover{background:var(--understory);color:var(--ink)}
     <div class="wrap">
       <div class="label eyebrow">Step 02 · self-baseline</div>
       <h2>Tell us what's there.</h2>
-      <p class="lede">Answer from what you can see today. Every garden starts somewhere. You can refine any answer later, and a steward visit can confirm them. After registration, your email will include your provisional score and a link to your garden’s profile.</p>
+      <p class="lede">Answer from what you can see today. Every garden starts somewhere. You can refine any answer later, and a steward visit can confirm them. After registration, we’ll email you your provisional score.</p>
       <div id="pillars"></div>
       <p id="baselineError" class="consent-error" role="alert" hidden></p>
       <div class="btn-row">
@@ -322,8 +322,8 @@ section.canopy .btn.ghost:hover{background:var(--understory);color:var(--ink)}
     <div class="wrap">
       <div class="label eyebrow">Step 04 · registration received</div>
       <h2>Your garden’s record has begun.</h2>
-      <p class="lede">Thank you for recording what’s there today. Check your email for your provisional score and a link to your garden’s profile. Your score is a starting point, based on what you’ve shared.</p>
-      <p class="fieldnote">Your public profile may take up to 48 hours to appear. If the email hasn’t arrived, check your spam folder or contact hello@gardenerandson.com.</p>
+      <p class="lede">Thank you for recording what’s there today. We’ll review your registration before publishing a garden profile.</p>
+      <p class="fieldnote">Check your email for your provisional score. If it hasn’t arrived, check your spam folder or contact hello@gardenerandson.com.</p>
       <div class="btn-row">
         <button class="btn primary" onclick="go(4)">Explore next steps</button>
       </div>
@@ -1467,6 +1467,13 @@ async function confirmConsent(){
     });
     const json = await res.json();
     if(json.ok){
+      if (!DESIGNER_MODE) {
+        const status = document.querySelector('#s3 .fieldnote');
+        if (!status.dataset.original) status.dataset.original = status.textContent;
+        status.textContent = json.emailSent === false
+          ? 'Your registration is saved. We couldn’t send your score by email. Please contact hello@gardenerandson.com. You don’t need to register again.'
+          : status.dataset.original;
+      }
       closeConsent();
       go(3);
     } else {

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const html = fs.readFileSync('enrol/index.html','utf8');
 for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) new vm.Script(match[1]);
 const els = {};
-const ctx = vm.createContext({document:{getElementById:id=>els[id]}, Number});
+const ctx = vm.createContext({window:{},_p:new URLSearchParams(),document:{getElementById:id=>els[id]}, Number});
 const section = (start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
 vm.runInContext(section('const PILLARS =','/* ---- state ---- */') + '\nconst answers = {}; let gardenAreaSqm = null; let plantingStage = ""; let selectedAddress = ""; let gardenLat = ""; let gardenLng = "";\n' + section('const FORM_STEP_FIELDS =','function buildFormSteps()') + section('function formStepValid','function updateStepNext') + section('function baselineMissing','function validateBaseline') + section('const DEEPEN_ACTIONS =','function buildDeepenPriorities'),ctx);
 assert.equal(ctx.formStepValid(0),false);
